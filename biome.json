@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/.turbo", "!**/*.md", "!packages/themes"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/.turbo",
+      "!**/*.md",
+      "!packages/themes",
+      "!packages/tokens/tokens.css",
+      "!packages/tokens/src/generated"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

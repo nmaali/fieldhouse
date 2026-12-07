@@ -46,6 +46,8 @@ Each runs through Turborepo across every package that defines the matching scrip
 - `lint`: Biome (`biome check`: lint + format). Markdown is excluded. Fix formatting with `npx biome check --write .`.
 - `typecheck`: `tsc --noEmit`.
 
+Design tokens are authored in `packages/tokens/src/tokens.json` (DTCG). After editing it, run `pnpm --filter @fieldhouse/tokens generate` and commit the regenerated `tokens.css` and `src/generated/theme.ts`; a test fails if they drift. Generated CSS properties use the `--fh-` prefix so they never collide with Radix Themes' own variables.
+
 Core packages (`tokens`, `core`, `sports`) compile with `lib: ["ES2022"]` and no ambient types, and Biome rejects `react-dom`, `react-native` and DOM globals there. `packages/tokens/test/boundaries.test.ts` proves both checks catch violations.
 
 ## Approved Dependencies (phase 1)

@@ -1,0 +1,13 @@
+:root {
+  --fh-color-red-9: #e5484d;
+  --fh-color-status-live: var(--fh-color-red-9);
+  --fh-space-1: 4px;
+  --fh-space-2: 8px;
+  --fh-space-3: 12px;
+  --fh-space-4: 16px;
+  --fh-radius-card: var(--fh-space-2);
+  --fh-font-weight-regular: 400;
+  --fh-font-weight-bold: 700;
+  --fh-font-family-body: system-ui, sans-serif;
+  --fh-motion-score-flash: 600ms;
+}

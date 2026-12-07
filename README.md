@@ -10,7 +10,7 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 
 | Package | Role |
 | --- | --- |
-| `@fieldhouse/tokens` | DTCG token source, OKLCH team theming; outputs CSS vars and an RN theme |
+| `@fieldhouse/tokens` | DTCG token source generating `tokens.css` (`--fh-*` vars) and a typed `theme` object; OKLCH team theming |
 | `@fieldhouse/core` | Spoiler and freshness stores, component contracts, primitive logic |
 | `@fieldhouse/sports` | Sport adapters (MLB, NBA) |
 | `@fieldhouse/themes` | Web renderer: Radix Themes 3.3.0, vendored (see `packages/themes/DIVERGED.md`) |

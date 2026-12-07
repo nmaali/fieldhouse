@@ -7,13 +7,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./build": {
+      "types": "./dist/build.d.ts",
+      "import": "./dist/build.js"
+    },
+    "./tokens.css": "./tokens.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "tokens.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "generate": "pnpm build && node scripts/generate.mjs",
     "lint": "biome check .",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
