@@ -52,7 +52,18 @@ Core packages (`tokens`, `core`, `sports`) compile with `lib: ["ES2022"]` and no
 
 ## Approved Dependencies (phase 1)
 
-TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), and the Radix Themes 3.3.0 source with its own build dependencies. Ask before adding anything else.
+TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), `@changesets/cli` (releases, root only), and the Radix Themes 3.3.0 source with its own build dependencies. Ask before adding anything else.
+
+## Releasing
+
+Packages publish to npm under the `@fieldhouse` scope with [Changesets](https://github.com/changesets/changesets). Every `@fieldhouse/*` package is still `private` at `0.0.0`, so nothing publishes yet.
+
+1. A pull request that changes a published package adds a changeset: `pnpm changeset`, then commit the generated file in `.changeset/`.
+2. CI (`.github/workflows/ci.yml`) runs build, lint, test and typecheck on every pull request and on `main`.
+3. On `main`, the release workflow (`.github/workflows/release.yml`) opens or updates a "Version packages" pull request that bumps versions and writes changelogs.
+4. Merging that pull request publishes the new versions with `pnpm release`. Publishing uses npm trusted publishing (OIDC): no npm token is stored in GitHub, and npm adds provenance because the repo is public.
+
+First release of a package: remove `"private": true`, publish it once by hand (`pnpm build`, then `pnpm publish --access public` from the package folder, which also rewrites `workspace:` versions), then on npmjs.com open the package's Settings → Trusted publishing and add GitHub Actions with owner `nmaali`, repository `fieldhouse` and workflow `release.yml`. npm only offers that setting for a package that already exists. After that, releases go through CI only.
 
 ## Project Rules
 
