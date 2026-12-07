@@ -1,0 +1,35 @@
+{
+  "name": "@fieldhouse/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform-neutral sports core: public data types, spoiler and freshness stores, and component contracts.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/nmaali/fieldhouse/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmaali/fieldhouse.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/nmaali/fieldhouse/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "biome check .",
+    "test": "vitest run --typecheck --typecheck.tsconfig=test/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

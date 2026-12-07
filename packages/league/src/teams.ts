@@ -1,12 +1,4 @@
-export interface LeagueTeam {
-  /** Stable lowercase id, e.g. "hbg". */
-  readonly id: string;
-  /** Three-letter display code, e.g. "HBG". */
-  readonly code: string;
-  readonly city: string;
-  readonly name: string;
-  readonly colors: { readonly primary: string; readonly secondary?: string };
-}
+import type { Team } from "@fieldhouse/core";
 
 const team = (
   code: string,
@@ -14,7 +6,7 @@ const team = (
   name: string,
   primary: string,
   secondary?: string,
-): LeagueTeam => ({
+): Team => ({
   id: code.toLowerCase(),
   code,
   city,
@@ -27,7 +19,7 @@ const team = (
  * colors. Used as fixtures, demos and the team-theming test suite.
  * Never add real league, team or player names, logos or colors (ADR 0008).
  */
-export const league: readonly LeagueTeam[] = [
+export const league: readonly Team[] = [
   // Near-black and very dark brands
   team("IRF", "Ironridge", "Forge", "#141414", "#e8590c"),
   team("MJC", "Midnight Junction", "Conductors", "#0d0d0d", "#00e5ff"),
