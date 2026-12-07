@@ -17,5 +17,8 @@
     "lint": "biome check .",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "culori": "^4.0.2"
   }
 }
