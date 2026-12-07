@@ -30,11 +30,15 @@ Apps support many teams without shipping their colors; OKLCH keeps ramps percept
 Settled in issue #8. `createMatchup(home, away)` compares the two step-9 colors in light and in dark mode, each seen three ways: typical vision, and simulated deuteranopia and protanopia (culori's deficiency filters at full severity).
 
 - **Threshold:** the colors clash when their OKLab distance is under **0.15** in any of those views (`CLASH_THRESHOLD`). The starting idea of a separate lightness gap turned out to be unnecessary: the color-blindness views already collapse hue differences, so pairs that differ only in hue are caught there.
-- **Fallback order:** away keeps its primary; on a clash it switches to its secondary; if that clashes too, or it has none, it uses a neutral. There are two neutral ramps, a dark slate (`#2b2f36`) and a mid gray (`#8b8d98`), and away gets the first one that doesn't clash with home. One neutral isn't enough: dark homes, and reds that read as dark brown with protanopia, clash with the slate.
+- **Fallback order:** away keeps its primary; on a clash it switches to its secondary; if that clashes too, or it has none, it uses a neutral. There are two neutral ramps, a dark slate (`#2b2f36`) and a light gray (`#a4a7b1`), and away gets the first one that doesn't clash with home. One neutral isn't enough: dark homes, reds that read as dark brown with protanopia, and (since dark solids rise to 2:1) mid-lightness homes clash with the slate. The light gray replaced an earlier mid gray (`#8b8d98`), which left 21 pairings unresolved once dark solids were lifted.
 - **Home always wears its primary.**
-- **League result (all 870 ordered pairings, the phase 1 gate):** away keeps its primary in 620, uses its secondary in 203, and falls back to a neutral in 47 (22 slate, 25 gray). Every matchup is clash-free and both sides meet the contrast guarantees.
-- **Headroom:** the league still resolves up to a threshold of about 0.17; at 0.18 five pairings with Kestrel Point at home can't be resolved.
-- **Trade-off:** checking at full color-blindness severity moves away off its primary in about 29% of league matchups. That is the cost of guaranteeing home and away stay distinguishable for red-green color-blind fans; revisit the severity if teams find it too eager.
+- **League result (all 870 ordered pairings, the phase 1 gate):** away keeps its primary in 582, uses its secondary in 218, and falls back to a neutral in 70 (17 slate, 53 light gray). Every matchup is clash-free and both sides meet the contrast guarantees. (Before dark solids were lifted: 620 / 203 / 47.)
+- **Headroom:** the closest home is 0.173 from its neutral, so the threshold has room up to about 0.17.
+- **Trade-off:** checking at full color-blindness severity moves away off its primary in about 33% of league matchups. That is the cost of guaranteeing home and away stay distinguishable for red-green color-blind fans; revisit the severity if teams find it too eager.
+
+## Dark-mode solids
+
+Step 9 keeps the brand color unless it is too close to the background. The minimum is **1.3:1 in light mode and 2:1 in dark mode**. At 1.3:1 in dark mode, near-black and navy solids (Ironridge Forge `#141414` became `#2a2a2a`) almost vanished on the dark page and looked flatter than their own 3:1 step-8 borders. Compared side by side: 2:1 reads as a filled button and keeps navy navy; 2.5:1 and 3:1 turn near-black into mid gray and add more clashes (away off its primary in 40% and 42% of matchups). 7 of the 30 league primaries are lifted in dark mode at 2:1, up from 5. Speed is unchanged (worst team 9.9 ms at 4x throttle).
 
 ## Performance budget
 

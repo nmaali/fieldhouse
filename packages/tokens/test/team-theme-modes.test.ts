@@ -59,9 +59,20 @@ describe("dark mode", () => {
       expect(wcagContrast(step(8), step(1))).toBeGreaterThanOrEqual(3);
     });
 
-    it("solid step 9 stands out from the background", () => {
-      expect(wcagContrast(step(9), step(1))).toBeGreaterThanOrEqual(1.3);
+    it("solid step 9 reaches 2:1 on the dark background", () => {
+      expect(wcagContrast(step(9), step(1))).toBeGreaterThanOrEqual(2);
     });
+  });
+
+  it("lifts a near-black brand's solid until it reads as a filled button", () => {
+    const dark = createTeamTheme("#141414").dark;
+    const solid = wcagContrast(dark.steps[8] ?? "", dark.steps[0] ?? "");
+    expect(solid).toBeGreaterThanOrEqual(2);
+    expect(solid).toBeLessThan(2.1); // lifted only as far as needed
+  });
+
+  it("keeps a dark brand that is already distinct enough", () => {
+    expect(createTeamTheme("#5f259f").dark.steps[8]).toBe("#5f259f");
   });
 
   it("alpha steps over the dark background match the solid steps", () => {

@@ -45,9 +45,11 @@ export interface Matchup {
 
 /**
  * Neutral looks for an away team whose colors all clash with home: a
- * dark slate first, then a mid gray for homes that are dark themselves.
+ * dark slate first, then a light gray for homes the slate clashes with
+ * (dark homes, and mid-lightness ones now that dark-mode solids are
+ * lifted to 2:1).
  */
-const NEUTRALS = ["#2b2f36", "#8b8d98"] as const;
+const NEUTRALS = ["#2b2f36", "#a4a7b1"] as const;
 let neutralThemes: readonly ModeScales[] | undefined;
 
 function neutrals(): readonly ModeScales[] {

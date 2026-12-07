@@ -16,7 +16,7 @@ import { league } from "../src/index.ts";
 const themes = new Map(league.map((t) => [t.code, createTeamTheme(t.colors)]));
 
 /** Contrast guarantees a scale breaks, as readable messages. */
-function contrastFailures(scale: Scale): string[] {
+function contrastFailures(scale: Scale, mode: "light" | "dark"): string[] {
   const step = (n: number) => scale.steps[n - 1] ?? "";
   const failures: string[] = [];
   const check = (what: string, ratio: number, min: number) => {
@@ -29,7 +29,11 @@ function contrastFailures(scale: Scale): string[] {
   }
   check("step 8 on 1", wcagContrast(step(8), step(1)), 3);
   check("contrast on 9", wcagContrast(scale.contrast, step(9)), 4.5);
-  check("step 9 on 1", wcagContrast(step(9), step(1)), 1.3);
+  check(
+    "step 9 on 1",
+    wcagContrast(step(9), step(1)),
+    mode === "dark" ? 2 : 1.3,
+  );
   return failures;
 }
 
@@ -57,8 +61,8 @@ describe("every home/away pairing", () => {
           colorsClash(h.steps[8] ?? "", a.steps[8] ?? ""),
           `${mode}: ${h.steps[8]} vs ${a.steps[8]} (away ${matchup.awayColor})`,
         ).toBe(false);
-        expect(contrastFailures(h), `home ${mode}`).toEqual([]);
-        expect(contrastFailures(a), `away ${mode}`).toEqual([]);
+        expect(contrastFailures(h, mode), `home ${mode}`).toEqual([]);
+        expect(contrastFailures(a, mode), `away ${mode}`).toEqual([]);
       }
     },
   );

@@ -58,6 +58,11 @@ interface ModeSpec {
    * - 11–12: text — 4.5:1 or more against steps 1 and 2
    */
   readonly targets: Readonly<Record<number, number>>;
+  /**
+   * Step 9 (solid fills) is lifted until it reaches this contrast against
+   * step 1; brands already past it are left untouched.
+   */
+  readonly minSolid: number;
 }
 
 const MODES: Readonly<Record<Mode, ModeSpec>> = {
@@ -74,6 +79,7 @@ const MODES: Readonly<Record<Mode, ModeSpec>> = {
       11: 5.2,
       12: 12,
     },
+    minSolid: 1.3,
   },
   dark: {
     background: 0.18,
@@ -88,14 +94,17 @@ const MODES: Readonly<Record<Mode, ModeSpec>> = {
       11: 6.5,
       12: 13,
     },
+    // Higher than light mode: at 1.3:1, near-black and navy solids almost
+    // vanish on the dark page and look flatter than their own step-8
+    // borders. 2:1 reads as a filled button while keeping navy navy;
+    // 2.5 and 3 turn near-black into mid gray and add clashes (ADR 0005).
+    minSolid: 2,
   },
 };
 
 /** Share of the brand's chroma each step carries, steps 1–12. */
 const CHROMA = [0.03, 0.08, 0.2, 0.3, 0.38, 0.45, 0.55, 0.7, 1, 1, 0.9, 0.5];
 
-/** Step 9 must stand out at least this much from the background. */
-const MIN_SOLID_CONTRAST = 1.3;
 const HOVER_SHIFT = 0.04;
 
 /**
@@ -271,14 +280,8 @@ function buildScale(mode: Mode, brand: Oklch): Scale {
   const background = hex(backgroundColor);
 
   let solidColor: Oklch = { ...brand, mode: "oklch", h };
-  if (wcagContrast(hex(solidColor), background) < MIN_SOLID_CONTRAST) {
-    solidColor = solveForContrast(
-      mode,
-      background,
-      MIN_SOLID_CONTRAST,
-      brand.c,
-      h,
-    );
+  if (wcagContrast(hex(solidColor), background) < spec.minSolid) {
+    solidColor = solveForContrast(mode, background, spec.minSolid, brand.c, h);
   }
   const solidL = toOklch(hex(solidColor)).l;
   const hoverDirection =

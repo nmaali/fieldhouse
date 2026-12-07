@@ -23,7 +23,7 @@ const cases = league.flatMap((team) => {
   return scales;
 });
 
-describe.each(cases)("%s", (_label, scale) => {
+describe.each(cases)("%s", (label, scale) => {
   const step = (n: number) => scale.steps[n - 1] ?? "";
 
   it("text steps 11–12 reach 4.5:1 on steps 1–2", () => {
@@ -43,6 +43,8 @@ describe.each(cases)("%s", (_label, scale) => {
   });
 
   it("solid step 9 stands out from the background", () => {
-    expect(wcagContrast(step(9), step(1))).toBeGreaterThanOrEqual(1.3);
+    // 1.3:1 in light mode, 2:1 in dark mode (ADR 0005).
+    const min = label.endsWith(" dark") ? 2 : 1.3;
+    expect(wcagContrast(step(9), step(1))).toBeGreaterThanOrEqual(min);
   });
 });
