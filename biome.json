@@ -41,7 +41,8 @@
               "options": {
                 "paths": {
                   "react-dom": "Core packages must not depend on the DOM (ADR 0002).",
-                  "react-native": "Core packages must not depend on React Native (ADR 0002)."
+                  "react-native": "Core packages must not depend on React Native (ADR 0002).",
+                  "@fieldhouse/league": "Core packages never import the fictional league; apps pass teams in (ADR 0008)."
                 },
                 "patterns": [
                   {

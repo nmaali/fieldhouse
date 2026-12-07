@@ -1,1 +1,1 @@
-export { type LeagueTeam, league } from "./teams.js";
+export { league } from "./teams.js";

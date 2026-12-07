@@ -7,10 +7,9 @@ import { describe, expect, it } from "vitest";
 // These tests prove the lint and typecheck rules catch violations.
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
-const packageDir = resolve(import.meta.dirname, "..");
 const bin = (name: string) => join(repoRoot, "node_modules/.bin", name);
 
-function lintCoreSource(source: string) {
+function lintCoreSource(packageDir: string, source: string) {
   // Biome only reports diagnostics for real files, so lint a temporary
   // fixture placed inside the core package's source tree.
   const dir = mkdtempSync(join(packageDir, "src", "__boundary-"));
@@ -30,7 +29,7 @@ function lintCoreSource(source: string) {
   }
 }
 
-function typecheckCoreSource(source: string) {
+function typecheckCoreSource(packageDir: string, source: string) {
   const dir = mkdtempSync(join(packageDir, ".boundary-"));
   try {
     writeFileSync(join(dir, "fixture.ts"), source);
@@ -51,9 +50,16 @@ function typecheckCoreSource(source: string) {
   }
 }
 
-describe("core package boundaries", () => {
+// Every package compiled under the core rules (ADR 0002).
+const CORE_PACKAGES = ["tokens", "core"];
+
+describe.each(CORE_PACKAGES)("@fieldhouse/%s boundaries", (name) => {
+  const packageDir = join(repoRoot, "packages", name);
+  const lint = (source: string) => lintCoreSource(packageDir, source);
+  const typecheck = (source: string) => typecheckCoreSource(packageDir, source);
+
   it("lint accepts platform-neutral code", () => {
-    const result = lintCoreSource("export const step = 9;\n");
+    const result = lint("export const step = 9;\n");
     expect(result.status, result.stdout + result.stderr).toBe(0);
   });
 
@@ -67,26 +73,32 @@ describe("core package boundaries", () => {
       'import { View } from "react-native";\nexport { View };\n',
     ],
   ])("lint rejects importing %s", (_name, source) => {
-    const result = lintCoreSource(source);
+    const result = lint(source);
+    expect(result.status).not.toBe(0);
+    expect(result.stdout + result.stderr).toContain("noRestrictedImports");
+  });
+
+  it("lint rejects importing the fictional league", () => {
+    const result = lint(
+      'import { league } from "@fieldhouse/league";\nexport { league };\n',
+    );
     expect(result.status).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("noRestrictedImports");
   });
 
   it("lint rejects DOM globals", () => {
-    const result = lintCoreSource(
-      "export const title = () => document.title;\n",
-    );
+    const result = lint("export const title = () => document.title;\n");
     expect(result.status).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("noRestrictedGlobals");
   });
 
   it("typecheck accepts platform-neutral code", () => {
-    const result = typecheckCoreSource("export const step: number = 9;\n");
+    const result = typecheck("export const step: number = 9;\n");
     expect(result.status, result.stdout + result.stderr).toBe(0);
   });
 
   it("typecheck rejects DOM APIs", () => {
-    const result = typecheckCoreSource(
+    const result = typecheck(
       "export const el = (): HTMLElement => document.body;\n",
     );
     expect(result.status).not.toBe(0);

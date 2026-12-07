@@ -29,8 +29,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "biome check .",
-    "test": "vitest run",
+    "test": "vitest run --typecheck --typecheck.tsconfig=test/tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fieldhouse/core": "workspace:*"
   },
   "devDependencies": {
     "@fieldhouse/tokens": "workspace:*",

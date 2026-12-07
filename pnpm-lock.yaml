@@ -69,7 +69,13 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(yaml@2.9.1)
 
+  packages/core: {}
+
   packages/league:
+    dependencies:
+      '@fieldhouse/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@fieldhouse/tokens':
         specifier: workspace:*
