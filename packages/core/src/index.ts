@@ -1,4 +1,13 @@
 export {
+  type Connection,
+  createFreshnessStore,
+  FRESHNESS_STATES,
+  type Freshness,
+  type FreshnessOptions,
+  type FreshnessStore,
+  type Timers,
+} from "./freshness.js";
+export {
   createSpoilerStore,
   formatNotification,
   isGameHidden,
