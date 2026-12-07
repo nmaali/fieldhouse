@@ -21,6 +21,7 @@
     {
       "includes": [
         "packages/tokens/**",
+        "packages/league/**",
         "packages/core/**",
         "packages/sports/**"
       ],

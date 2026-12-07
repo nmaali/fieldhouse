@@ -15,6 +15,7 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 | `@fieldhouse/sports` | Sport adapters (MLB, NBA) |
 | `@fieldhouse/themes` | Web renderer, Radix Themes fork |
 | `@fieldhouse/icons` | Sport, event and position glyphs |
+| `@fieldhouse/league` | The fictional league: invented teams for fixtures and demos |
 | `@fieldhouse/fan` | Fan + fantasy pack |
 
 ## Commands

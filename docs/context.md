@@ -32,7 +32,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Freshness | The state of a live value. | `live`, `stale`, `reconnecting`, `final`, `suspended`. A core concept, ADR 0007. |
 | Density | Layout scale for a context. | `glance`, `default`, `analyst`. |
 | Markets | Betting and paid-contest UI. | Ships last; components only, operators own compliance. |
-| Fictional league | The kit's demo and fixture data: invented teams and players. | Never real league IP. |
+| Fictional league | The kit's demo and fixture data: invented teams and players. | Lives in `@fieldhouse/league` (30 teams with deliberately hard colors). Never real league IP; a test rejects real pro nicknames. |
 
 ## Important Distinctions
 
