@@ -12,7 +12,7 @@ This repository uses TStack: a small harness for disciplined agentic software de
 
 ## This Project
 
-`sports-kit` (working name) is a public sports UI library: a Radix Themes fork with sport adapters, live-data primitives and component packs, MLB and NBA first, web then React Native. Start with `docs/context.md` and the ADRs in `docs/adr/` (0001–0008 record the founding decisions).
+Fieldhouse is a public sports UI library: a Radix Themes fork with sport adapters, live-data primitives and component packs, MLB and NBA first, web then React Native. Start with `docs/context.md` and the ADRs in `docs/adr/` (0001–0008 record the founding decisions).
 
 ## Source of Truth
 

@@ -12,7 +12,7 @@ Web ships first, but React Native support is wanted soon. Radix Themes and Primi
 
 ## Decision
 
-Tokens, sport adapters, core stores and primitive logic are plain TypeScript with no React DOM, DOM or React Native imports. Tokens are authored once in DTCG JSON and generate CSS custom properties (web) and a typed theme object (native). Component props are defined once as TypeScript contracts in the core; each renderer implements them. A native renderer (`@kit/native`) is hand-built on those contracts.
+Tokens, sport adapters, core stores and primitive logic are plain TypeScript with no React DOM, DOM or React Native imports. Tokens are authored once in DTCG JSON and generate CSS custom properties (web) and a typed theme object (native). Component props are defined once as TypeScript contracts in the core; each renderer implements them. A native renderer (`@fieldhouse/native`) is hand-built on those contracts.
 
 ## Rationale
 

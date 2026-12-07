@@ -8,7 +8,7 @@ Durable product and domain context for the sports UI kit. Read this before chang
 
 The full planning spec lives at https://claude.ai/artifact/H46LxEktxwG9oyBY4rPCr5. This file holds the parts that should stay true across implementations.
 
-> Working name: `sports-kit`, npm scope `@kit`. Both are placeholders until the name is chosen (see open questions in the spec).
+> Name: **Fieldhouse**: the building where the equipment lives; teams come in and take the gear they need. npm scope `@fieldhouse` (the npm org still needs to be claimed).
 
 ## Product Summary
 
@@ -24,7 +24,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Surface | The playing-field geometry a component draws on. | Diamond (MLB), court (NBA). |
 | Pack | An optional package of components for one audience. | Fan + fantasy, analyst, markets. Each installs separately. ADR 0006. |
 | Core | Packages every app needs: tokens, core stores, sport adapters, base components. | Platform-neutral except the web renderer. |
-| Renderer | The platform layer that draws components. | `@kit/themes` (web, Radix Themes fork) now; `@kit/native` later. |
+| Renderer | The platform layer that draws components. | `@fieldhouse/themes` (web, Radix Themes fork) now; `@fieldhouse/native` later. |
 | Component contract | A component's props as TypeScript types in the core, implemented by each renderer. | Keeps web and native APIs identical. |
 | Team theme | A 12-step color ramp generated at runtime from a team's brand color(s). | OKLCH, contrast-clamped. ADR 0005. |
 | Side | `home` or `away` scoping inside a matchup. | `data-side`, `--home-*` / `--away-*` tokens. |

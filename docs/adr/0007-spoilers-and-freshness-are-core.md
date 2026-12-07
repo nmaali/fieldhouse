@@ -12,7 +12,7 @@ Outcome-bearing values (scores, results, standings, win probability) and live va
 
 ## Decision
 
-`@kit/core` provides two stores exposed through `SportsProvider`: SpoilerContext (`revealed`, `hidden`, `per-game`, with scoped tap-to-reveal) and LiveDataContext (freshness `live`, `stale`, `reconnecting`, `final`, `suspended`). Every outcome-bearing or live component reads them. Stores are plain TypeScript with thin React bindings. Spoiler preferences are serializable so servers can apply them, for example to notification text.
+`@fieldhouse/core` provides two stores exposed through `SportsProvider`: SpoilerContext (`revealed`, `hidden`, `per-game`, with scoped tap-to-reveal) and LiveDataContext (freshness `live`, `stale`, `reconnecting`, `final`, `suspended`). Every outcome-bearing or live component reads them. Stores are plain TypeScript with thin React bindings. Spoiler preferences are serializable so servers can apply them, for example to notification text.
 
 ## Rationale
 

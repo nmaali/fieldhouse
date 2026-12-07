@@ -12,7 +12,7 @@ Periods, clocks, score formats, live situations, positions and field geometry di
 
 ## Decision
 
-Each sport ships a pure-TypeScript adapter in `@kit/sports` implementing `SportAdapter<State>`: `periods`, `clock` (nullable for clockless sports), `formatScore`, `formatPeriod`, `situation`, `positions`, `surface`, `statCatalog`. Components render from the adapter and contain no sport-specific rules.
+Each sport ships a pure-TypeScript adapter in `@fieldhouse/sports` implementing `SportAdapter<State>`: `periods`, `clock` (nullable for clockless sports), `formatScore`, `formatPeriod`, `situation`, `positions`, `surface`, `statCatalog`. Components render from the adapter and contain no sport-specific rules.
 
 ## Rationale
 

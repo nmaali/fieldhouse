@@ -1,4 +1,4 @@
-# sports-kit (working name)
+# Fieldhouse
 
 A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first; web now, React Native next.
 
@@ -10,12 +10,12 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 
 | Package | Role |
 | --- | --- |
-| `@kit/tokens` | DTCG token source, OKLCH team theming; outputs CSS vars and an RN theme |
-| `@kit/core` | Spoiler and freshness stores, component contracts, primitive logic |
-| `@kit/sports` | Sport adapters (MLB, NBA) |
-| `@kit/themes` | Web renderer, Radix Themes fork |
-| `@kit/icons` | Sport, event and position glyphs |
-| `@kit/fan` | Fan + fantasy pack |
+| `@fieldhouse/tokens` | DTCG token source, OKLCH team theming; outputs CSS vars and an RN theme |
+| `@fieldhouse/core` | Spoiler and freshness stores, component contracts, primitive logic |
+| `@fieldhouse/sports` | Sport adapters (MLB, NBA) |
+| `@fieldhouse/themes` | Web renderer, Radix Themes fork |
+| `@fieldhouse/icons` | Sport, event and position glyphs |
+| `@fieldhouse/fan` | Fan + fantasy pack |
 
 ## Commands
 

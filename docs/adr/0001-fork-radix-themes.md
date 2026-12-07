@@ -12,7 +12,7 @@ The kit needs Radix-quality accessibility plus sports-specific tokens, styling a
 
 ## Decision
 
-We will fork Radix Themes as the web renderer (`@kit/themes`) and keep `@radix-ui/react-*` Primitives as an ordinary upstream dependency. New headless primitives (LiveRegion, GameClock, ValueChange, Ticker, VirtualTable) follow Radix conventions: compound parts, `asChild`, state as `data-*` attributes, no styling.
+We will fork Radix Themes as the web renderer (`@fieldhouse/themes`) and keep `@radix-ui/react-*` Primitives as an ordinary upstream dependency. New headless primitives (LiveRegion, GameClock, ValueChange, Ticker, VirtualTable) follow Radix conventions: compound parts, `asChild`, state as `data-*` attributes, no styling.
 
 ## Rationale
 
