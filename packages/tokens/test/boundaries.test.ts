@@ -51,7 +51,7 @@ function typecheckCoreSource(packageDir: string, source: string) {
 }
 
 // Every package compiled under the core rules (ADR 0002).
-const CORE_PACKAGES = ["tokens", "core"];
+const CORE_PACKAGES = ["tokens", "core", "sports"];
 
 describe.each(CORE_PACKAGES)("@fieldhouse/%s boundaries", (name) => {
   const packageDir = join(repoRoot, "packages", name);

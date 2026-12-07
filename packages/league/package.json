@@ -33,7 +33,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fieldhouse/core": "workspace:*"
+    "@fieldhouse/core": "workspace:*",
+    "@fieldhouse/sports": "workspace:*"
   },
   "devDependencies": {
     "@fieldhouse/tokens": "workspace:*",
