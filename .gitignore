@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.turbo/
+.DS_Store
+*.log
+
+# TStack harness assets (license: UNLICENSED, from a private product).
+# Kept local-only so they are never pushed with this public library.
+# Remove these lines only if TStack's terms allow redistribution.
+.agents/
+.claude/skills
+docs/engineering/
