@@ -1,0 +1,122 @@
+/**
+ * The contract every sport implements (ADR 0004). Components render from
+ * an adapter and never branch on a sport, so a new sport is a new adapter,
+ * not a change to components. `State` is that sport's live game state.
+ */
+export interface SportAdapter<State> {
+  /** Lowercase id, matching a core `Game`'s `sport`, e.g. "mlb". */
+  readonly id: string;
+  readonly periods: PeriodModel;
+  /** The game clock, or `null` for clockless sports such as baseball. */
+  readonly clock: ClockModel | null;
+  /** Where the game is: period number, segment and whether it is extra. */
+  period(state: State): PeriodPosition;
+  /** The period as text: "Top 3" (short) or "Top of the 3rd" (long). */
+  formatPeriod(state: State, style: "short" | "long"): string;
+  /** Totals, per-period columns and sport extras (R-H-E) for both sides. */
+  formatScore(state: State): ScoreParts;
+  /** Sport-specific live context, in display order. */
+  situation(state: State): readonly SituationItem[];
+  readonly positions: readonly Position[];
+  readonly surface: SurfaceGeometry;
+  readonly statCatalog: readonly StatDefinition[];
+}
+
+export interface PeriodModel {
+  /** Periods in regulation: 9 innings, 4 quarters. */
+  readonly regulation: number;
+  /** What one period is called, singular and plural. */
+  readonly name: { readonly one: string; readonly other: string };
+  /** Parts of each period in order (top, bottom); empty when periods don't split. */
+  readonly segments: readonly string[];
+  /** What periods past regulation are called: "extra innings", "overtime". */
+  readonly extraName: string;
+}
+
+export interface PeriodPosition {
+  /** 1-based period number. */
+  readonly number: number;
+  /** The current segment, or `null` when periods don't split. */
+  readonly segment: string | null;
+  /** True past regulation. */
+  readonly extra: boolean;
+}
+
+export interface ClockModel {
+  readonly direction: "down" | "up";
+  /** Length of a regulation period, in seconds. */
+  readonly periodSeconds: number;
+  /** Length of an extra period, in seconds. */
+  readonly extraPeriodSeconds: number;
+  /** Shot or play clock length in seconds, when the sport has one. */
+  readonly shotClockSeconds: number | null;
+}
+
+export interface ScoreParts {
+  readonly home: SideScore;
+  readonly away: SideScore;
+  /** Column heading for the total: "R" for runs, "T" for points. */
+  readonly totalLabel: string;
+}
+
+export interface SideScore {
+  readonly total: number;
+  /** One entry per period column; `null` for a period not (yet) played. */
+  readonly byPeriod: readonly (number | null)[];
+  /** Sport extras shown after the total, e.g. hits and errors. */
+  readonly extras: readonly ScoreExtra[];
+}
+
+export interface ScoreExtra {
+  readonly key: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+export interface SituationItem {
+  readonly key: string;
+  readonly label: string;
+  /** Compact text for display, e.g. "3-2". */
+  readonly value: string;
+  /** Full text for screen readers, e.g. "3 balls, 2 strikes". */
+  readonly description: string;
+  /** Set when the item is a player; components resolve the name. */
+  readonly playerId?: string;
+}
+
+export interface Position {
+  readonly code: string;
+  readonly name: string;
+}
+
+export interface SurfaceGeometry {
+  /** The drawing a component should use, e.g. "diamond" or "court". */
+  readonly kind: string;
+  readonly width: number;
+  readonly height: number;
+  /** Named points in surface units, origin top left. */
+  readonly landmarks: Readonly<
+    Record<string, { readonly x: number; readonly y: number }>
+  >;
+}
+
+/** How a stat's number is written; see `formatStat`. */
+export type StatFormat =
+  | "integer"
+  | "average"
+  | "decimal1"
+  | "decimal2"
+  | "percent"
+  | "innings";
+
+export interface StatDefinition {
+  /** Unique within the catalog, e.g. "batting.avg". */
+  readonly key: string;
+  readonly label: string;
+  readonly abbreviation: string;
+  /** Grouping for tables, e.g. "batting" or "pitching". */
+  readonly group: string;
+  readonly format: StatFormat;
+  /** Drives sort direction and better/worse styling. */
+  readonly higherIsBetter: boolean;
+}

@@ -76,6 +76,9 @@ importers:
       '@fieldhouse/core':
         specifier: workspace:*
         version: link:../core
+      '@fieldhouse/sports':
+        specifier: workspace:*
+        version: link:../sports
     devDependencies:
       '@fieldhouse/tokens':
         specifier: workspace:*
@@ -83,6 +86,8 @@ importers:
       culori:
         specifier: ^4.0.2
         version: 4.0.2
+
+  packages/sports: {}
 
   packages/themes:
     dependencies:

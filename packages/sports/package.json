@@ -1,0 +1,35 @@
+{
+  "name": "@fieldhouse/sports",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sport adapters: pure-TypeScript game models (periods, clock, score, situation, positions, surface, stats) that components render from.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/nmaali/fieldhouse/tree/main/packages/sports#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmaali/fieldhouse.git",
+    "directory": "packages/sports"
+  },
+  "bugs": {
+    "url": "https://github.com/nmaali/fieldhouse/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "biome check .",
+    "test": "vitest run --typecheck --typecheck.tsconfig=test/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
