@@ -23,7 +23,8 @@
     "generate": "pnpm build && node scripts/generate.mjs",
     "lint": "biome check .",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "bench": "vitest bench --run --reporter=verbose"
   },
   "dependencies": {
     "culori": "^4.0.2"

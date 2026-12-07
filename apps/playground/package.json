@@ -8,10 +8,13 @@
     "build": "vite build",
     "lint": "biome check .",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bench:device": "node scripts/bench-device.mjs"
   },
   "dependencies": {
+    "@fieldhouse/league": "workspace:*",
     "@fieldhouse/themes": "workspace:*",
+    "@fieldhouse/tokens": "workspace:*",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },

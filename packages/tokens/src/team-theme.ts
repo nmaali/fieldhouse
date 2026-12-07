@@ -98,6 +98,14 @@ const CHROMA = [0.03, 0.08, 0.2, 0.3, 0.38, 0.45, 0.55, 0.7, 1, 1, 0.9, 0.5];
 const MIN_SOLID_CONTRAST = 1.3;
 const HOVER_SHIFT = 0.04;
 
+/**
+ * Binary-search steps on OKLCH lightness when solving for a contrast.
+ * 16 resolves lightness to about 1/65,000, finer than 8-bit hex can show;
+ * 24 steps changed only 2 of 3,696 league hex values and cost ~40% more
+ * time (issue #7).
+ */
+const SEARCH_STEPS = 16;
+
 const WHITE = "#ffffff";
 const TEXT_CONTRAST = 4.5;
 
@@ -107,6 +115,30 @@ const intoP3 = toGamut("p3", "oklch");
 
 function hex(color: Oklch): string {
   return formatHex(intoSrgb(color));
+}
+
+/** WCAG relative luminance of 0–255 sRGB channels. */
+function luminance(channels: readonly number[]): number {
+  const [r = 0, g = 0, b = 0] = channels.map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Luminance of the color exactly as {@link hex} would write it (gamut
+ * mapped, then rounded to 8 bits), without the string round trip.
+ */
+function hexLuminance(color: Oklch): number {
+  const { r, g, b } = intoSrgb(color);
+  return luminance(
+    [r, g, b].map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255)),
+  );
+}
+
+function contrastRatio(a: number, b: number): number {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
 function channels(color: string): number[] {
@@ -188,10 +220,15 @@ function solveForContrast(
   let near = start;
   let far = mode === "light" ? 0 : 1;
   let best: Oklch = { mode: "oklch", l: far, c, h };
-  for (let i = 0; i < 24; i++) {
+  const backgroundLuminance = luminance(channels(background));
+  for (let i = 0; i < SEARCH_STEPS; i++) {
     const l = (near + far) / 2;
     const candidate: Oklch = { mode: "oklch", l, c, h };
-    if (wcagContrast(hex(candidate), background) >= target) {
+    const contrast = contrastRatio(
+      hexLuminance(candidate),
+      backgroundLuminance,
+    );
+    if (contrast >= target) {
       best = candidate;
       far = l;
     } else {
