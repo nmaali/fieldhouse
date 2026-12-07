@@ -1,4 +1,9 @@
 export const packageName = "@fieldhouse/tokens";
+export {
+  type AccentCssOptions,
+  toAccentCss,
+  toMatchupCss,
+} from "./accent-css.js";
 export { type Theme, theme } from "./generated/theme.js";
 export {
   type AwayColor,
@@ -7,7 +12,6 @@ export {
   createMatchup,
   type Matchup,
 } from "./matchup.js";
-export { type MatchupCssOptions, toMatchupCss } from "./matchup-css.js";
 export {
   createTeamTheme,
   type ModeScales,

@@ -1,3 +1,4 @@
+import { league } from "@fieldhouse/league";
 import {
   Badge,
   Button,
@@ -5,17 +6,83 @@ import {
   Dialog,
   Flex,
   Heading,
+  Select,
   Tabs,
   Text,
   Theme,
 } from "@fieldhouse/themes";
+import {
+  type AwayColor,
+  createMatchup,
+  createTeamTheme,
+  type TeamTheme,
+  toAccentCss,
+  toMatchupCss,
+} from "@fieldhouse/tokens";
+import { useMemo, useState } from "react";
 
 type Appearance = "light" | "dark";
 
-/** One of each component under test, in a single appearance. */
+/** Harborview Gulls. */
+export const DEFAULT_TEAM = "HBG";
+/** Glenhaven Stags vs Greenvale Hollies: two greens, so away falls back. */
+export const DEFAULT_MATCHUP = ["GHS", "GVH"] as const;
+
+const teams = new Map(league.map((team) => [team.code, team]));
+const themes = new Map<string, TeamTheme>();
+
+function themeFor(code: string): TeamTheme {
+  let theme = themes.get(code);
+  if (!theme) {
+    theme = createTeamTheme(teams.get(code)?.colors ?? "#808080");
+    themes.set(code, theme);
+  }
+  return theme;
+}
+
+function teamName(code: string): string {
+  const team = teams.get(code);
+  return team ? `${team.city} ${team.name}` : code;
+}
+
+const FALLBACK_NOTE: Record<AwayColor, string> = {
+  primary: "Away wears its primary: no clash.",
+  secondary: "Away wears its secondary: the primaries clash.",
+  neutral: "Away wears its neutral: both of its colors clash with home.",
+};
+
+function TeamSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (code: string) => void;
+}) {
+  return (
+    <Flex direction="column" gap="1">
+      <Text as="label" size="1" color="gray">
+        {label}
+      </Text>
+      <Select.Root value={value} onValueChange={onChange}>
+        <Select.Trigger aria-label={label} />
+        <Select.Content>
+          {league.map((team) => (
+            <Select.Item key={team.code} value={team.code}>
+              {team.city} {team.name}
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
+    </Flex>
+  );
+}
+
+/** One of each component under test, in the team accent. */
 function Showcase({ appearance }: { appearance: Appearance }) {
   return (
-    <Theme appearance={appearance} accentColor="indigo">
+    <Theme appearance={appearance} accentColor="team">
       <Flex direction="column" gap="4" p="5">
         <Heading size="4">{appearance === "light" ? "Light" : "Dark"}</Heading>
 
@@ -24,7 +91,7 @@ function Showcase({ appearance }: { appearance: Appearance }) {
           <Button variant="soft">Soft</Button>
           <Button variant="outline">Outline</Button>
           <Badge>Live</Badge>
-          <Badge color="gray">Final</Badge>
+          <Badge variant="solid">Final</Badge>
         </Flex>
 
         <Card>
@@ -40,7 +107,7 @@ function Showcase({ appearance }: { appearance: Appearance }) {
           <Dialog.Content maxWidth="400px">
             <Dialog.Title>Dialog</Dialog.Title>
             <Dialog.Description size="2">
-              Rendered by the fork.
+              Rendered by the fork in the team's colors.
             </Dialog.Description>
             <Flex justify="end" mt="4">
               <Dialog.Close>
@@ -67,13 +134,83 @@ function Showcase({ appearance }: { appearance: Appearance }) {
   );
 }
 
-/** Smoke page: the fork's components side by side in light and dark. */
+function Side({ side, code }: { side: "home" | "away"; code: string }) {
+  return (
+    <Flex data-side={side} direction="column" gap="2" p="3" flexGrow="1">
+      <Text size="1" color="gray">
+        {side === "home" ? "Home" : "Away"}
+      </Text>
+      <Text weight="bold">{teamName(code)}</Text>
+      <Flex gap="2" align="center" wrap="wrap">
+        <Button size="1">Follow</Button>
+        <Badge>{side === "home" ? "4" : "2"}</Badge>
+      </Flex>
+    </Flex>
+  );
+}
+
+function MatchupCard({
+  appearance,
+  home,
+  away,
+}: {
+  appearance: Appearance;
+  home: string;
+  away: string;
+}) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Card m="5">
+        <Flex>
+          <Side side="home" code={home} />
+          <Side side="away" code={away} />
+        </Flex>
+      </Card>
+    </Theme>
+  );
+}
+
+/** Smoke page: the fork's components themed by fictional-league teams. */
 export function App() {
+  const [team, setTeam] = useState<string>(DEFAULT_TEAM);
+  const [home, setHome] = useState<string>(DEFAULT_MATCHUP[0]);
+  const [away, setAway] = useState<string>(DEFAULT_MATCHUP[1]);
+
+  const matchup = useMemo(
+    () => createMatchup(themeFor(home), themeFor(away)),
+    [home, away],
+  );
+  const css = useMemo(
+    () => toAccentCss("team", themeFor(team)) + toMatchupCss(matchup),
+    [team, matchup],
+  );
+
   return (
     <Theme>
+      {/* Generated at runtime from the picked teams' brand colors. */}
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Team theme</Heading>
+        <TeamSelect label="Team" value={team} onChange={setTeam} />
+      </Flex>
       <Flex wrap="wrap">
         <Showcase appearance="light" />
         <Showcase appearance="dark" />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Matchup</Heading>
+        <Flex gap="4" wrap="wrap">
+          <TeamSelect label="Home" value={home} onChange={setHome} />
+          <TeamSelect label="Away" value={away} onChange={setAway} />
+        </Flex>
+        <Text size="2">{FALLBACK_NOTE[matchup.awayColor]}</Text>
+      </Flex>
+      <Flex wrap="wrap">
+        <MatchupCard appearance="light" home={home} away={away} />
+        <MatchupCard appearance="dark" home={home} away={away} />
       </Flex>
     </Theme>
   );

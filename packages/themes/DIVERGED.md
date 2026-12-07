@@ -18,12 +18,14 @@
 
 ## Changed upstream files
 
-Only build wiring so far. No component, style or token source has changed.
+Build wiring, plus the team colors from issue #9. No styles or tokens have changed.
 
 | File | Change | Why |
 | --- | --- | --- |
 | `package.json` | `name` is `@fieldhouse/themes`, `version` is `0.0.0`, `private: true` | It is our package now, and is not published yet (publishing is out of scope for phase 1). `homepage`, `repository` and `bugs` still point upstream; update them before publishing. |
 | `package.json` | Added a `typecheck` script (`tsc --noEmit`) | Lets the root `pnpm typecheck` cover the fork. Upstream's `lint` already runs the same check. |
+| `src/props/color.prop.ts` | Added `team`, `home` and `away` to `accentColors` | Team themes are Radix colors (ADR 0005). Radix drops color names it doesn't know, so `<Theme accentColor="team">` and `<Button color="home">` need them listed. Their palettes come from `@fieldhouse/tokens` (`toAccentCss`, `toMatchupCss`) at runtime, not from the fork's CSS. |
+| `src/helpers/get-matching-gray-color.ts` | `team`, `home` and `away` match the `slate` gray | Without a case, `grayColor="auto"` resolves to nothing under a team accent and gray tokens go missing. Slate is neutral enough for any team color. |
 
 ## Added files (not in upstream)
 

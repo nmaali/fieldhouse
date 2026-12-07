@@ -14,6 +14,8 @@ Sports apps are themed per team, often with two teams on screen. Brand colors ar
 
 Team themes are generated at runtime (with an optional build-time path) from one or two brand colors into a 12-step ramp matching the Radix scale, authored in OKLCH. Lightness and chroma are clamped so text steps pass WCAG AA in light and dark mode. Matchups scope `--home-*` and `--away-*` tokens via `data-side` (`toMatchupCss` writes both sets, and inside `data-side` Radix's `--accent-*` tokens point at that side); when the two teams' step-9 colors are too close, away falls back to its secondary color, then to neutral. The clash check also runs under color-vision-deficiency simulation.
 
+Team themes plug into Radix Themes as ordinary Radix colors, not a parallel color system (issue #9). `toAccentCss(name, theme)` writes a `--{name}-*` palette (steps, alpha steps, contrast, surface, indicator, track; light, dark and Display P3) and the `[data-accent-color="{name}"]` rule that points `--accent-*` at it, the same shape as Radix's own `amber` or `indigo`. The fork adds `team`, `home` and `away` to its accent color names (see `packages/themes/DIVERGED.md`), so `<Theme accentColor="team">`, `<Button color="home">` or a `data-side` wrapper all work.
+
 ## Rationale
 
 Apps support many teams without shipping their colors; OKLCH keeps ramps perceptually even across hues.

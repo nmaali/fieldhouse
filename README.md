@@ -24,5 +24,5 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 pnpm install
 pnpm build
 pnpm test
-pnpm --filter @fieldhouse/playground dev   # the fork's components, light and dark
+pnpm --filter @fieldhouse/playground dev   # fork components themed by league teams, plus a matchup demo
 ```

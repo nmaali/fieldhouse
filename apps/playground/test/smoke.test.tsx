@@ -1,13 +1,22 @@
+import { league } from "@fieldhouse/league";
+import { createMatchup, createTeamTheme } from "@fieldhouse/tokens";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { App } from "../src/App.js";
+import { App, DEFAULT_MATCHUP, DEFAULT_TEAM } from "../src/App.js";
+
+const byCode = (code: string) => {
+  const team = league.find((t) => t.code === code);
+  if (!team) throw new Error(`no team ${code}`);
+  return team;
+};
 
 describe("playground smoke page", () => {
   const html = renderToString(<App />);
 
-  it("renders a light and a dark theme root", () => {
+  it("renders a light and a dark theme root in the team accent", () => {
     expect(html).toMatch(/class="[^"]*radix-themes[^"]*light/);
     expect(html).toMatch(/class="[^"]*radix-themes[^"]*dark/);
+    expect(html).toContain('data-accent-color="team"');
   });
 
   it.each([
@@ -18,5 +27,24 @@ describe("playground smoke page", () => {
     ["Tabs", "rt-TabsList"],
   ])("renders %s from the fork in both modes", (_name, marker) => {
     expect(html.split(marker).length - 1).toBeGreaterThanOrEqual(2);
+  });
+
+  it("declares the picked team's generated palette", () => {
+    const theme = createTeamTheme(byCode(DEFAULT_TEAM).colors);
+    expect(html).toContain(`--team-9: ${theme.light.steps[8]};`);
+    expect(html).toContain(`--team-9: ${theme.dark.steps[8]};`);
+  });
+
+  it("shows a matchup with data-side scoping and the clash fallback", () => {
+    const [home, away] = DEFAULT_MATCHUP.map(byCode);
+    const matchup = createMatchup(
+      createTeamTheme(home?.colors ?? ""),
+      createTeamTheme(away?.colors ?? ""),
+    );
+    expect(matchup.awayColor).not.toBe("primary");
+    expect(html).toContain('data-side="home"');
+    expect(html).toContain('data-side="away"');
+    expect(html).toContain(`--away-9: ${matchup.away.light.steps[8]};`);
+    expect(html).toContain(`Away wears its ${matchup.awayColor}`);
   });
 });

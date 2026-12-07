@@ -25,7 +25,9 @@ const NAMES = [
 
 describe("toMatchupCss", () => {
   it("declares the full light token set for each side on the selector", () => {
-    const light = rule(".game");
+    const light = rule(
+      ".game, .game:is(.light, .light-theme), .game :is(.light, .light-theme)",
+    );
     for (const side of ["home", "away"] as const) {
       const scale = matchup[side].light;
       for (const name of NAMES) expect(light).toContain(`--${side}-${name}: `);
@@ -37,7 +39,7 @@ describe("toMatchupCss", () => {
 
   it("declares dark values under Radix's dark classes", () => {
     const dark = rule(
-      ".game:is(.dark, .dark-theme), :is(.dark, .dark-theme) .game",
+      ".game:is(.dark, .dark-theme), .game :is(.dark, .dark-theme), :is(.dark, .dark-theme) .game",
     );
     expect(dark).toContain(`--home-9: ${matchup.home.dark.steps[8]};`);
     expect(dark).toContain(`--away-12: ${matchup.away.dark.steps[11]};`);
@@ -62,6 +64,6 @@ describe("toMatchupCss", () => {
   });
 
   it("defaults to :root", () => {
-    expect(toMatchupCss(matchup)).toContain(":root {");
+    expect(toMatchupCss(matchup)).toContain(":root, :root:is(.light");
   });
 });

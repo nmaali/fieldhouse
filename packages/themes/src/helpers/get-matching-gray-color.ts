@@ -36,5 +36,9 @@ export function getMatchingGrayColor(accentColor: ThemeAccentColor) {
       return 'sand';
     case 'gray':
       return 'gray';
+    case 'team':
+    case 'home':
+    case 'away':
+      return 'slate';
   }
 }
