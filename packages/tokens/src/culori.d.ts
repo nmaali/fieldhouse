@@ -18,10 +18,18 @@ declare module "culori" {
     g: number;
     b: number;
   }
+  export interface P3 extends Color {
+    mode: "p3";
+    r: number;
+    g: number;
+    b: number;
+  }
   export function parse(color: string): Color | undefined;
   export function converter(mode: "oklch"): (color: Color | string) => Oklch;
   export function converter(mode: "rgb"): (color: Color | string) => Rgb;
+  export function converter(mode: "p3"): (color: Color | string) => P3;
   export function toGamut(dest: "rgb", mode: "oklch"): (color: Color) => Rgb;
+  export function toGamut(dest: "p3", mode: "oklch"): (color: Color) => P3;
   export function formatHex(color: Color | string): string;
   export function formatHex8(color: Color | string): string;
   export function wcagContrast(a: Color | string, b: Color | string): number;

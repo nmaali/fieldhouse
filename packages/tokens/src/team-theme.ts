@@ -13,127 +13,306 @@ export interface Scale {
   readonly steps: readonly string[];
   /** Alpha steps a1–a12 as sRGB hex with alpha (#rrggbbaa). */
   readonly alpha: readonly string[];
+  /** Text color on step 9 (Radix `--*-contrast`), 4.5:1 or more. */
+  readonly contrast: string;
+  /** Translucent tint for surface variants (Radix `--*-surface`). */
+  readonly surface: string;
+  /** Selected-state indicators (Radix `--*-indicator`). */
+  readonly indicator: string;
+  /** Slider and progress tracks (Radix `--*-track`). */
+  readonly track: string;
+  /** The same steps for wide-gamut screens, as `color(display-p3 …)`. */
+  readonly p3: {
+    readonly steps: readonly string[];
+    readonly alpha: readonly string[];
+  };
 }
 
-export interface TeamTheme {
+export interface ModeScales {
   readonly light: Scale;
+  readonly dark: Scale;
 }
 
-const toOklch = converter("oklch");
-const intoSrgb = toGamut("rgb", "oklch");
+export interface TeamTheme extends ModeScales {
+  /** Present when a secondary brand color was given. */
+  readonly secondary?: ModeScales;
+}
 
-/**
- * Each step is defined by its WCAG contrast against step 1 (the app
- * background), the approach Adobe Leonardo uses, solved in OKLCH.
- * Steps 9 and 10 follow the brand instead.
- *
- * - 2–5: backgrounds and component fills, barely off the page
- * - 6: subtle borders, 7: default borders (kept Radix-light on purpose)
- * - 8: strong borders, focus rings, input outlines — 3:1 (WCAG 1.4.11)
- * - 11–12: text — 4.5:1 or more against steps 1 and 2
- */
-const LIGHT_TARGETS: Readonly<Record<number, number>> = {
-  2: 1.03,
-  3: 1.08,
-  4: 1.13,
-  5: 1.2,
-  6: 1.5,
-  7: 1.9,
-  8: 3.05,
-  11: 5.2,
-  12: 12,
+export interface TeamColors {
+  readonly primary: string;
+  readonly secondary?: string;
+}
+
+type Mode = "light" | "dark";
+
+interface ModeSpec {
+  /** OKLCH lightness of step 1, the app background. */
+  readonly background: number;
+  /**
+   * WCAG contrast against step 1 for each solved step — the approach
+   * Adobe Leonardo uses, solved in OKLCH. Steps 9 and 10 follow the brand.
+   *
+   * - 2–5: backgrounds and component fills, barely off the page
+   * - 6: subtle borders, 7: default borders (kept Radix-light on purpose)
+   * - 8: strong borders, focus rings, input outlines — 3:1 (WCAG 1.4.11)
+   * - 11–12: text — 4.5:1 or more against steps 1 and 2
+   */
+  readonly targets: Readonly<Record<number, number>>;
+}
+
+const MODES: Readonly<Record<Mode, ModeSpec>> = {
+  light: {
+    background: 0.993,
+    targets: {
+      2: 1.03,
+      3: 1.08,
+      4: 1.13,
+      5: 1.2,
+      6: 1.5,
+      7: 1.9,
+      8: 3.05,
+      11: 5.2,
+      12: 12,
+    },
+  },
+  dark: {
+    background: 0.18,
+    targets: {
+      2: 1.03,
+      3: 1.1,
+      4: 1.18,
+      5: 1.27,
+      6: 1.45,
+      7: 1.8,
+      8: 3.05,
+      11: 6.5,
+      12: 13,
+    },
+  },
 };
 
 /** Share of the brand's chroma each step carries, steps 1–12. */
 const CHROMA = [0.03, 0.08, 0.2, 0.3, 0.38, 0.45, 0.55, 0.7, 1, 1, 0.9, 0.5];
 
-const BACKGROUND_LIGHTNESS = 0.993;
-const HOVER_DARKEN = 0.04;
+/** Step 9 must stand out at least this much from the background. */
+const MIN_SOLID_CONTRAST = 1.3;
+const HOVER_SHIFT = 0.04;
 
-/**
- * The most transparent color that, laid over white, shows as `solid`.
- * This is how Radix builds its alpha scales for light mode.
- */
-function alphaOverWhite(solid: string): string {
-  const channels = [1, 3, 5].map((i) =>
-    Number.parseInt(solid.slice(i, i + 2), 16),
-  );
-  const needed = Math.max(...channels.map((c) => (255 - c) / 255));
-  const alpha = Math.round(needed * 255) / 255;
-  if (alpha === 0) return "#ffffff00";
-  const pair = (n: number) => n.toString(16).padStart(2, "0");
-  const rgb = channels.map((c) =>
-    pair(
-      Math.min(255, Math.max(0, Math.round((c - 255 * (1 - alpha)) / alpha))),
-    ),
-  );
-  return `#${rgb.join("")}${pair(Math.round(alpha * 255))}`;
-}
+const WHITE = "#ffffff";
+const TEXT_CONTRAST = 4.5;
+
+const toOklch = converter("oklch");
+const intoSrgb = toGamut("rgb", "oklch");
+const intoP3 = toGamut("p3", "oklch");
 
 function hex(color: Oklch): string {
   return formatHex(intoSrgb(color));
 }
 
+function channels(color: string): number[] {
+  return [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
+}
+
 /**
- * The lightest color of this hue and chroma whose contrast against the
- * background reaches `target`. Contrast rises as lightness falls, so a
- * binary search on OKLCH lightness finds it.
+ * The most transparent color that, laid over `background`, shows as
+ * `solid`. This is how Radix builds its alpha scales.
+ */
+function alphaOver(solid: string, background: readonly number[]): string {
+  const s = channels(solid);
+  const needed = Math.max(
+    ...s.map((c, i) => {
+      const b = background[i] ?? 255;
+      if (c < b) return (b - c) / b;
+      if (c > b) return (c - b) / (255 - b);
+      return 0;
+    }),
+  );
+  const alpha = Math.round(needed * 255) / 255;
+  const pair = (n: number) => n.toString(16).padStart(2, "0");
+  if (alpha === 0) return `${solid}00`;
+  const rgb = s.map((c, i) => {
+    const b = background[i] ?? 255;
+    const fg = Math.round((c - b * (1 - alpha)) / alpha);
+    return pair(Math.min(255, Math.max(0, fg)));
+  });
+  return `#${rgb.join("")}${pair(Math.round(alpha * 255))}`;
+}
+
+/** P3 version of {@link alphaOver}, on 0–1 channels. */
+function alphaOverP3(solid: Oklch, background: readonly number[]): string {
+  const p = intoP3(solid);
+  const s = [p.r, p.g, p.b].map((c) => Math.min(1, Math.max(0, c)));
+  const alpha = Math.max(
+    ...s.map((c, i) => {
+      const b = background[i] ?? 1;
+      if (c < b) return (b - c) / b;
+      if (c > b) return (c - b) / (1 - b);
+      return 0;
+    }),
+  );
+  const fg = s.map((c, i) => {
+    const b = background[i] ?? 1;
+    return alpha === 0 ? c : (c - b * (1 - alpha)) / alpha;
+  });
+  return formatP3(fg, alpha);
+}
+
+function formatP3(rgb: readonly number[], alpha?: number): string {
+  const n = (v: number) =>
+    String(Number(Math.min(1, Math.max(0, v)).toFixed(4)));
+  const body = rgb.map(n).join(" ");
+  return alpha === undefined
+    ? `color(display-p3 ${body})`
+    : `color(display-p3 ${body} / ${n(alpha)})`;
+}
+
+function p3(color: Oklch): string {
+  const c = intoP3(color);
+  return formatP3([c.r, c.g, c.b]);
+}
+
+/**
+ * The color of this hue and chroma closest to the background whose
+ * contrast against it reaches `target`. Contrast grows with distance
+ * from the background's lightness, so a binary search on OKLCH
+ * lightness finds it.
  */
 function solveForContrast(
+  mode: Mode,
   background: string,
   target: number,
   c: number,
   h: number,
-): string {
-  let lighter = BACKGROUND_LIGHTNESS;
-  let darker = 0;
-  let best = hex({ mode: "oklch", l: darker, c, h });
+): Oklch {
+  const start = MODES[mode].background;
+  let near = start;
+  let far = mode === "light" ? 0 : 1;
+  let best: Oklch = { mode: "oklch", l: far, c, h };
   for (let i = 0; i < 24; i++) {
-    const l = (lighter + darker) / 2;
-    const candidate = hex({ mode: "oklch", l, c, h });
-    if (wcagContrast(candidate, background) >= target) {
+    const l = (near + far) / 2;
+    const candidate: Oklch = { mode: "oklch", l, c, h };
+    if (wcagContrast(hex(candidate), background) >= target) {
       best = candidate;
-      darker = l;
+      far = l;
     } else {
-      lighter = l;
+      near = l;
     }
   }
   return best;
 }
 
 /**
- * Turn a team's brand color into a Radix-style color scale.
- * Accepts any CSS color string.
+ * White on step 9 when it reaches 4.5:1, otherwise a near-black tinted
+ * with the brand hue (as Radix does for yellow, lime and similar).
  */
-export function createTeamTheme(primary: string): TeamTheme {
-  const parsed = parse(primary);
-  if (!parsed) throw new Error(`"${primary}" is not a valid color`);
+function contrastText(solid: string, brand: Oklch): string {
+  if (wcagContrast(WHITE, solid) >= TEXT_CONTRAST) return WHITE;
+  for (const l of [0.22, 0.15]) {
+    const dark = hex({
+      mode: "oklch",
+      l,
+      c: Math.min(brand.c * 0.2, 0.02),
+      h: brand.h ?? 0,
+    });
+    if (wcagContrast(dark, solid) >= TEXT_CONTRAST) return dark;
+  }
+  // White below 4.5:1 guarantees black is above it.
+  return "#000000";
+}
 
-  const brand = toOklch(parsed);
+function buildScale(mode: Mode, brand: Oklch): Scale {
+  const spec = MODES[mode];
   const h = brand.h ?? 0;
   const chroma = (step: number) => brand.c * (CHROMA[step - 1] ?? 1);
 
-  const background = hex({
+  const backgroundColor: Oklch = {
     mode: "oklch",
-    l: BACKGROUND_LIGHTNESS,
+    l: spec.background,
     c: chroma(1),
     h,
-  });
+  };
+  const background = hex(backgroundColor);
 
-  const steps = Array.from({ length: 12 }, (_, i) => {
-    const step = i + 1;
-    if (step === 1) return background;
-    if (step === 9) return hex({ ...brand, mode: "oklch", h });
-    if (step === 10) {
-      return hex({ mode: "oklch", l: brand.l - HOVER_DARKEN, c: brand.c, h });
-    }
-    return solveForContrast(
+  let solidColor: Oklch = { ...brand, mode: "oklch", h };
+  if (wcagContrast(hex(solidColor), background) < MIN_SOLID_CONTRAST) {
+    solidColor = solveForContrast(
+      mode,
       background,
-      LIGHT_TARGETS[step] ?? 1,
+      MIN_SOLID_CONTRAST,
+      brand.c,
+      h,
+    );
+  }
+  const solidL = toOklch(hex(solidColor)).l;
+  const hoverDirection =
+    mode === "light" ? (solidL < 0.3 ? 1 : -1) : solidL > 0.85 ? -1 : 1;
+  const hoverColor: Oklch = {
+    mode: "oklch",
+    l: solidL + hoverDirection * HOVER_SHIFT,
+    c: brand.c,
+    h,
+  };
+
+  const colors = Array.from({ length: 12 }, (_, i): Oklch => {
+    const step = i + 1;
+    if (step === 1) return backgroundColor;
+    if (step === 9) return solidColor;
+    if (step === 10) return hoverColor;
+    return solveForContrast(
+      mode,
+      background,
+      spec.targets[step] ?? 1,
       chroma(step),
       h,
     );
   });
+  const steps = colors.map(hex);
+  const solid = steps[8] ?? background;
+  const hover = steps[9] ?? solid;
 
-  return { light: { steps, alpha: steps.map(alphaOverWhite) } };
+  const alphaBase = mode === "light" ? [255, 255, 255] : channels(background);
+  const p3Background = intoP3(backgroundColor);
+  const p3Base =
+    mode === "light"
+      ? [1, 1, 1]
+      : [p3Background.r, p3Background.g, p3Background.b];
+  const contrast = contrastText(solid, brand);
+  const accent = contrast === WHITE ? solid : hover;
+  return {
+    steps,
+    alpha: steps.map((s) => alphaOver(s, alphaBase)),
+    contrast,
+    // Radix: step 2 at 80% in light mode, a dark tint at 50% in dark mode.
+    surface: mode === "light" ? `${steps[1]}cc` : `${steps[2]}80`,
+    indicator: accent,
+    track: accent,
+    p3: {
+      steps: colors.map(p3),
+      alpha: colors.map((c) => alphaOverP3(c, p3Base)),
+    },
+  };
+}
+
+function parseBrand(color: string): Oklch {
+  const parsed = typeof color === "string" ? parse(color) : undefined;
+  if (!parsed) throw new Error(`"${String(color)}" is not a valid color`);
+  return toOklch(parsed);
+}
+
+function buildModes(color: string): ModeScales {
+  const brand = parseBrand(color);
+  return { light: buildScale("light", brand), dark: buildScale("dark", brand) };
+}
+
+/**
+ * Turn a team's brand color(s) into Radix-style light and dark color
+ * scales. Accepts a CSS color string, or `{ primary, secondary? }`.
+ */
+export function createTeamTheme(colors: string | TeamColors): TeamTheme {
+  const { primary, secondary } =
+    typeof colors === "string" ? { primary: colors } : colors;
+  const theme = buildModes(primary);
+  return secondary === undefined
+    ? theme
+    : { ...theme, secondary: buildModes(secondary) };
 }
