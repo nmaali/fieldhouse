@@ -44,7 +44,8 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 ## Business Rules
 
 - No real league, team or player names, logos, colors or images anywhere in the repo: code, tests, docs, stories, Figma. Use the fictional league.
-- The kit bundles no data feeds, scrapers or real sample data. It is data-agnostic.
+- The kit bundles no data feeds, scrapers or real sample data. It is data-agnostic: apps bring their own licensed data and assets (ADR 0008).
+- Components take team, player and game data through public core types; the fictional league is one value of those types and is swapped out by passing real data. Components never import the fictional league.
 - Every outcome-bearing component respects spoiler mode, including announcements.
 - All live score and state announcements go through `LiveRegion`; no component sets its own `aria-live`.
 - Color is never the only cue for home vs away or for state.
