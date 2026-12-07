@@ -33,4 +33,13 @@ declare module "culori" {
   export function formatHex(color: Color | string): string;
   export function formatHex8(color: Color | string): string;
   export function wcagContrast(a: Color | string, b: Color | string): number;
+  export function differenceEuclidean(
+    mode: "oklab",
+  ): (a: Color | string, b: Color | string) => number;
+  export function filterDeficiencyDeuter(
+    severity: number,
+  ): (color: Color | string) => Color;
+  export function filterDeficiencyProt(
+    severity: number,
+  ): (color: Color | string) => Color;
 }

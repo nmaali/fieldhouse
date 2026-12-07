@@ -12,7 +12,7 @@ Sports apps are themed per team, often with two teams on screen. Brand colors ar
 
 ## Decision
 
-Team themes are generated at runtime (with an optional build-time path) from one or two brand colors into a 12-step ramp matching the Radix scale, authored in OKLCH. Lightness and chroma are clamped so text steps pass WCAG AA in light and dark mode. Matchups scope `--home-*` and `--away-*` tokens via `data-side`; when the two teams' step-9 colors are too close, away falls back to its secondary color, then to neutral. The clash check also runs under color-vision-deficiency simulation.
+Team themes are generated at runtime (with an optional build-time path) from one or two brand colors into a 12-step ramp matching the Radix scale, authored in OKLCH. Lightness and chroma are clamped so text steps pass WCAG AA in light and dark mode. Matchups scope `--home-*` and `--away-*` tokens via `data-side` (`toMatchupCss` writes both sets, and inside `data-side` Radix's `--accent-*` tokens point at that side); when the two teams' step-9 colors are too close, away falls back to its secondary color, then to neutral. The clash check also runs under color-vision-deficiency simulation.
 
 ## Rationale
 
@@ -21,7 +21,18 @@ Apps support many teams without shipping their colors; OKLCH keeps ramps percept
 ## Consequences
 
 - The kit ships no real team colors; the fictional league provides hard test cases.
-- The exact clash threshold is set by testing in phase 1 (starting point: OKLab distance about 0.15 plus a lightness gap).
+- The clash rule is tuned against the fictional league (see "Clash rule" below).
+
+## Clash rule
+
+Settled in issue #8. `createMatchup(home, away)` compares the two step-9 colors in light and in dark mode, each seen three ways: typical vision, and simulated deuteranopia and protanopia (culori's deficiency filters at full severity).
+
+- **Threshold:** the colors clash when their OKLab distance is under **0.15** in any of those views (`CLASH_THRESHOLD`). The starting idea of a separate lightness gap turned out to be unnecessary: the color-blindness views already collapse hue differences, so pairs that differ only in hue are caught there.
+- **Fallback order:** away keeps its primary; on a clash it switches to its secondary; if that clashes too, or it has none, it uses a neutral. There are two neutral ramps, a dark slate (`#2b2f36`) and a mid gray (`#8b8d98`), and away gets the first one that doesn't clash with home. One neutral isn't enough: dark homes, and reds that read as dark brown with protanopia, clash with the slate.
+- **Home always wears its primary.**
+- **League result (all 870 ordered pairings, the phase 1 gate):** away keeps its primary in 620, uses its secondary in 203, and falls back to a neutral in 47 (22 slate, 25 gray). Every matchup is clash-free and both sides meet the contrast guarantees.
+- **Headroom:** the league still resolves up to a threshold of about 0.17; at 0.18 five pairings with Kestrel Point at home can't be resolved.
+- **Trade-off:** checking at full color-blindness severity moves away off its primary in about 29% of league matchups. That is the cost of guaranteeing home and away stay distinguishable for red-green color-blind fans; revisit the severity if teams find it too eager.
 
 ## Performance budget
 
