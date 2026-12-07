@@ -1,0 +1,6 @@
+# Build output (upstream ignores these in its root .gitignore)
+dist
+*.css
+!src/**/*.css
+tokens
+layout

@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/.turbo", "!**/*.md"]
+    "includes": ["**", "!**/dist", "!**/.turbo", "!**/*.md", "!packages/themes"]
   },
   "formatter": {
     "indentStyle": "space",

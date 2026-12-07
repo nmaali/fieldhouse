@@ -1,0 +1,47 @@
+# Diverged from upstream
+
+`@fieldhouse/themes` is a vendored copy of Radix Themes (ADR 0001). This file records exactly where it differs from upstream, so upstream merges stay deliberate and small.
+
+## Pinned upstream
+
+- Repository: https://github.com/radix-ui/themes
+- Tag: `3.3.0` (commit `7300f2a9be4309e04b2c1b4e43b5d7cf4a58eb43`)
+- Copied from: `packages/radix-ui-themes/`, plus the repository's `LICENSE` (MIT, WorkOS), kept unchanged.
+- To see every change, clone upstream at the tag and compare:
+
+  ```sh
+  git clone --depth 1 --branch 3.3.0 https://github.com/radix-ui/themes.git /tmp/radix-themes
+  diff -rq -x node_modules -x dist -x .turbo /tmp/radix-themes/packages/radix-ui-themes packages/themes
+  ```
+
+  Expect only the files below, plus build output (`*.css`, `tokens/` and `layout/` at the package root) if you have built.
+
+## Changed upstream files
+
+Only build wiring so far. No component, style or token source has changed.
+
+| File | Change | Why |
+| --- | --- | --- |
+| `package.json` | `name` is `@fieldhouse/themes`, `version` is `0.0.0`, `private: true` | It is our package now, and is not published yet (publishing is out of scope for phase 1). `homepage`, `repository` and `bugs` still point upstream; update them before publishing. |
+| `package.json` | Added a `typecheck` script (`tsc --noEmit`) | Lets the root `pnpm typecheck` cover the fork. Upstream's `lint` already runs the same check. |
+
+## Added files (not in upstream)
+
+| File | Why |
+| --- | --- |
+| `DIVERGED.md` | This file. |
+| `LICENSE` | Upstream's repository-root MIT license (WorkOS), copied unchanged so the notice travels with the code. |
+| `.gitignore` | Ignores the build output. Upstream ignores the same paths in its repository-root `.gitignore`. |
+| `turbo.json` | Tells Turborepo to cache the CSS files and folders the build writes next to `package.json`, not only `dist/`. |
+
+## Outside this folder
+
+- `pnpm-workspace.yaml` pins the fork's dependencies (Radix, React, React types, ESLint and its plugins) to the versions in upstream's 3.3.0 lockfile. Newer resolutions break the build, for example `radix-ui` 1.8 changes types that upstream's code relies on. Revisit the pins whenever upstream is merged.
+- `biome.json` excludes `packages/themes/`. The fork keeps upstream's own lint (ESLint, Stylelint and `tsc`) and formatting (Prettier style), so upstream diffs stay readable.
+
+## Updating from upstream
+
+1. Copy the new upstream tag's `packages/radix-ui-themes/` over this folder, keeping the files listed under "Added files".
+2. Reapply each change in "Changed upstream files".
+3. Update the pins in `pnpm-workspace.yaml` from the new upstream lockfile.
+4. Update the tag and commit above, then run `pnpm build`, `pnpm lint`, `pnpm test` and `pnpm typecheck` from the root.

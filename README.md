@@ -13,7 +13,7 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 | `@fieldhouse/tokens` | DTCG token source, OKLCH team theming; outputs CSS vars and an RN theme |
 | `@fieldhouse/core` | Spoiler and freshness stores, component contracts, primitive logic |
 | `@fieldhouse/sports` | Sport adapters (MLB, NBA) |
-| `@fieldhouse/themes` | Web renderer, Radix Themes fork |
+| `@fieldhouse/themes` | Web renderer: Radix Themes 3.3.0, vendored (see `packages/themes/DIVERGED.md`) |
 | `@fieldhouse/icons` | Sport, event and position glyphs |
 | `@fieldhouse/league` | The fictional league: invented teams for fixtures and demos |
 | `@fieldhouse/fan` | Fan + fantasy pack |
@@ -24,4 +24,5 @@ A UI library for sports apps, built as a fork of Radix Themes. MLB and NBA first
 pnpm install
 pnpm build
 pnpm test
+pnpm --filter @fieldhouse/playground dev   # the fork's components, light and dark
 ```
