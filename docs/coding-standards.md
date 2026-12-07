@@ -39,7 +39,18 @@ pnpm test
 pnpm typecheck
 ```
 
-These no-op until packages define matching scripts.
+Each runs through Turborepo across every package that defines the matching script:
+
+- `build`: TypeScript (`tsc`) to each package's `dist/`.
+- `test`: Vitest.
+- `lint`: Biome (`biome check`: lint + format). Markdown is excluded. Fix formatting with `npx biome check --write .`.
+- `typecheck`: `tsc --noEmit`.
+
+Core packages (`tokens`, `core`, `sports`) compile with `lib: ["ES2022"]` and no ambient types, and Biome rejects `react-dom`, `react-native` and DOM globals there. `packages/tokens/test/boundaries.test.ts` proves both checks catch violations.
+
+## Approved Dependencies (phase 1)
+
+TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), and the Radix Themes 3.3.0 source with its own build dependencies. Ask before adding anything else.
 
 ## Project Rules
 

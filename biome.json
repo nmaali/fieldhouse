@@ -1,0 +1,73 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!**/dist", "!**/.turbo", "!**/*.md"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/tokens/**",
+        "packages/core/**",
+        "packages/sports/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react-dom": "Core packages must not depend on the DOM (ADR 0002).",
+                  "react-native": "Core packages must not depend on React Native (ADR 0002)."
+                },
+                "patterns": [
+                  {
+                    "group": ["react-dom/**", "react-native/**"],
+                    "message": "Core packages must not depend on the DOM or React Native (ADR 0002)."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "Core packages must not use the DOM (ADR 0002).",
+                  "document": "Core packages must not use the DOM (ADR 0002).",
+                  "navigator": "Core packages must not use the DOM (ADR 0002).",
+                  "localStorage": "Core packages must not use the DOM (ADR 0002).",
+                  "sessionStorage": "Core packages must not use the DOM (ADR 0002)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/*/test/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off",
+            "noRestrictedGlobals": "off"
+          }
+        }
+      }
+    }
+  ]
+}

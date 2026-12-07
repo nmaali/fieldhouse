@@ -10,3 +10,7 @@ dist/
 .agents/
 .claude/skills
 docs/engineering/
+
+# Temporary fixtures written by boundary tests
+**/__boundary-*/
+**/.boundary-*/
