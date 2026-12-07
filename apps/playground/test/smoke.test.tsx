@@ -48,3 +48,21 @@ describe("playground smoke page", () => {
     expect(html).toContain(`Away wears its ${matchup.awayColor}`);
   });
 });
+
+describe("playground spoiler demo", () => {
+  const html = renderToString(<App />);
+
+  it("hides only the per-game list behind a reveal button, in both modes", () => {
+    const count = (text: string) => html.split(text).length - 1;
+    expect(count('aria-label="Reveal score, Greenvale Hollies at')).toBe(2);
+    expect(count('data-state="hidden" class="rt-SpoilerShield"')).toBe(2);
+    expect(count('data-state="revealed" class="rt-SpoilerShield"')).toBe(4);
+    expect(html).not.toMatch(/Hollies(<!-- -->| )*5/);
+  });
+
+  it("offers every spoiler mode", () => {
+    for (const label of ["Revealed", "Hidden", "Per game"]) {
+      expect(html).toContain(label);
+    }
+  });
+});

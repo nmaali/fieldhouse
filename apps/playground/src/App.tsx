@@ -3,13 +3,18 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Dialog,
   Flex,
   Heading,
+  SegmentedControl,
   Select,
+  SpoilerShield,
+  SportsProvider,
   Tabs,
   Text,
   Theme,
+  useSpoilerStore,
 } from "@fieldhouse/themes";
 import {
   type AwayColor,
@@ -19,7 +24,7 @@ import {
   toAccentCss,
   toMatchupCss,
 } from "@fieldhouse/tokens";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 type Appearance = "light" | "dark";
 
@@ -170,6 +175,97 @@ function MatchupCard({
   );
 }
 
+/** Invented results for the spoiler demo. */
+export const DEMO_GAMES = [
+  { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
+  { id: "demo-2", away: "GVH", home: "GHS", score: [5, 1] },
+  { id: "demo-3", away: "SFM", home: "MJC", score: [4, 4] },
+] as const;
+
+/** Starts in per-game mode with one game hidden, so both states show. */
+export const DEMO_SPOILER_PREFS = {
+  mode: "per-game",
+  hiddenGames: ["demo-2"],
+} as const;
+
+const SPOILER_MODES = ["revealed", "hidden", "per-game"] as const;
+
+function isSpoilerMode(value: string): value is (typeof SPOILER_MODES)[number] {
+  return (SPOILER_MODES as readonly string[]).includes(value);
+}
+
+function useSpoilerPrefs() {
+  const store = useSpoilerStore();
+  return useSyncExternalStore(store.subscribe, store.getPrefs, store.getPrefs);
+}
+
+function SpoilerControls() {
+  const store = useSpoilerStore();
+  const prefs = useSpoilerPrefs();
+  return (
+    <Flex direction="column" gap="2">
+      <SegmentedControl.Root
+        value={prefs.mode}
+        onValueChange={(mode) => {
+          if (isSpoilerMode(mode)) store.setMode(mode);
+        }}
+        aria-label="Spoiler mode"
+      >
+        <SegmentedControl.Item value="revealed">Revealed</SegmentedControl.Item>
+        <SegmentedControl.Item value="hidden">Hidden</SegmentedControl.Item>
+        <SegmentedControl.Item value="per-game">Per game</SegmentedControl.Item>
+      </SegmentedControl.Root>
+      {prefs.mode === "per-game" && (
+        <Flex gap="4" wrap="wrap">
+          {DEMO_GAMES.map((game) => (
+            <Text as="label" size="2" key={game.id}>
+              <Flex gap="2" align="center">
+                <Checkbox
+                  checked={prefs.hiddenGames.includes(game.id)}
+                  onCheckedChange={(checked) =>
+                    checked
+                      ? store.hideGame(game.id)
+                      : store.unhideGame(game.id)
+                  }
+                />
+                Hide {teams.get(game.away)?.name} at{" "}
+                {teams.get(game.home)?.name}
+              </Flex>
+            </Text>
+          ))}
+        </Flex>
+      )}
+    </Flex>
+  );
+}
+
+function SpoilerGames({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        {DEMO_GAMES.map((game) => {
+          const matchup = `${teamName(game.away)} at ${teamName(game.home)}`;
+          return (
+            <Card key={game.id}>
+              <Flex direction="column" gap="2">
+                <Text size="2" weight="bold">
+                  {matchup}
+                </Text>
+                <SpoilerShield gameId={game.id} label={matchup}>
+                  <Text size="2">
+                    {teams.get(game.away)?.name} {game.score[0]},{" "}
+                    {teams.get(game.home)?.name} {game.score[1]}
+                  </Text>
+                </SpoilerShield>
+              </Flex>
+            </Card>
+          );
+        })}
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Smoke page: the fork's components themed by fictional-league teams. */
 export function App() {
   const [team, setTeam] = useState<string>(DEFAULT_TEAM);
@@ -212,6 +308,17 @@ export function App() {
         <MatchupCard appearance="light" home={home} away={away} />
         <MatchupCard appearance="dark" home={home} away={away} />
       </Flex>
+
+      <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>
+        <Flex direction="column" gap="2" p="5" pb="0">
+          <Heading size="5">Spoilers</Heading>
+          <SpoilerControls />
+        </Flex>
+        <Flex wrap="wrap">
+          <SpoilerGames appearance="light" />
+          <SpoilerGames appearance="dark" />
+        </Flex>
+      </SportsProvider>
     </Theme>
   );
 }
