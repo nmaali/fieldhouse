@@ -4,6 +4,19 @@
   "private": true,
   "description": "The fictional league: invented teams used as fixtures and demos across Fieldhouse.",
   "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/nmaali/fieldhouse/tree/main/packages/league#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmaali/fieldhouse.git",
+    "directory": "packages/league"
+  },
+  "bugs": {
+    "url": "https://github.com/nmaali/fieldhouse/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -145,12 +145,13 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0"
   },
-  "homepage": "https://radix-ui.com/themes",
+  "homepage": "https://github.com/nmaali/fieldhouse/tree/main/packages/themes#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/radix-ui/themes.git"
+    "url": "git+https://github.com/nmaali/fieldhouse.git",
+    "directory": "packages/themes"
   },
   "bugs": {
-    "url": "https://github.com/radix-ui/themes/issues"
+    "url": "https://github.com/nmaali/fieldhouse/issues"
   }
 }
