@@ -89,11 +89,21 @@ describe("mlb formatScore", () => {
     expect(score.away.total).toBe(2);
     expect(score.home.total).toBe(1);
     expect(score.away.extras).toEqual([
-      { key: "hits", label: "H", value: 4 },
-      { key: "errors", label: "E", value: 0 },
+      { key: "hits", label: "H", name: "Hits", value: 4 },
+      { key: "errors", label: "E", name: "Errors", value: 0 },
     ]);
     expect(score.home.extras.map((e) => e.value)).toEqual([3, 1]);
     expect(score.totalLabel).toBe("R");
+    expect(score.totalName).toBe("Runs");
+    expect(score.away.extras.map((e) => e.name)).toEqual(["Hits", "Errors"]);
+  });
+
+  it("names every inning column for screen readers", () => {
+    const runs = Array.from({ length: 10 }, () => ({ away: 0, home: 0 }));
+    const names = mlb.formatScore(state({ inning: 10, runs })).columnNames;
+    expect(names[0]).toBe("1st inning");
+    expect(names.at(-1)).toBe("10th inning");
+    expect(names).toHaveLength(10);
   });
 
   it("labels inning columns by number, extra innings included", () => {
