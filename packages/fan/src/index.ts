@@ -1,5 +1,6 @@
 // @fieldhouse/fan: the fan and fantasy pack (ADR 0006). Import its styles
 // once with `import "@fieldhouse/fan/styles.css"` after the themes styles.
+export { BoxScore, type BoxScoreProps } from "./box-score.js";
 export { CountIndicator, type CountIndicatorProps } from "./count-indicator.js";
 export {
   GameClockDisplay,

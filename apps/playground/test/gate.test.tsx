@@ -2,6 +2,7 @@
 // stale, final and spoiler-hidden states, light and dark, every density.
 // Phase 3 adds the fan pack's components as they land.
 import {
+  type BoxScoreLines,
   createFreshnessStore,
   createSpoilerStore,
   type Game,
@@ -9,12 +10,20 @@ import {
 } from "@fieldhouse/core";
 import {
   BonusIndicator,
+  BoxScore,
   CountIndicator,
   Diamond,
   GameClockDisplay,
   RunCallout,
 } from "@fieldhouse/fan";
-import { mlbGames, mlbPlayers, nbaGames, nbaPlayers } from "@fieldhouse/league";
+import {
+  mlbBoxScores,
+  mlbGames,
+  mlbPlayers,
+  nbaBoxScores,
+  nbaGames,
+  nbaPlayers,
+} from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
   LineScore,
@@ -49,6 +58,7 @@ const PACK = {
   "fh-BonusIndicator": { whileHidden: "nothing" },
   "fh-RunCallout": { whileHidden: "nothing" },
   "fh-GameClockDisplay": { whileHidden: "shown" },
+  "fh-BoxScore": { whileHidden: "reveal" },
 } as const;
 type PackClass = keyof typeof PACK;
 const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -59,6 +69,8 @@ interface SportCase<S> {
   readonly live: Game<S>;
   readonly final: Game<S>;
   readonly players: readonly Player[];
+  /** Box-score lines for the live and final games. */
+  readonly lines: Record<"live" | "final", BoxScoreLines>;
   /**
    * The PACK components this sport's live and final fixtures show. Each draws
    * from the adapter (an optional member or its situation), so the other
@@ -71,9 +83,11 @@ interface SportCase<S> {
 function Components<S>({
   sport,
   game,
+  lines,
 }: {
   sport: SportCase<S>;
   game: Game<S>;
+  lines: BoxScoreLines;
 }) {
   const roster = sport.players.filter(
     (p) => p.teamId === game.home.id || p.teamId === game.away.id,
@@ -106,6 +120,12 @@ function Components<S>({
         adapter={sport.adapter}
         state={game.state}
         gameId={game.id}
+      />
+      <BoxScore
+        adapter={sport.adapter}
+        game={game}
+        lines={lines}
+        players={sport.players}
       />
       <StatTable
         adapter={sport.adapter}
@@ -153,7 +173,11 @@ function sportRun<S>(sport: SportCase<S>): SportRun {
         <Theme appearance={appearance}>
           <div data-density={density}>
             <SportsProvider spoilers={spoilers} freshness={freshness}>
-              <Components sport={sport} game={game} />
+              <Components
+                sport={sport}
+                game={game}
+                lines={sport.lines[state === "final" ? "final" : "live"]}
+              />
             </SportsProvider>
           </div>
         </Theme>,
@@ -176,9 +200,10 @@ const SPORTS: readonly SportRun[] = [
     live: mlbGames.live,
     final: mlbGames.final,
     players: mlbPlayers,
+    lines: mlbBoxScores,
     pack: {
-      live: ["fh-CountIndicator", "fh-Diamond"],
-      final: ["fh-CountIndicator", "fh-Diamond"],
+      live: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore"],
+      final: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore"],
     },
   }),
   sportRun({
@@ -187,11 +212,17 @@ const SPORTS: readonly SportRun[] = [
     live: nbaGames.live,
     final: nbaGames.final,
     players: nbaPlayers,
+    lines: nbaBoxScores,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
-      live: ["fh-BonusIndicator", "fh-RunCallout", "fh-GameClockDisplay"],
-      final: ["fh-GameClockDisplay"],
+      live: [
+        "fh-BonusIndicator",
+        "fh-RunCallout",
+        "fh-GameClockDisplay",
+        "fh-BoxScore",
+      ],
+      final: ["fh-GameClockDisplay", "fh-BoxScore"],
     },
   }),
 ];

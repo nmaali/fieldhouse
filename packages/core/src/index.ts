@@ -52,11 +52,13 @@ export {
 } from "./table.js";
 export { runtimeTimers, type Timers } from "./timers.js";
 export {
+  type BoxScoreLines,
   GAME_STATUSES,
   type Game,
   type GameStatus,
   isGameStatus,
   type Player,
+  type StatLine,
   type Team,
 } from "./types.js";
 export {
