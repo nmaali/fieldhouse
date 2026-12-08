@@ -1,4 +1,12 @@
 export {
+  type Announcement,
+  type AnnouncementPriority,
+  type Announcements,
+  type Announcer,
+  type AnnouncerOptions,
+  createAnnouncer,
+} from "./announcer.js";
+export {
   type Connection,
   createFreshnessStore,
   FRESHNESS_STATES,
