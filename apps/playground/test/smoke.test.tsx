@@ -138,7 +138,14 @@ describe("playground virtual table", () => {
     expect(html).toContain('aria-label="NBA leaders (light)"');
     expect(html).toContain('aria-label="NBA leaders (dark)"');
     expect(html).toContain('aria-rowcount="301"');
-    expect(html.split('aria-sort="descending"').length - 1).toBe(2);
+    for (const mode of ["light", "dark"]) {
+      const start = html.indexOf(`aria-label="NBA leaders (${mode})"`);
+      const grid = html.slice(
+        start,
+        html.indexOf('role="rowgroup" style="position:relative', start),
+      );
+      expect(grid.split('aria-sort="descending"').length - 1).toBe(1);
+    }
   });
 });
 
@@ -243,5 +250,18 @@ describe("playground match card", () => {
   it("shows start times, and a winner on final cards", () => {
     expect(count("<time")).toBeGreaterThanOrEqual(4);
     expect(count('data-outcome="win"')).toBe(4);
+  });
+});
+
+describe("playground stat table", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("renders MLB and NBA box scores and a ranked leaderboard, in both modes", () => {
+    expect(count('class="rt-StatTable"')).toBe(6);
+    expect(count("MLB batting, ")).toBe(2);
+    expect(count("NBA box, ")).toBe(2);
+    expect(count("NBA stat leaders (")).toBe(2);
+    expect(count('class="rt-StatTableRank"')).toBeGreaterThan(0);
   });
 });

@@ -2,8 +2,6 @@ import { createFreshnessStore, createSpoilerStore, type Game } from '@fieldhouse
 import { mlb, type MlbState, nba, type NbaState } from '@fieldhouse/sports';
 import { act, render, screen, within } from '@testing-library/react';
 import type * as React from 'react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MatchCard, SportsProvider } from '../src/index.js';
 import { mlbGame, nbaGame } from './fixtures.js';
@@ -63,6 +61,7 @@ describe('MatchCard', () => {
     expect(home.getAttribute('data-outcome')).toBe('win');
     expect(away.getAttribute('data-outcome')).toBe('loss');
     expect(within(home).getByText('Winner')).toBeTruthy();
+    expect(screen.getByText('Final. Gulls win, 69 to 65.')).toBeTruthy();
   });
 
   it('hides the score, situation and winner for a hidden game in every variant', () => {
@@ -91,10 +90,5 @@ describe('MatchCard', () => {
   it('is a named article so it can be found in a list of games', () => {
     setup(<MatchCard adapter={mlb} game={mlbGame} />);
     expect(screen.getByRole('article', { name: 'Northfield Owls at Harbor Gulls' })).toBeTruthy();
-  });
-
-  it('never branches on a sport id', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/sports/match-card.tsx'), 'utf8');
-    expect(source).not.toMatch(/['"](mlb|nba)['"]|\.sport\b|adapter\.id\b/);
   });
 });

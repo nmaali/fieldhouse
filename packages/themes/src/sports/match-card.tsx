@@ -78,6 +78,7 @@ function MatchCardImpl<State>(
   const situation = variant === 'live' && game.state !== null ? adapter.situation(game.state) : [];
   useScoreAnnouncements(game, score, announce);
 
+  const shared = situation.filter((item) => item.side === undefined);
   const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
   const showScore = score !== null && !hidden;
   const winner: Side | null =
@@ -146,11 +147,22 @@ function MatchCardImpl<State>(
       </div>
 
       {score !== null && (
-        <SpoilerShield gameId={game.id} label={matchup} className="rt-MatchCardShield">
-          <SituationList
-            items={situation.filter((item) => item.side === undefined)}
-            playerName={playerName}
-          />
+        <SpoilerShield
+          gameId={game.id}
+          label={matchup}
+          className="rt-MatchCardShield"
+          // Nothing visible once revealed: drop the gap it would leave.
+          data-empty={shared.length === 0 ? '' : undefined}
+        >
+          <SituationList items={shared} playerName={playerName} />
+          {variant === 'final' && score && (
+            // Where focus lands after a reveal: the result in words.
+            <VisuallyHidden>
+              {winner === null
+                ? `Final. Tied, ${score.home.total} to ${score.away.total}.`
+                : `Final. ${game[winner].name} win, ${Math.max(score.home.total, score.away.total)} to ${Math.min(score.home.total, score.away.total)}.`}
+            </VisuallyHidden>
+          )}
         </SpoilerShield>
       )}
     </article>
