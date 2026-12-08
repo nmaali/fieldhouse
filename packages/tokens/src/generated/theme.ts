@@ -27,7 +27,28 @@ export const theme = {
       "body": [
         "system-ui",
         "sans-serif"
+      ],
+      "score": [
+        "Barlow Condensed",
+        "Roboto Condensed",
+        "Arial Narrow",
+        "system-ui",
+        "sans-serif"
+      ],
+      "clock": [
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
       ]
+    },
+    "size": {
+      "score": 72
+    },
+    "line-height": {
+      "score": 1
     }
   },
   "motion": {

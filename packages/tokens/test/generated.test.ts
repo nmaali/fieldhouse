@@ -22,4 +22,13 @@ describe("generated token files", () => {
     expect(theme.space["1"]).toBe(4);
     expect(theme.color.status.live).toBe(theme.color.red["9"]);
   });
+
+  it("names a score face, a clock face and a score size above Radix's scale", () => {
+    expect(theme.font.family.score.at(-1)).toBe("sans-serif");
+    expect(theme.font.family.clock.at(-1)).toBe("monospace");
+    // Radix's largest text size (9) is 60px.
+    expect(theme.font.size.score).toBeGreaterThan(60);
+    expect(read("tokens.css")).toContain("--fh-font-family-score:");
+    expect(read("tokens.css")).toContain("--fh-font-family-clock:");
+  });
 });

@@ -175,6 +175,47 @@ function MatchupCard({
   );
 }
 
+/** Score and clock in the sports type roles (tokens from @fieldhouse/tokens). */
+function SportsType({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="2" p="5">
+        <Text
+          data-type-role="score"
+          style={{
+            fontFamily: "var(--fh-font-family-score)",
+            fontSize: "var(--fh-font-size-score)",
+            lineHeight: "var(--fh-font-line-height-score)",
+            fontWeight: "var(--fh-font-weight-bold)",
+          }}
+        >
+          108–104
+        </Text>
+        <Flex gap="4" align="baseline">
+          <Text
+            data-type-role="clock"
+            size="6"
+            style={{ fontFamily: "var(--fh-font-family-clock)" }}
+          >
+            5:32
+          </Text>
+          <Text
+            data-type-role="clock"
+            size="3"
+            color="gray"
+            style={{ fontFamily: "var(--fh-font-family-clock)" }}
+          >
+            :14
+          </Text>
+        </Flex>
+        <Text size="2" color="gray">
+          Q3 · 1,234 · 0.512 · 11 · 88 (tabular figures)
+        </Text>
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Invented results for the spoiler demo. */
 export const DEMO_GAMES = [
   { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
@@ -307,6 +348,14 @@ export function App() {
       <Flex wrap="wrap">
         <MatchupCard appearance="light" home={home} away={away} />
         <MatchupCard appearance="dark" home={home} away={away} />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Sports type</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <SportsType appearance="light" />
+        <SportsType appearance="dark" />
       </Flex>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>

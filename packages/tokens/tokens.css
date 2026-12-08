@@ -9,5 +9,9 @@
   --fh-font-weight-regular: 400;
   --fh-font-weight-bold: 700;
   --fh-font-family-body: system-ui, sans-serif;
+  --fh-font-family-score: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --fh-font-family-clock: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fh-font-size-score: 72px;
+  --fh-font-line-height-score: 1;
   --fh-motion-score-flash: 600ms;
 }
