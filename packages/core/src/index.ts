@@ -5,7 +5,6 @@ export {
   type Freshness,
   type FreshnessOptions,
   type FreshnessStore,
-  type Timers,
 } from "./freshness.js";
 export {
   createSpoilerStore,
@@ -18,6 +17,7 @@ export {
   type SpoilerPrefs,
   type SpoilerStore,
 } from "./spoilers.js";
+export { runtimeTimers, type Timers } from "./timers.js";
 export {
   GAME_STATUSES,
   type Game,
@@ -26,3 +26,10 @@ export {
   type Player,
   type Team,
 } from "./types.js";
+export {
+  type Change,
+  type ChangeTracker,
+  type ChangeTrackerOptions,
+  createChangeTracker,
+  directionOf,
+} from "./value-change.js";

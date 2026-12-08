@@ -15,6 +15,7 @@ import {
   Text,
   Theme,
   useSpoilerStore,
+  ValueChange,
 } from "@fieldhouse/themes";
 import {
   type AwayColor,
@@ -319,6 +320,47 @@ function isDensity(value: string): value is Density {
   return (DENSITIES as readonly string[]).includes(value);
 }
 
+/** A score that marks each change, with buttons to change it. */
+function ChangeDemo({ appearance }: { appearance: Appearance }) {
+  const [away, setAway] = useState(2);
+  const [home, setHome] = useState(3);
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        <Flex gap="4" align="baseline">
+          <Text size="6" weight="bold">
+            Owls{" "}
+            <ValueChange value={away} className="demo-change">
+              <span className="demo-arrow">{away}</span>
+            </ValueChange>
+          </Text>
+          <Text size="6" weight="bold">
+            Gulls{" "}
+            <ValueChange value={home} className="demo-change">
+              <span className="demo-arrow">{home}</span>
+            </ValueChange>
+          </Text>
+        </Flex>
+        <Flex gap="2" wrap="wrap">
+          <Button size="1" variant="soft" onClick={() => setAway((n) => n + 1)}>
+            Owls +1
+          </Button>
+          <Button size="1" variant="soft" onClick={() => setHome((n) => n + 1)}>
+            Gulls +1
+          </Button>
+          <Button
+            size="1"
+            variant="soft"
+            onClick={() => setHome((n) => Math.max(0, n - 1))}
+          >
+            Gulls −1 (correction)
+          </Button>
+        </Flex>
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Invented results for the spoiler demo. */
 export const DEMO_GAMES = [
   { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
@@ -460,6 +502,14 @@ export function App() {
       <Flex wrap="wrap">
         <SportsType appearance="light" />
         <SportsType appearance="dark" />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Value change</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <ChangeDemo appearance="light" />
+        <ChangeDemo appearance="dark" />
       </Flex>
 
       <Flex direction="column" gap="2" p="5" pb="0">

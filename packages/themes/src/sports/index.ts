@@ -1,3 +1,4 @@
 // Fieldhouse additions, kept apart from the upstream Radix files (DIVERGED.md).
 export * from './sports-provider.js';
 export * from './spoiler-shield.js';
+export * from './value-change.js';

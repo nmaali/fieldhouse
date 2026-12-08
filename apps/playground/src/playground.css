@@ -1,0 +1,33 @@
+/* Demo styling for unstyled primitives; components ship their own later. */
+.demo-change {
+  border-radius: 4px;
+  padding: 0 4px;
+  transition: background-color 600ms ease-out;
+}
+.demo-change[data-change="up"] {
+  background-color: color-mix(
+    in oklab,
+    var(--fh-sports-change-up) 25%,
+    transparent
+  );
+  transition: none;
+}
+.demo-change[data-change="down"] {
+  background-color: color-mix(
+    in oklab,
+    var(--fh-sports-change-down) 25%,
+    transparent
+  );
+  transition: none;
+}
+.demo-change[data-change] .demo-arrow::after {
+  content: " ▲";
+  font-size: 0.6em;
+}
+.demo-change[data-change="down"] .demo-arrow::after {
+  content: " ▼";
+}
+/* Reduced motion: same marks, no fade. */
+.demo-change[data-motion="reduced"] {
+  transition: none;
+}

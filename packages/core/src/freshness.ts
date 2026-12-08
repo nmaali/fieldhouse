@@ -1,3 +1,5 @@
+import { runtimeTimers, type Timers } from "./timers.js";
+
 /** Every freshness state, most normal first (ADR 0007). */
 export const FRESHNESS_STATES = [
   "live",
@@ -20,11 +22,6 @@ export type Freshness = (typeof FRESHNESS_STATES)[number];
 export type Connection = "connected" | "reconnecting";
 
 /** Timer functions; defaults to the runtime's own. Tests and hosts can swap them. */
-export interface Timers {
-  now(): number;
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-}
 
 export interface FreshnessOptions {
   /** Milliseconds without an update before a game reads `stale`. */
@@ -51,20 +48,6 @@ export interface FreshnessStore {
   /** Stop all timers. */
   dispose(): void;
 }
-
-// setTimeout is not part of the ES spec, but every JS runtime we target
-// (browsers, React Native, Node) provides it on globalThis.
-type TimerHost = {
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-};
-const host = () => globalThis as unknown as TimerHost;
-
-const runtimeTimers: Timers = {
-  now: () => Date.now(),
-  setTimeout: (callback, ms) => host().setTimeout(callback, ms),
-  clearTimeout: (handle) => host().clearTimeout(handle),
-};
 
 interface GameEntry {
   lastUpdated: number | null;
