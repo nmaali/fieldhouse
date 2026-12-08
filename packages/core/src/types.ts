@@ -126,6 +126,23 @@ export interface StandingsRow {
   readonly streak?: string;
 }
 
+/**
+ * One finished game from one team's side, as a form guide shows it. The
+ * game's id lets spoiler settings hide the result.
+ */
+export interface TeamResult {
+  readonly gameId: string;
+  readonly outcome: "win" | "loss" | "draw";
+  /** The other team's id. */
+  readonly opponentId?: string;
+  /** Where the team played. */
+  readonly at?: "home" | "away";
+  /** The final score from the team's side. */
+  readonly score?: { readonly for: number; readonly against: number };
+  /** When it was played, as shown, e.g. "Apr 2". */
+  readonly date?: string;
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

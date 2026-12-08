@@ -250,7 +250,10 @@ describe("playground match card", () => {
 
   it("shows start times, and a winner on final cards", () => {
     expect(count("<time")).toBeGreaterThanOrEqual(4);
-    expect(count('data-outcome="win"')).toBe(4);
+    // Match cards only: the form guide marks outcomes too.
+    expect(
+      html.match(/data-outcome="win"[^>]*class="rt-MatchCardTeam"/g),
+    ).toHaveLength(4);
   });
 });
 
@@ -417,5 +420,15 @@ describe("playground fan pack standings", () => {
     expect(count('<caption class="fh-StandingsCaption">West</caption>')).toBe(
       2,
     );
+  });
+});
+
+describe("playground fan pack form guide", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows four teams' form in both modes, five results each", () => {
+    expect(count('class="fh-FormGuide"')).toBe(8);
+    expect(count('class="fh-FormGuideResult"')).toBe(40);
   });
 });

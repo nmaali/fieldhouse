@@ -64,6 +64,7 @@ export {
   type StandingsRow,
   type StatLine,
   type Team,
+  type TeamResult,
 } from "./types.js";
 export {
   type Change,
