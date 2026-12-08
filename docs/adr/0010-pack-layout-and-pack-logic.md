@@ -4,7 +4,7 @@ title: "0010: Pack layout and where pack logic lives"
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
