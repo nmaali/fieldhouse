@@ -15,6 +15,48 @@
   --fh-font-line-height-score: 1;
   --fh-motion-score-flash: 600ms;
 }
+:root, .light, .light-theme {
+  --fh-sports-state-scheduled: #60646c;
+  --fh-sports-state-live: #ce2c31;
+  --fh-sports-state-delayed: #a66000;
+  --fh-sports-state-postponed: #c54800;
+  --fh-sports-state-final: #1c2024;
+  --fh-sports-state-suspended: #6550b9;
+  --fh-sports-outcome-win: #1f8157;
+  --fh-sports-outcome-loss: #ce2c31;
+  --fh-sports-outcome-draw: #60646c;
+  --fh-sports-change-up: #1f8157;
+  --fh-sports-change-down: #ce2c31;
+  --fh-sports-change-flat: #60646c;
+  --fh-sports-baseball-ball: #1f8157;
+  --fh-sports-baseball-strike: #a66000;
+  --fh-sports-baseball-out: #ce2c31;
+  --fh-sports-baseball-runner-on: #0972cc;
+  --fh-sports-basketball-bonus: #a66000;
+  --fh-sports-basketball-foul-out: #ce2c31;
+  --fh-sports-basketball-possession: #0972cc;
+}
+.dark, .dark-theme {
+  --fh-sports-state-scheduled: #b0b4ba;
+  --fh-sports-state-live: #ff9592;
+  --fh-sports-state-delayed: #ffca16;
+  --fh-sports-state-postponed: #ff801f;
+  --fh-sports-state-final: #edeef0;
+  --fh-sports-state-suspended: #baa7ff;
+  --fh-sports-outcome-win: #3dd68c;
+  --fh-sports-outcome-loss: #ff9592;
+  --fh-sports-outcome-draw: #b0b4ba;
+  --fh-sports-change-up: #3dd68c;
+  --fh-sports-change-down: #ff9592;
+  --fh-sports-change-flat: #b0b4ba;
+  --fh-sports-baseball-ball: #3dd68c;
+  --fh-sports-baseball-strike: #ffca16;
+  --fh-sports-baseball-out: #ff9592;
+  --fh-sports-baseball-runner-on: #70b8ff;
+  --fh-sports-basketball-bonus: #ffca16;
+  --fh-sports-basketball-foul-out: #ff9592;
+  --fh-sports-basketball-possession: #70b8ff;
+}
 :root, [data-density='default'] {
   --fh-density-row-height: 36px;
   --fh-density-cell-padding-x: 12px;

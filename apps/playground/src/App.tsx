@@ -218,6 +218,53 @@ function SportsType({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** Every semantic sports color group, as named in @fieldhouse/tokens. */
+export const SPORTS_COLOR_GROUPS = {
+  state: ["scheduled", "live", "delayed", "postponed", "final", "suspended"],
+  outcome: ["win", "loss", "draw"],
+  change: ["up", "down", "flat"],
+  baseball: ["ball", "strike", "out", "runner-on"],
+  basketball: ["bonus", "foul-out", "possession"],
+} as const;
+
+/** A dot (fill) and a label (text) in each semantic color. */
+function SportsColors({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        {Object.entries(SPORTS_COLOR_GROUPS).map(([group, names]) => (
+          <Flex key={group} direction="column" gap="1">
+            <Text size="1" color="gray">
+              {group}
+            </Text>
+            <Flex gap="3" wrap="wrap">
+              {names.map((name) => {
+                const color = `var(--fh-sports-${group}-${name})`;
+                return (
+                  <Flex key={name} gap="1" align="center">
+                    <span
+                      aria-hidden
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: "50%",
+                        background: color,
+                      }}
+                    />
+                    <Text size="2" weight="medium" style={{ color }}>
+                      {name}
+                    </Text>
+                  </Flex>
+                );
+              })}
+            </Flex>
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
 const DENSITY_ROWS = [
   ["Northgate Owls", 12, 4, ".750"],
   ["Harborview Gulls", 10, 6, ".625"],
@@ -413,6 +460,14 @@ export function App() {
       <Flex wrap="wrap">
         <SportsType appearance="light" />
         <SportsType appearance="dark" />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Sports colors</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <SportsColors appearance="light" />
+        <SportsColors appearance="dark" />
       </Flex>
 
       <Flex direction="column" gap="2" p="5" pb="0">
