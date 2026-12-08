@@ -4,7 +4,7 @@ title: "0009: Freeze the SportAdapter interface after MLB and NBA"
 
 ## Status
 
-Proposed (needs maintainer review before the phase 2 gate merges)
+Accepted
 
 ## Context
 
