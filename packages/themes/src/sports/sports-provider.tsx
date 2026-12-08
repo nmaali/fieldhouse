@@ -2,6 +2,9 @@
 
 import * as React from 'react';
 import {
+  type AnnouncementPriority,
+  type Announcer,
+  createAnnouncer,
   createFreshnessStore,
   createSpoilerStore,
   type Freshness,
@@ -10,12 +13,24 @@ import {
   type SpoilerStore,
 } from '@fieldhouse/core';
 
+import { LiveRegion } from './live-region.js';
+
 /** Used when the app passes no freshness store. */
 const DEFAULT_STALE_AFTER = 30_000;
+/** Minimum time between normal live announcements. */
+const DEFAULT_ANNOUNCE_THROTTLE = 3_000;
+
+/** Freshness states in which nothing about a game is announced. */
+const SILENT_FRESHNESS: ReadonlySet<Freshness> = new Set<Freshness>([
+  'stale',
+  'reconnecting',
+  'suspended',
+]);
 
 interface SportsContextValue {
   spoilers: SpoilerStore;
   freshness: FreshnessStore;
+  announcer: Announcer;
 }
 
 const SportsContext = React.createContext<SportsContextValue | undefined>(undefined);
@@ -31,6 +46,8 @@ interface SportsProviderProps {
   freshness?: FreshnessStore;
   /** `staleAfter` (ms) for the store the provider creates. Defaults to 30 s. */
   staleAfter?: number;
+  /** Minimum ms between normal live announcements. Defaults to 3 s. */
+  announceThrottle?: number;
 }
 
 /**
@@ -44,6 +61,7 @@ function SportsProvider({
   spoilerPrefs,
   freshness: freshnessProp,
   staleAfter = DEFAULT_STALE_AFTER,
+  announceThrottle = DEFAULT_ANNOUNCE_THROTTLE,
 }: SportsProviderProps) {
   // Created once; later changes to `spoilerPrefs` or `staleAfter` go through the stores.
   const [ownSpoilers] = React.useState(() =>
@@ -60,8 +78,29 @@ function SportsProvider({
   if (!spoilers || !freshness) {
     throw new Error('SportsProvider: a store prop changed from unset to set after mounting.');
   }
-  const value = React.useMemo(() => ({ spoilers, freshness }), [spoilers, freshness]);
-  return <SportsContext.Provider value={value}>{children}</SportsContext.Provider>;
+  // Quiet for hidden games and while a game's data can't be trusted.
+  const announcer = React.useMemo(
+    () =>
+      createAnnouncer({
+        throttle: announceThrottle,
+        isSilent: (gameId) =>
+          spoilers.isHidden(gameId) || SILENT_FRESHNESS.has(freshness.get(gameId)),
+      }),
+    [spoilers, freshness, announceThrottle],
+  );
+  React.useEffect(() => () => announcer.dispose(), [announcer]);
+
+  const value = React.useMemo(
+    () => ({ spoilers, freshness, announcer }),
+    [spoilers, freshness, announcer],
+  );
+  return (
+    <SportsContext.Provider value={value}>
+      {children}
+      {/* The one place live announcements happen. */}
+      <LiveRegion announcer={announcer} />
+    </SportsContext.Provider>
+  );
 }
 SportsProvider.displayName = 'SportsProvider';
 
@@ -107,6 +146,17 @@ function useSpoiler(gameId: string): SpoilerState {
   );
 }
 
+/**
+ * Announce something about a game to screen readers. Normal updates are
+ * merged and throttled; `important` ones (a lead change, a final) go first.
+ * Nothing is announced for hidden games or while data is stale,
+ * reconnecting or suspended. Components never make their own live regions.
+ */
+function useAnnounce(): (gameId: string, text: string, priority?: AnnouncementPriority) => void {
+  const { announcer } = useSportsContext('useAnnounce');
+  return announcer.announce;
+}
+
 /** A game's freshness (`live`, `stale`, …), re-rendering when it changes. */
 function useFreshness(gameId: string): Freshness {
   const store = useSportsContext('useFreshness').freshness;
@@ -120,5 +170,6 @@ export {
   useFreshnessStore,
   useSpoiler,
   useFreshness,
+  useAnnounce,
 };
 export type { SportsProviderProps, SpoilerState };
