@@ -2,15 +2,16 @@
 
 import * as React from 'react';
 import classNames from 'classnames';
-import { scoreAnnouncement, type Game, type ScoreSnapshot } from '@fieldhouse/core';
 
-import type { Side, SituationItem, SportAdapter } from '@fieldhouse/sports';
+import type { Game } from '@fieldhouse/core';
+import type { Side, SportAdapter } from '@fieldhouse/sports';
 
 import { VisuallyHidden } from '../components/visually-hidden.js';
+import { SituationList, useScoreAnnouncements } from './game-parts.js';
 import { LiveBadge } from './live-badge.js';
 import { PeriodIndicator } from './period-indicator.js';
 import { SpoilerShield } from './spoiler-shield.js';
-import { useAnnounce, useFreshness } from './sports-provider.js';
+import { useFreshness } from './sports-provider.js';
 import { TeamCrest } from './team-crest.js';
 import { ValueChange } from './value-change.js';
 
@@ -31,65 +32,6 @@ interface ScorebugProps<State> extends ComponentPropsWithout<'div', RemovedProps
 
 const SIDES: readonly Side[] = ['away', 'home'];
 
-function SituationList({
-  items,
-  playerName,
-}: {
-  items: readonly SituationItem[];
-  playerName?: (playerId: string) => string | undefined;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <ul className="rt-ScorebugSituation">
-      {items.map((item, i) => {
-        const player = item.playerId ? (playerName?.(item.playerId) ?? item.value) : undefined;
-        const value = player ?? item.value;
-        const description = player ? `${item.label}: ${player}` : item.description;
-        return (
-          <li key={`${item.key}-${i}`} data-key={item.key}>
-            {value === description ? (
-              value
-            ) : (
-              <>
-                <span aria-hidden="true">
-                  {value === item.label ? (
-                    value
-                  ) : (
-                    <>
-                      <span className="rt-ScorebugSituationLabel">{item.label}</span> {value}
-                    </>
-                  )}
-                </span>
-                <VisuallyHidden>{description}</VisuallyHidden>
-              </>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** Announces score changes and the final; renders nothing. */
-function useScoreAnnouncements(
-  game: Game<unknown>,
-  snapshot: ScoreSnapshot | null,
-  enabled: boolean,
-) {
-  const announce = useAnnounce();
-  const previous = React.useRef<ScoreSnapshot | null>(snapshot);
-  const { away, home, id } = game;
-  React.useEffect(() => {
-    if (snapshot === null) return;
-    const message = scoreAnnouncement(previous.current, snapshot, {
-      away: away.name,
-      home: home.name,
-    });
-    previous.current = snapshot;
-    if (enabled && message) announce(id, message.text, message.priority);
-  }, [snapshot, enabled, announce, id, away.name, home.name]);
-}
-
 /**
  * One game at a glance: state and period, each team's score in its team
  * theme (`data-side`), and the adapter's situation. Scores are marked with
@@ -103,16 +45,7 @@ function ScorebugImpl<State>(
   const freshness = useFreshness(game.id);
   const score = game.state === null ? null : adapter.formatScore(game.state);
   const situation = game.state === null ? [] : adapter.situation(game.state);
-  const awayTotal = score?.away.total;
-  const homeTotal = score?.home.total;
-  const snapshot = React.useMemo<ScoreSnapshot | null>(
-    () =>
-      awayTotal === undefined || homeTotal === undefined
-        ? null
-        : { away: awayTotal, home: homeTotal, status: game.status },
-    [awayTotal, homeTotal, game.status],
-  );
-  useScoreAnnouncements(game as Game<unknown>, snapshot, announce);
+  useScoreAnnouncements(game, score, announce);
 
   const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
   const shared = situation.filter((item) => item.side === undefined);

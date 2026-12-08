@@ -67,22 +67,6 @@
   transition: none;
 }
 
-.rt-ScorebugSituation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--font-size-1);
-  color: var(--gray-11);
-}
-
-.rt-ScorebugSituationLabel {
-  font-weight: var(--font-weight-medium);
-}
-
 /*
  * Stale or reconnecting live data: scores drop to gray-11 (still 4.5:1) and
  * the frame turns dashed; LiveBadge says why in text.

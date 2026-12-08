@@ -9,3 +9,4 @@ export * from './live-badge.js';
 export * from './period-indicator.js';
 export * from './line-score.js';
 export * from './scorebug.js';
+export * from './match-card.js';
