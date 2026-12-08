@@ -20,6 +20,8 @@ import {
   type AwayColor,
   createMatchup,
   createTeamTheme,
+  DENSITIES,
+  type Density,
   type TeamTheme,
   toAccentCss,
   toMatchupCss,
@@ -216,6 +218,60 @@ function SportsType({ appearance }: { appearance: Appearance }) {
   );
 }
 
+const DENSITY_ROWS = [
+  ["Northgate Owls", 12, 4, ".750"],
+  ["Harborview Gulls", 10, 6, ".625"],
+  ["Glenhaven Stags", 7, 9, ".438"],
+] as const;
+
+const cell = {
+  boxSizing: "border-box",
+  height: "var(--fh-density-row-height)",
+  padding: "var(--fh-density-cell-padding-y) var(--fh-density-cell-padding-x)",
+  fontSize: "var(--fh-density-font-size)",
+} as const;
+
+/** A small standings table laid out entirely from density tokens. */
+function DensityTable({
+  appearance,
+  density,
+}: {
+  appearance: Appearance;
+  density: Density;
+}) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <div data-density={density} style={{ padding: "var(--fh-density-gap)" }}>
+        <table style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              {["Team", "W", "L", "PCT"].map((h) => (
+                <th key={h} style={{ ...cell, textAlign: "left" }}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {DENSITY_ROWS.map(([team, w, l, pct]) => (
+              <tr key={team} style={{ borderTop: "1px solid var(--gray-a5)" }}>
+                <td style={cell}>{team}</td>
+                <td style={cell}>{w}</td>
+                <td style={cell}>{l}</td>
+                <td style={cell}>{pct}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Theme>
+  );
+}
+
+function isDensity(value: string): value is Density {
+  return (DENSITIES as readonly string[]).includes(value);
+}
+
 /** Invented results for the spoiler demo. */
 export const DEMO_GAMES = [
   { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
@@ -312,6 +368,7 @@ export function App() {
   const [team, setTeam] = useState<string>(DEFAULT_TEAM);
   const [home, setHome] = useState<string>(DEFAULT_MATCHUP[0]);
   const [away, setAway] = useState<string>(DEFAULT_MATCHUP[1]);
+  const [density, setDensity] = useState<Density>("default");
 
   const matchup = useMemo(
     () => createMatchup(themeFor(home), themeFor(away)),
@@ -356,6 +413,27 @@ export function App() {
       <Flex wrap="wrap">
         <SportsType appearance="light" />
         <SportsType appearance="dark" />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Density</Heading>
+        <SegmentedControl.Root
+          value={density}
+          onValueChange={(value) => {
+            if (isDensity(value)) setDensity(value);
+          }}
+          aria-label="Density"
+        >
+          {DENSITIES.map((d) => (
+            <SegmentedControl.Item key={d} value={d}>
+              {`${d[0]?.toUpperCase()}${d.slice(1)}`}
+            </SegmentedControl.Item>
+          ))}
+        </SegmentedControl.Root>
+      </Flex>
+      <Flex wrap="wrap">
+        <DensityTable appearance="light" density={density} />
+        <DensityTable appearance="dark" density={density} />
       </Flex>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>

@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { resolveTokens, toCss, toThemeModule } from "../src/build.ts";
+import {
+  resolveTokens,
+  TOKEN_MODES,
+  toCss,
+  toThemeModule,
+} from "../src/build.ts";
 import { theme } from "../src/index.ts";
 
 const read = (file: string) =>
@@ -11,7 +16,7 @@ const FIX = "(if not, run `pnpm generate` in packages/tokens)";
 
 describe("generated token files", () => {
   it(`tokens.css matches src/tokens.json ${FIX}`, () => {
-    expect(read("tokens.css")).toBe(toCss(tokens));
+    expect(read("tokens.css")).toBe(toCss(tokens, { modes: TOKEN_MODES }));
   });
 
   it(`src/generated/theme.ts matches src/tokens.json ${FIX}`, () => {
@@ -21,6 +26,18 @@ describe("generated token files", () => {
   it("exports the theme object from the package entry", () => {
     expect(theme.space["1"]).toBe(4);
     expect(theme.color.status.live).toBe(theme.color.red["9"]);
+  });
+
+  it("scopes density to a subtree with data-density, default at the root", () => {
+    const css = read("tokens.css");
+    expect(css).toContain(":root, [data-density='default'] {");
+    expect(css).toContain("[data-density='glance'] {");
+    expect(css).toContain("[data-density='analyst'] {");
+    expect(css).not.toContain("--fh-density-glance-");
+    // On <html data-density="glance">, the later block must be glance.
+    expect(css.indexOf(":root, [data-density='default']")).toBeLessThan(
+      css.indexOf("[data-density='glance']"),
+    );
   });
 
   it("names a score face, a clock face and a score size above Radix's scale", () => {

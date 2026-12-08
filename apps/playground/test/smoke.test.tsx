@@ -77,3 +77,15 @@ describe("playground sports type", () => {
     expect(count("font-family:var(--fh-font-family-clock)")).toBe(4);
   });
 });
+
+describe("playground density", () => {
+  const html = renderToString(<App />);
+
+  it("lays out a table from density tokens, default density in both modes", () => {
+    expect(html.split('data-density="default"').length - 1).toBe(2);
+    expect(html).toContain("height:var(--fh-density-row-height)");
+    for (const label of ["Glance", "Default", "Analyst"]) {
+      expect(html).toContain(label);
+    }
+  });
+});
