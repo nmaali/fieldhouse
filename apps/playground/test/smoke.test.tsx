@@ -66,3 +66,14 @@ describe("playground spoiler demo", () => {
     }
   });
 });
+
+describe("playground sports type", () => {
+  const html = renderToString(<App />);
+
+  it("shows a score and a clock in the score and clock roles, in both modes", () => {
+    const count = (text: string) => html.split(text).length - 1;
+    expect(count("font-family:var(--fh-font-family-score)")).toBe(2);
+    expect(count("font-size:var(--fh-font-size-score)")).toBe(2);
+    expect(count("font-family:var(--fh-font-family-clock)")).toBe(4);
+  });
+});

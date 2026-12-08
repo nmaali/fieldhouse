@@ -18,7 +18,7 @@
 
 ## Changed upstream files
 
-Build wiring, the team colors from issue #9, and the hooks that load Fieldhouse's own components (issue #24). No upstream styles or tokens have changed.
+Build wiring, the team colors from issue #9, and the hooks that load Fieldhouse's own components (issue #24). Upstream's own style files and tokens are unchanged; Fieldhouse's added styles (below) load after them.
 
 | File | Change | Why |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Build wiring, the team colors from issue #9, and the hooks that load Fieldhouse'
 | `DIVERGED.md` | This file. |
 | `LICENSE` | Upstream's repository-root MIT license (WorkOS), copied unchanged so the notice travels with the code. |
 | `.gitignore` | Ignores the build output. Upstream ignores the same paths in its repository-root `.gitignore`. |
-| `src/sports/` | Fieldhouse components and their styles: `SportsProvider` with `useSpoiler`, `useFreshness`, `useSpoilerStore` and `useFreshnessStore`, and `SpoilerShield` (issue #24). Every new Fieldhouse web component and primitive goes here, never into `src/components/`. Classes use upstream's `rt-` prefix and `:where()` states so the fork's Stylelint rules apply unchanged. |
+| `src/sports/` | Fieldhouse components and their styles: `SportsProvider` with `useSpoiler`, `useFreshness`, `useSpoilerStore` and `useFreshnessStore`, and `SpoilerShield` (issue #24); `typography.css` turns on tabular figures for every number under `.radix-themes` at zero specificity (issue #14). Every new Fieldhouse web component and primitive goes here, never into `src/components/`. Classes use upstream's `rt-` prefix and `:where()` states so the fork's Stylelint rules apply unchanged. |
 | `test/`, `vitest.config.mts` | Tests for `src/sports/`, run in jsdom with Testing Library. Upstream has no tests in this package. |
 | `turbo.json` | Tells Turborepo to cache the CSS files and folders the build writes next to `package.json`, not only `dist/`. |
 

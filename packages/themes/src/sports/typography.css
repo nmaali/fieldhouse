@@ -1,0 +1,8 @@
+/*
+ * Tabular figures on every number by default, so scores, clocks and stat
+ * columns don't shift width as digits change. `:where` keeps this at zero
+ * specificity: any component or app can opt back into proportional figures.
+ */
+:where(.radix-themes) {
+  font-variant-numeric: tabular-nums;
+}
