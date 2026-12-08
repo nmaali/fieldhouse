@@ -672,6 +672,21 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Each group is its own table, so the columns line up only if every table
+   splits its width the same way. The stat columns get widths that fit
+   their longest values, which leaves the team column as the only one
+   without a width, so it takes all the spare room. A header wider than its
+   width widens its column the same in every group. */
+.fh-StandingsTable th[data-column]:not([data-column="team"]) {
+  width: calc(3ch + 2 * var(--table-cell-padding));
+}
+.fh-StandingsTable th:is([data-column="gb"], [data-column="streak"]) {
+  width: calc(4ch + 2 * var(--table-cell-padding));
+}
+.fh-StandingsTable th[data-column="pct"] {
+  width: calc(5ch + 2 * var(--table-cell-padding));
+}
 .fh-StandingsTable [data-column="rank"] {
   text-align: start;
   color: var(--gray-11);
@@ -895,16 +910,32 @@
   line-height: 1.2;
 }
 
+/* Each part after the first leads with its dot, in a slot as wide as the
+   column gap: a negative margin pulls the slot back into the gap. A part
+   that wraps starts its line with the slot outside the box, where the clip
+   hides it, so no line starts or ends on a dot. */
 .fh-PlayerCardMeta {
+  --fh-player-card-separator: 1em;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  column-gap: var(--fh-player-card-separator);
+  row-gap: var(--space-1);
   margin: 0;
+  overflow: clip;
   color: var(--gray-11);
 }
 
+.fh-PlayerCardMetaPart {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: calc(-1 * var(--fh-player-card-separator));
+}
+
 .fh-PlayerCardSeparator {
+  flex: none;
+  inline-size: var(--fh-player-card-separator);
+  text-align: center;
   color: var(--gray-8);
 }
 
@@ -979,13 +1010,26 @@
   display: flex;
   flex-direction: column;
   gap: var(--fh-density-gap, var(--space-2));
+  box-sizing: border-box;
   min-width: 0;
   max-width: 24rem;
   padding: var(--space-3);
+  border: 1px solid var(--gray-a6);
   border-radius: var(--radius-3);
-  box-shadow: inset 0 0 0 1px var(--gray-a6);
   background-color: var(--color-panel-solid);
   font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+
+/* The widget is the frame, so the scorebug inside drops its own border,
+   padding and minimum width. Its stale cue, a dashed frame, moves out to
+   the widget. */
+.fh-GameWidget .fh-GameWidgetScorebug {
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+.fh-GameWidget[data-stale] {
+  border-style: dashed;
 }
 
 .fh-GameWidgetStart {
@@ -1006,6 +1050,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+}
+/* A sport with no bases or counts draws nothing here; dropping the empty
+   span lets the clock start the row instead of sitting alone at its end. */
+.fh-GameWidgetPicture:empty {
+  display: none;
 }
 
 .fh-GameWidgetPicture .fh-Diamond {

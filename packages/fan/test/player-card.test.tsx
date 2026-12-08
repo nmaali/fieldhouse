@@ -61,6 +61,14 @@ describe("PlayerCard", () => {
     );
     const meta = card().querySelector(".fh-PlayerCardMeta");
     expect(meta?.textContent).toBe("Number #7·, Shortstop·, GULHarbor Gulls");
+    // Each dot travels with the part it introduces, so a part that wraps
+    // takes its dot along instead of leaving it at the end of the line.
+    expect(meta?.querySelector(":scope > .fh-PlayerCardSeparator")).toBeNull();
+    expect(
+      [...(meta?.querySelectorAll(".fh-PlayerCardSeparator") ?? [])].map(
+        (separator) => separator.parentElement?.textContent,
+      ),
+    ).toEqual(["·, Shortstop", "·, GULHarbor Gulls"]);
     // The crest is decorative: the team's name is beside it.
     expect(
       meta?.querySelector(".rt-TeamCrest")?.getAttribute("aria-hidden"),

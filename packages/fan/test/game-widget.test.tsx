@@ -133,4 +133,19 @@ describe("GameWidget", () => {
     expect(situation()?.hasAttribute("data-stale")).toBe(true);
     expect(widget().textContent).toContain("Reconnecting");
   });
+
+  it("marks the whole widget stale, so its frame can dash in place of the scorebug's", () => {
+    const { freshness, show } = setup();
+    show(<GameWidget adapter={nba} game={game(stopped)} />);
+    expect(widget().hasAttribute("data-stale")).toBe(false);
+    act(() => freshness.setConnection("reconnecting"));
+    expect(widget().hasAttribute("data-stale")).toBe(true);
+  });
+
+  it("never marks a game stale before it starts", () => {
+    const { freshness, show } = setup({ fresh: false });
+    show(<GameWidget adapter={nba} game={game(null, "scheduled")} />);
+    act(() => freshness.setConnection("reconnecting"));
+    expect(widget().hasAttribute("data-stale")).toBe(false);
+  });
 });

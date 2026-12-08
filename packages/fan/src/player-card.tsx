@@ -3,6 +3,7 @@ import { formatStat, type SportAdapter } from "@fieldhouse/sports";
 import { TeamCrest, VisuallyHidden } from "@fieldhouse/themes";
 import {
   type ComponentPropsWithoutRef,
+  Fragment,
   type ReactElement,
   type ReactNode,
   useId,
@@ -75,6 +76,33 @@ export function PlayerCard<State>({
     adapter.statCatalog
       .filter((stat) => stats[stat.key] !== undefined)
       .map((stat) => stat.key);
+  const meta: { key: string; node: ReactNode }[] = [];
+  if (player.number !== undefined) {
+    meta.push({
+      key: "number",
+      node: (
+        <span className="fh-PlayerCardNumber">
+          <VisuallyHidden>Number </VisuallyHidden>
+          {`#${player.number}`}
+        </span>
+      ),
+    });
+  }
+  meta.push({
+    key: "position",
+    node: <span className="fh-PlayerCardPosition">{position}</span>,
+  });
+  if (team) {
+    meta.push({
+      key: "team",
+      node: (
+        <span className="fh-PlayerCardTeam">
+          <TeamCrest team={team} size="1" decorative />
+          {`${team.city} ${team.name}`}
+        </span>
+      ),
+    });
+  }
   const shown = keys.flatMap((key) => {
     const stat = adapter.statCatalog.find((s) => s.key === key);
     const value = stats[key];
@@ -102,39 +130,20 @@ export function PlayerCard<State>({
           {player.name}
         </Heading>
         <p className="fh-PlayerCardMeta">
-          {[
-            player.number !== undefined && (
-              <span key="number" className="fh-PlayerCardNumber">
-                <VisuallyHidden>Number </VisuallyHidden>
-                {`#${player.number}`}
+          {meta.map(({ key, node }, i) =>
+            i === 0 ? (
+              <Fragment key={key}>{node}</Fragment>
+            ) : (
+              // The dot leads the part it introduces, so they wrap together.
+              <span key={key} className="fh-PlayerCardMetaPart">
+                <span className="fh-PlayerCardSeparator">
+                  <span aria-hidden="true">·</span>
+                  <VisuallyHidden>, </VisuallyHidden>
+                </span>
+                {node}
               </span>
             ),
-            <span key="position" className="fh-PlayerCardPosition">
-              {position}
-            </span>,
-            team && (
-              <span key="team" className="fh-PlayerCardTeam">
-                <TeamCrest team={team} size="1" decorative />
-                {`${team.city} ${team.name}`}
-              </span>
-            ),
-          ]
-            .filter(Boolean)
-            .flatMap((part, i) =>
-              i === 0
-                ? [part]
-                : [
-                    <span
-                      // biome-ignore lint/suspicious/noArrayIndexKey: separators sit between fixed parts
-                      key={`sep-${i}`}
-                      className="fh-PlayerCardSeparator"
-                    >
-                      <span aria-hidden="true">·</span>
-                      <VisuallyHidden>, </VisuallyHidden>
-                    </span>,
-                    part,
-                  ],
-            )}
+          )}
         </p>
         {shown.length > 0 && (
           <GameFrame
