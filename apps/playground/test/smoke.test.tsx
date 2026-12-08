@@ -388,3 +388,18 @@ describe("playground fan pack shot chart", () => {
     expect(count("<summary>Shot list</summary>")).toBe(4);
   });
 });
+
+describe("playground fan pack play by play", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows MLB and NBA live feeds and an MLB final, in both modes, holding back each live feed's last play", () => {
+    expect(count('class="fh-PlayByPlay"')).toBe(6);
+    for (const id of ["mlb-live", "nba-live", "mlb-final"]) {
+      expect(count(`data-demo-play-by-play="${id}"`)).toBe(2);
+    }
+    // The go-ahead plays wait for "Next play"; the final shows every play.
+    expect(html).not.toContain("to take the lead");
+    expect(html).toContain("to end the game");
+  });
+});

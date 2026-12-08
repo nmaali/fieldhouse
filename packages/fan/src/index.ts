@@ -9,3 +9,4 @@ export {
 export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
 export * from "./mlb/index.js";
 export * from "./nba/index.js";
+export { PlayByPlay, type PlayByPlayProps } from "./play-by-play.js";

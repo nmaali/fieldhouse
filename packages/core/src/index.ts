@@ -58,6 +58,7 @@ export {
   type GameStatus,
   isGameStatus,
   type PitchEvent,
+  type Play,
   type Player,
   type Shot,
   type StatLine,

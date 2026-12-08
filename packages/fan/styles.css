@@ -513,3 +513,117 @@
   [data-side] {
   --fh-shot-color: var(--gray-8);
 }
+
+/* PlayByPlay */
+
+.fh-PlayByPlayShield {
+  display: block;
+}
+
+.fh-PlayByPlay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  color: var(--gray-12);
+}
+
+.fh-PlayByPlayNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+
+.fh-PlayByPlayEmpty {
+  margin: 0;
+  color: var(--gray-11);
+}
+
+.fh-PlayByPlayList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fh-PlayByPlayPlay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  padding-block: var(--fh-density-gap, var(--space-2));
+  padding-inline-start: var(--space-3);
+  border-block-end: 1px solid var(--gray-a5);
+  box-shadow: inset 2px 0 0 var(--gray-a5);
+}
+.fh-PlayByPlayPlay[data-side] {
+  box-shadow: inset 2px 0 0 var(--accent-9);
+}
+.fh-PlayByPlayPlay[data-scoring] {
+  background: var(--gray-a2);
+}
+.fh-PlayByPlayPlay[data-side][data-scoring] {
+  background: var(--accent-a3);
+  box-shadow: inset 4px 0 0 var(--accent-9);
+}
+
+.fh-PlayByPlayTime {
+  flex: none;
+  min-width: 5em;
+  font-family: var(--fh-font-family-clock, var(--default-font-family));
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-11);
+}
+
+.fh-PlayByPlayTeam {
+  font-weight: var(--font-weight-bold);
+  color: var(--accent-11);
+}
+.fh-PlayByPlayPlay:not([data-side]) .fh-PlayByPlayTeam {
+  color: var(--gray-11);
+}
+
+.fh-PlayByPlayText {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.fh-PlayByPlayScoring {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-medium);
+}
+
+.fh-PlayByPlayScoringLabel {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-1);
+  font-size: 0.75em;
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--accent-11);
+  box-shadow: inset 0 0 0 1px var(--accent-a7);
+}
+.fh-PlayByPlayPlay:not([data-side]) .fh-PlayByPlayScoringLabel {
+  color: var(--gray-11);
+  box-shadow: inset 0 0 0 1px var(--gray-a7);
+}
+
+.fh-PlayByPlayScore {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stale or reconnecting: team colors drop to gray. */
+.fh-PlayByPlay:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-PlayByPlayPlay[data-side] {
+  --accent-9: var(--gray-8);
+  --accent-11: var(--gray-11);
+  --accent-a3: var(--gray-a2);
+  --accent-a7: var(--gray-a7);
+}
