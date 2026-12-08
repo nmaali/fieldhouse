@@ -1,4 +1,4 @@
-import { GAME_STATUSES, type Game } from "@fieldhouse/core";
+import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
 import {
   league,
   mlbGames,
@@ -25,6 +25,7 @@ import {
   Select,
   SpoilerShield,
   SportsProvider,
+  StatTable,
   Tabs,
   TeamCrest,
   Text,
@@ -46,6 +47,7 @@ import {
   toMatchupCss,
 } from "@fieldhouse/tokens";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { inventedStat } from "./stats.js";
 
 type Appearance = "light" | "dark";
 
@@ -623,6 +625,90 @@ function MatchCardSection() {
   );
 }
 
+/** Invented stat lookup for fictional players, by catalog key. */
+function statValue<S>(adapter: SportAdapter<S>) {
+  const byKey = new Map(adapter.statCatalog.map((s) => [s.key, s]));
+  return (player: Player, key: string) => {
+    const stat = byKey.get(key);
+    return stat ? inventedStat(player, stat) : null;
+  };
+}
+const MLB_VALUE = statValue(mlb);
+const NBA_VALUE = statValue(nba);
+
+const rosterFor = (players: readonly Player[], game: Game<unknown>) =>
+  players.filter((p) => p.teamId === game.home.id || p.teamId === game.away.id);
+const MLB_BOX_ROWS = rosterFor(mlbPlayers, mlbGames.live).filter(
+  (p) => p.position !== "P",
+);
+const NBA_BOX_ROWS = rosterFor(nbaPlayers, nbaGames.live);
+const PLAYER_HEADER = { label: "Player", cell: (p: Player) => p.name };
+
+/** StatTable: MLB and NBA box scores for the live games, and an NBA leaderboard. */
+function StatTableDemo({ appearance }: { appearance: Appearance }) {
+  const matchup = (game: Game<unknown>) =>
+    `${game.away.name} at ${game.home.name}`;
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="4" p="5" style={{ maxWidth: 560 }}>
+        <Text size="2" weight="bold">
+          {`MLB box score: ${matchup(mlbGames.live)}`}
+        </Text>
+        <StatTable
+          adapter={mlb}
+          rows={MLB_BOX_ROWS}
+          rowKey={(p) => p.id}
+          rowHeader={PLAYER_HEADER}
+          value={MLB_VALUE}
+          group="batting"
+          gameId={mlbGames.live.id}
+          spoilerLabel={matchup(mlbGames.live)}
+          height={260}
+          aria-label={`MLB batting, ${matchup(mlbGames.live)} (${appearance})`}
+        />
+        <Text size="2" weight="bold">
+          {`NBA box score: ${matchup(nbaGames.live)}`}
+        </Text>
+        <StatTable
+          adapter={nba}
+          rows={NBA_BOX_ROWS}
+          rowKey={(p) => p.id}
+          rowHeader={PLAYER_HEADER}
+          value={NBA_VALUE}
+          group="box"
+          defaultSort="box.pts"
+          gameId={nbaGames.live.id}
+          spoilerLabel={matchup(nbaGames.live)}
+          height={260}
+          aria-label={`NBA box, ${matchup(nbaGames.live)} (${appearance})`}
+        />
+        <Text size="2" weight="bold">
+          NBA leaders
+        </Text>
+        <StatTable
+          adapter={nba}
+          rows={nbaPlayers}
+          rowKey={(p) => p.id}
+          rowHeader={PLAYER_HEADER}
+          value={NBA_VALUE}
+          stats={[
+            "box.pts",
+            "box.reb",
+            "box.ast",
+            "shooting.fg_pct",
+            "shooting.3p_pct",
+          ]}
+          defaultSort="box.pts"
+          ranked
+          columnPicker
+          height={320}
+          aria-label={`NBA stat leaders (${appearance})`}
+        />
+      </Flex>
+    </Theme>
+  );
+}
+
 const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
 
 /** Marks the demo games' data fresh, as an app does when updates arrive. */
@@ -1050,6 +1136,14 @@ export function App() {
         <ScorebugSection />
 
         <MatchCardSection />
+
+        <Flex direction="column" gap="2" p="5" pb="0">
+          <Heading size="5">Stat table</Heading>
+        </Flex>
+        <Flex wrap="wrap">
+          <StatTableDemo appearance="light" />
+          <StatTableDemo appearance="dark" />
+        </Flex>
       </SportsProvider>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>

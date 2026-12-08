@@ -93,3 +93,8 @@
   .rt-MatchCardScore {
   color: var(--gray-11);
 }
+
+/* A revealed shield with nothing visible inside: cancel the gap above it. */
+.rt-MatchCardShield:where([data-state='revealed'][data-empty]) {
+  margin-top: calc(-1 * var(--fh-density-gap, var(--space-3)));
+}

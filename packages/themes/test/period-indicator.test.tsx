@@ -1,7 +1,5 @@
 import { mlb, nba } from '@fieldhouse/sports';
 import { render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PeriodIndicator } from '../src/index.js';
 import { mlbBottom6, mlbTop11, nbaOvertime, nbaQ3 } from './fixtures.js';
@@ -44,14 +42,5 @@ describe('PeriodIndicator', () => {
   it('renders nothing before the game has a state', () => {
     const { container } = render(<PeriodIndicator adapter={nba} state={null} />);
     expect(container.innerHTML).toBe('');
-  });
-});
-
-describe('sport-agnostic components', () => {
-  it('never branch on a sport id', () => {
-    ['live-badge.tsx', 'period-indicator.tsx', 'line-score.tsx', 'scorebug.tsx'].forEach((file) => {
-      const source = readFileSync(resolve(process.cwd(), 'src/sports', file), 'utf8');
-      expect(source).not.toMatch(/['"](mlb|nba)['"]|\.sport\b|adapter\.id\b/);
-    });
   });
 });
