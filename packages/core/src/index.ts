@@ -34,6 +34,17 @@ export {
   type SpoilerPrefs,
   type SpoilerStore,
 } from "./spoilers.js";
+export {
+  type GridBounds,
+  type GridPosition,
+  moveFocus,
+  type Ranked,
+  type SortDirection,
+  type SortValue,
+  sortAndRank,
+  type VisibleRangeOptions,
+  visibleRange,
+} from "./table.js";
 export { runtimeTimers, type Timers } from "./timers.js";
 export {
   GAME_STATUSES,

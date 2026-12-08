@@ -130,3 +130,14 @@ describe("playground game clock", () => {
     expect(html).toMatch(/Game clock <\/span>(<!-- -->)?1:48/);
   });
 });
+
+describe("playground virtual table", () => {
+  const html = renderToString(<App />);
+
+  it("renders an NBA leaderboard grid, sorted by points, in both modes", () => {
+    expect(html).toContain('aria-label="NBA leaders (light)"');
+    expect(html).toContain('aria-label="NBA leaders (dark)"');
+    expect(html).toContain('aria-rowcount="301"');
+    expect(html.split('aria-sort="descending"').length - 1).toBe(2);
+  });
+});

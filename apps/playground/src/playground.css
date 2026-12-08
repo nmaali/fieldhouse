@@ -31,3 +31,54 @@
 .demo-change[data-motion="reduced"] {
   transition: none;
 }
+
+/* VirtualTable is unstyled; pinned cells need a background to cover rows. */
+.demo-table [role="grid"] {
+  font-size: var(--font-size-2);
+  border: 1px solid var(--gray-a6);
+  border-radius: 6px;
+}
+.demo-table [role="columnheader"],
+.demo-table [role="gridcell"] {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--gray-a4);
+  background: var(--color-panel-solid);
+}
+.demo-table [role="columnheader"] {
+  font-weight: 600;
+  background: var(--gray-2);
+}
+.demo-table [role="columnheader"] button {
+  all: unset;
+  cursor: pointer;
+}
+.demo-table [data-sort="descending"] button::after {
+  content: " ▼";
+}
+.demo-table [data-sort="ascending"] button::after {
+  content: " ▲";
+}
+.demo-table [data-pinned="column"] {
+  background: var(--gray-2);
+}
+.demo-table [role="gridcell"]:focus-visible,
+.demo-table [role="columnheader"]:focus-visible,
+.demo-table [role="columnheader"] button:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -2px;
+}
+.demo-table fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  font-size: var(--font-size-1);
+}
+.demo-table label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
