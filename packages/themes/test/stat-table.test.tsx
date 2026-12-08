@@ -60,15 +60,22 @@ describe('StatTable', () => {
       'REB, Rebounds',
       expect.stringMatching(/^FG%/),
     ]);
+    // The player heads each row, so screen readers read the name with each stat.
+    expect(within(grid).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
+      'Avery Quill',
+      'Blair Oduya',
+      'Cass Merrow',
+    ]);
     const quill = within(grid).getByText('Avery Quill').closest('[role="row"]') as HTMLElement;
+    expect(within(quill).getByRole('rowheader').textContent).toBe('Avery Quill');
     expect(
       within(quill)
         .getAllByRole('gridcell')
         .map((c) => c.textContent),
-    ).toEqual(['Avery Quill', '31', '7', '50.0%']);
+    ).toEqual(['31', '7', '50.0%']);
     // A missing value is a dash, with a name for screen readers.
     const merrow = within(grid).getByText('Cass Merrow').closest('[role="row"]') as HTMLElement;
-    expect(within(merrow).getAllByRole('gridcell')[3]?.textContent).toBe('–No value');
+    expect(within(merrow).getAllByRole('gridcell')[2]?.textContent).toBe('–No value');
   });
 
   it('renders an MLB box score with batting-average formatting', () => {
@@ -105,7 +112,7 @@ describe('StatTable', () => {
       screen
         .getAllByRole('row')
         .slice(1)
-        .map((r) => within(r).getAllByRole('gridcell')[0]?.textContent);
+        .map((r) => within(r).getByRole('rowheader').textContent);
     expect(names()).toEqual(['1Avery Quill', '1Cass Merrow', '3Blair Oduya']);
     await userEvent.click(
       // Starts with the visible abbreviation (WCAG 2.5.3); jsdom adds a space at the span boundary.

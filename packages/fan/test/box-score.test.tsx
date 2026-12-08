@@ -157,7 +157,7 @@ describe("BoxScore", () => {
     const first = batting
       .getAllByRole("row")
       .slice(1)
-      .map((row) => within(row).getAllByRole("gridcell")[0]?.textContent);
+      .map((row) => within(row).getByRole("rowheader").textContent);
     expect(first).toEqual(["Cass Merritt CF", "unlisted"]);
   });
 

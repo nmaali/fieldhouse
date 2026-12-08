@@ -9,7 +9,7 @@
   color: var(--gray-12);
 }
 
-.rt-StatTable :where([role='columnheader'], [role='gridcell']) {
+.rt-StatTable :where([role='columnheader'], [role='rowheader'], [role='gridcell']) {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -46,7 +46,7 @@
   content: ' ▲';
 }
 
-.rt-StatTable :where([role='gridcell'], [role='columnheader'], [role='columnheader'] > [type='button']):where(:focus-visible) {
+.rt-StatTable :where([role='gridcell'], [role='rowheader'], [role='columnheader'], [role='columnheader'] > [type='button']):where(:focus-visible) {
   outline: 2px solid var(--focus-8);
   outline-offset: -2px;
 }
