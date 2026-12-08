@@ -7,8 +7,13 @@ dist/
 # TStack harness assets (license: UNLICENSED, from a private product).
 # Kept local-only so they are never pushed with this public library.
 # Remove these lines only if TStack's terms allow redistribution.
-.agents/
-.claude/skills
+.agents/*
+.claude/skills/*
+# Third-party skills (Apache-2.0) are fine to commit; TStack's stay ignored.
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/ui-sdk/
+!.claude/skills/ui-sdk
 docs/engineering/
 
 # Temporary fixtures written by boundary tests
