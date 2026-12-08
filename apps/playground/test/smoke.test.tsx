@@ -107,3 +107,12 @@ describe("playground sports colors", () => {
     expect(html.split(`var(${variable})`).length - 1).toBe(4);
   });
 });
+
+describe("playground value change", () => {
+  const html = renderToString(<App />);
+
+  it("renders scores through ValueChange, unmarked at first, in both modes", () => {
+    expect(html.split('class="demo-change"').length - 1).toBe(4);
+    expect(html).not.toContain("data-change=");
+  });
+});

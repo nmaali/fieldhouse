@@ -1,5 +1,6 @@
 import "@fieldhouse/themes/styles.css";
 import "@fieldhouse/tokens/tokens.css";
+import "./playground.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.js";
