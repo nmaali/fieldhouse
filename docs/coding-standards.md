@@ -50,9 +50,9 @@ Design tokens are authored in `packages/tokens/src/tokens.json` (DTCG). After ed
 
 Core packages (`tokens`, `core`, `sports`) compile with `lib: ["ES2022"]` and no ambient types, and Biome rejects `react-dom`, `react-native` and DOM globals there. `packages/tokens/test/boundaries.test.ts` proves both checks catch violations.
 
-## Approved Dependencies (phase 1)
+## Approved Dependencies
 
-TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), `@changesets/cli` (releases, root only), and the Radix Themes 3.3.0 source with its own build dependencies. Ask before adding anything else.
+TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), `@changesets/cli` (releases, root only), the Radix Themes 3.3.0 source with its own build dependencies, and `jsdom` with Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`) for DOM tests of web components (dev only). Ask before adding anything else.
 
 ## Releasing
 

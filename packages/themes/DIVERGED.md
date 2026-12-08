@@ -18,7 +18,7 @@
 
 ## Changed upstream files
 
-Build wiring, plus the team colors from issue #9. No styles or tokens have changed.
+Build wiring, the team colors from issue #9, and the hooks that load Fieldhouse's own components (issue #24). No upstream styles or tokens have changed.
 
 | File | Change | Why |
 | --- | --- | --- |
@@ -26,6 +26,10 @@ Build wiring, plus the team colors from issue #9. No styles or tokens have chang
 | `package.json` | `homepage`, `repository` and `bugs` point at `nmaali/fieldhouse` | Issues and source links for `@fieldhouse/themes` belong to this repo. Upstream's MIT notice stays in `LICENSE`. |
 | `package.json` | Added a `typecheck` script (`tsc --noEmit`) | Lets the root `pnpm typecheck` cover the fork. Upstream's `lint` already runs the same check. |
 | `src/props/color.prop.ts` | Added `team`, `home` and `away` to `accentColors` | Team themes are Radix colors (ADR 0005). Radix drops color names it doesn't know, so `<Theme accentColor="team">` and `<Button color="home">` need them listed. Their palettes come from `@fieldhouse/tokens` (`toAccentCss`, `toMatchupCss`) at runtime, not from the fork's CSS. |
+| `package.json` | Depends on `@fieldhouse/core`; adds a `test` script (Vitest with jsdom), dev dependencies `jsdom`, `@testing-library/react`, `@testing-library/dom` and `@testing-library/user-event`, and `typecheck` also checks `test/` | Fieldhouse components bind the core stores, and need a DOM to test pointer and keyboard behavior. |
+| `tsconfig.json` | Added `"include": ["src"]` | Keeps `test/` and `vitest.config.mts` out of the `tsc` build, so `dist/` keeps upstream's layout. |
+| `src/index.ts` | Re-exports `./sports/index.js` | Ships the Fieldhouse components from the package root, next to Radix's. |
+| `src/styles/index.css` | Imports `../sports/index.css` after the components | Puts Fieldhouse component styles in `styles.css`. |
 | `src/helpers/get-matching-gray-color.ts` | `team`, `home` and `away` match the `slate` gray | Without a case, `grayColor="auto"` resolves to nothing under a team accent and gray tokens go missing. Slate is neutral enough for any team color. |
 
 ## Added files (not in upstream)
@@ -35,6 +39,8 @@ Build wiring, plus the team colors from issue #9. No styles or tokens have chang
 | `DIVERGED.md` | This file. |
 | `LICENSE` | Upstream's repository-root MIT license (WorkOS), copied unchanged so the notice travels with the code. |
 | `.gitignore` | Ignores the build output. Upstream ignores the same paths in its repository-root `.gitignore`. |
+| `src/sports/` | Fieldhouse components and their styles: `SportsProvider` with `useSpoiler`, `useFreshness`, `useSpoilerStore` and `useFreshnessStore`, and `SpoilerShield` (issue #24). Every new Fieldhouse web component and primitive goes here, never into `src/components/`. Classes use upstream's `rt-` prefix and `:where()` states so the fork's Stylelint rules apply unchanged. |
+| `test/`, `vitest.config.mts` | Tests for `src/sports/`, run in jsdom with Testing Library. Upstream has no tests in this package. |
 | `turbo.json` | Tells Turborepo to cache the CSS files and folders the build writes next to `package.json`, not only `dist/`. |
 
 ## Outside this folder

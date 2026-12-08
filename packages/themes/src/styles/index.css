@@ -1,4 +1,5 @@
 @import './breakpoints.css';
 @import './tokens/index.css';
 @import '../components/index.css';
+@import '../sports/index.css';
 @import './utilities/index.css';
