@@ -4,6 +4,8 @@ import { describe, expectTypeOf, it } from "vitest";
 import type {
   ClockReading,
   CountItem,
+  Occupancy,
+  OccupiedPoint,
   ScoreExtra,
   ScoreParts,
   SideScore,
@@ -25,8 +27,9 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
       | "positions"
       | "surface"
       | "statCatalog"
-      // Optional, added in #54 (ADR 0009 change log).
+      // Optional, added in #54 and #55 (ADR 0009 change log).
       | "counts"
+      | "occupancy"
     >();
   });
 
@@ -45,6 +48,10 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     >();
     expectTypeOf<keyof CountItem>().toEqualTypeOf<
       "key" | "label" | "value" | "max" | "description"
+    >();
+    expectTypeOf<keyof Occupancy>().toEqualTypeOf<"description" | "points">();
+    expectTypeOf<keyof OccupiedPoint>().toEqualTypeOf<
+      "landmark" | "label" | "occupied"
     >();
     expectTypeOf<keyof ClockReading>().toEqualTypeOf<
       "seconds" | "running" | "shotClock"

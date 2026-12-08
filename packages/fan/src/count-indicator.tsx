@@ -1,11 +1,8 @@
 import type { Freshness } from "@fieldhouse/core";
 import type { CountItem, SportAdapter } from "@fieldhouse/sports";
-import {
-  SpoilerShield,
-  useFreshness,
-  VisuallyHidden,
-} from "@fieldhouse/themes";
+import { VisuallyHidden } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
+import { GameFrame, isStale } from "./game-frame.js";
 
 export interface CountIndicatorProps<State>
   extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
@@ -22,8 +19,6 @@ export interface CountIndicatorProps<State>
   spoilerLabel?: string;
 }
 
-const STALE: ReadonlySet<Freshness> = new Set(["stale", "reconnecting"]);
-
 function Counts({
   counts,
   freshness,
@@ -31,9 +26,9 @@ function Counts({
   ...props
 }: Omit<ComponentPropsWithoutRef<"span">, "children"> & {
   counts: readonly CountItem[];
-  freshness?: Freshness;
+  freshness?: Freshness | undefined;
 }) {
-  const stale = freshness !== undefined && STALE.has(freshness);
+  const stale = isStale(freshness);
   const description = counts.map((count) => count.description).join(", ");
   return (
     <span
@@ -70,26 +65,6 @@ function Counts({
   );
 }
 
-function ForGame(
-  props: Omit<ComponentPropsWithoutRef<"span">, "children"> & {
-    counts: readonly CountItem[];
-    gameId: string;
-    spoilerLabel?: string | undefined;
-  },
-) {
-  const { gameId, spoilerLabel, ...rest } = props;
-  const freshness = useFreshness(gameId);
-  return (
-    <SpoilerShield
-      gameId={gameId}
-      {...(spoilerLabel === undefined ? {} : { label: spoilerLabel })}
-      className="fh-CountIndicatorShield"
-    >
-      <Counts {...rest} freshness={freshness} />
-    </SpoilerShield>
-  );
-}
-
 /**
  * The adapter's counts (balls, strikes and outs in baseball) as marks with
  * the number beside each, and the whole count in words for screen readers.
@@ -106,14 +81,14 @@ export function CountIndicator<State>({
   if (state === null || adapter.counts === undefined) return null;
   const counts = adapter.counts(state);
   if (counts.length === 0) return null;
-  return gameId === undefined ? (
-    <Counts {...props} counts={counts} />
-  ) : (
-    <ForGame
-      {...props}
-      counts={counts}
+  return (
+    <GameFrame
       gameId={gameId}
       spoilerLabel={spoilerLabel}
+      shieldClassName="fh-CountIndicatorShield"
+      render={(freshness) => (
+        <Counts {...props} counts={counts} freshness={freshness} />
+      )}
     />
   );
 }

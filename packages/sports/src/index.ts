@@ -2,6 +2,8 @@ export type {
   ClockModel,
   ClockReading,
   CountItem,
+  Occupancy,
+  OccupiedPoint,
   PeriodModel,
   PeriodPosition,
   Position,

@@ -68,3 +68,4 @@ From here on:
 ## Change Log
 
 - **#54 (phase 3):** added optional `counts?(state): readonly CountItem[]` and the `CountItem` type (key, label, value, max, description). MLB returns balls, strikes and outs; NBA leaves it out. The fan pack's `CountIndicator` draws whatever it returns, so it holds no sport rules. Additive and optional: a minor change.
+- **#55 (phase 3):** added optional `occupancy?(state): Occupancy`, with the `Occupancy` (description, points) and `OccupiedPoint` (landmark, label, occupied) types. Points name landmarks of the adapter's existing `surface`. MLB returns the three bases and its runners sentence; NBA leaves it out. The fan pack's `Diamond` draws it. Additive and optional: a minor change.

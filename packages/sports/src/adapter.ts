@@ -27,6 +27,28 @@ export interface SportAdapter<State> {
    * Optional: sports without counts leave it out (added in #54, ADR 0009 log).
    */
   counts?(state: State): readonly CountItem[];
+  /**
+   * Which landmarks on `surface` are occupied, e.g. bases with runners on
+   * them, with one sentence for screen readers. Optional: sports without
+   * occupied points leave it out (added in #55, ADR 0009 log).
+   */
+  occupancy?(state: State): Occupancy;
+}
+
+/** Occupied points on the surface, and the whole picture in words. */
+export interface Occupancy {
+  /** One sentence for screen readers, e.g. "Runners on 1st and 3rd". */
+  readonly description: string;
+  readonly points: readonly OccupiedPoint[];
+}
+
+/** One point that can be occupied, at a landmark of the adapter's `surface`. */
+export interface OccupiedPoint {
+  /** A key of `surface.landmarks`, e.g. "first". */
+  readonly landmark: string;
+  /** Short label, e.g. "1st". */
+  readonly label: string;
+  readonly occupied: boolean;
 }
 
 /** A count drawn as filled marks out of a fixed number, e.g. 2 of 3 balls. */

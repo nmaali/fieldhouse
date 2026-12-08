@@ -287,9 +287,40 @@ describe("mlb.counts", () => {
   });
 });
 
+describe("mlb.occupancy", () => {
+  it("marks each base occupied or empty, at the surface's landmarks", () => {
+    const occupancy = mlb.occupancy?.(
+      state({ runners: { first: true, second: false, third: true } }),
+    );
+    expect(occupancy?.description).toBe("Runners on 1st and 3rd");
+    expect(
+      occupancy?.points.map((p) => [p.landmark, p.label, p.occupied]),
+    ).toEqual([
+      ["first", "1st", true],
+      ["second", "2nd", false],
+      ["third", "3rd", true],
+    ]);
+    for (const point of occupancy?.points ?? []) {
+      expect(mlb.surface.landmarks[point.landmark]).toBeDefined();
+    }
+  });
+
+  it("describes empty and loaded bases", () => {
+    const empty = { first: false, second: false, third: false };
+    const loaded = { first: true, second: true, third: true };
+    expect(mlb.occupancy?.(state({ runners: empty })).description).toBe(
+      "Bases empty",
+    );
+    expect(mlb.occupancy?.(state({ runners: loaded })).description).toBe(
+      "Bases loaded",
+    );
+  });
+});
+
 describe("nba.counts", () => {
   it("is not defined: basketball has no counts", async () => {
     const { nba } = await import("../src/index.ts");
     expect(nba.counts).toBeUndefined();
+    expect(nba.occupancy).toBeUndefined();
   });
 });

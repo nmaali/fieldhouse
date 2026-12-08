@@ -275,4 +275,18 @@ describe("playground fan pack count", () => {
     expect(count("data-demo-count=")).toBe(4);
     expect(html).toMatch(/\d+ balls?, \d+ strikes?, \d+ outs?/);
   });
+  it("shows the MLB fixtures' runners as bases with words, in both modes, and nothing for NBA", () => {
+    const count = (text: string) => html.split(text).length - 1;
+    expect(count('class="fh-Diamond"')).toBe(4);
+    // Each Diamond's own sentence follows its (hidden) drawing.
+    const sentences = [
+      ...html.matchAll(/class="fh-Diamond"[\s\S]*?<\/svg><span[^>]*>([^<]*)</g),
+    ].map((m) => m[1]);
+    expect(sentences).toEqual([
+      "Runners on 1st and 3rd",
+      "Runner on 2nd",
+      "Runners on 1st and 3rd",
+      "Runner on 2nd",
+    ]);
+  });
 });

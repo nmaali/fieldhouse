@@ -7,7 +7,7 @@ import {
   type Game,
   type Player,
 } from "@fieldhouse/core";
-import { CountIndicator } from "@fieldhouse/fan";
+import { CountIndicator, Diamond } from "@fieldhouse/fan";
 import { mlbGames, mlbPlayers, nbaGames, nbaPlayers } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -65,6 +65,12 @@ function Components<S>({
         gameId={game.id}
         spoilerLabel={`${game.away.name} at ${game.home.name}`}
       />
+      <Diamond
+        adapter={sport.adapter}
+        state={game.state}
+        gameId={game.id}
+        spoilerLabel={`${game.away.name} at ${game.home.name}`}
+      />
       <StatTable
         adapter={sport.adapter}
         rows={roster}
@@ -88,18 +94,27 @@ interface Rendered {
   readonly totals: { readonly home: number; readonly away: number } | null;
 }
 
+/**
+ * Fan pack components, each with the optional adapter member it draws from.
+ * A component shows when its member exists and hides with the game.
+ */
+const PACK = [
+  { className: "fh-CountIndicator", member: "counts" },
+  { className: "fh-Diamond", member: "occupancy" },
+] as const;
+
 /** One sport's cases behind a shape that does not depend on its state type. */
 interface SportRun {
   readonly name: string;
-  /** Whether the adapter draws counts (fan pack CountIndicator). */
-  readonly counts: boolean;
+  /** The PACK components this sport's adapter supports. */
+  readonly pack: readonly (typeof PACK)[number][];
   render(state: State, appearance: Appearance, density: string): Rendered;
 }
 
 function sportRun<S>(sport: SportCase<S>): SportRun {
   return {
     name: sport.name,
-    counts: sport.adapter.counts !== undefined,
+    pack: PACK.filter((entry) => sport.adapter[entry.member] !== undefined),
     render(state, appearance, density) {
       const game = state === "final" ? sport.final : sport.live;
       const freshness = createFreshnessStore({ staleAfter: 60_000 });
@@ -170,19 +185,21 @@ describe.each(SPORTS)("$name", (sport) => {
           expect(html, cls).toContain(cls);
         }
 
-        // Fan pack: the count draws whatever the adapter's counts return, and
-        // nothing for an adapter without them (no sport-id branching).
-        if (sport.counts && state !== "hidden") {
-          expect(html).toContain('class="fh-CountIndicator"');
-        } else {
-          expect(html).not.toContain('class="fh-CountIndicator"');
+        // Fan pack: each component draws from its adapter member, and nothing
+        // for an adapter without it (no sport-id branching).
+        for (const entry of PACK) {
+          const shown = sport.pack.includes(entry) && state !== "hidden";
+          expect(
+            html.includes(`class="${entry.className}"`),
+            entry.className,
+          ).toBe(shown);
         }
 
         if (state === "hidden") {
-          // Scorebug, MatchCard, LineScore, StatTable and (with counts) the
-          // count each show a reveal button; no scores.
+          // Scorebug, MatchCard, LineScore, StatTable and each supported pack
+          // component show a reveal button; no scores.
           expect(count(html, "rt-SpoilerShieldReveal")).toBe(
-            sport.counts ? 5 : 4,
+            4 + sport.pack.length,
           );
           for (const marker of [
             "rt-ScorebugScore",
