@@ -14,6 +14,7 @@ import {
   SpoilerShield,
   SportsProvider,
   Tabs,
+  TeamCrest,
   Text,
   Theme,
   useFreshnessStore,
@@ -609,6 +610,55 @@ function SpoilerGames({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** Accent name for a team's crest palette, e.g. `crest-hbg`. */
+const crestAccent = (code: string) => `crest-${code.toLowerCase()}`;
+
+/** Every team's crest palette; crests inherit the accent they sit in. */
+function crestCss(): string {
+  return league
+    .map((team) => toAccentCss(crestAccent(team.code), themeFor(team.code)))
+    .join("");
+}
+
+/** A generic shield standing in for an app-supplied logo. */
+const DEMO_LOGO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2 4 6v9c0 8 5 13 12 15 7-2 12-7 12-15V6z" fill="#4a5a6a"/></svg>',
+)}`;
+
+/** TeamCrest: monograms on each team's color, a logo, and a broken logo. */
+function CrestDemo({ appearance }: { appearance: Appearance }) {
+  const [first] = league;
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5" style={{ maxWidth: 520 }}>
+        <Flex gap="2" wrap="wrap" data-crest-grid="">
+          {league.map((team) => (
+            <span key={team.code} data-accent-color={crestAccent(team.code)}>
+              <TeamCrest team={team} />
+            </span>
+          ))}
+        </Flex>
+        {first && (
+          <Flex
+            gap="3"
+            align="center"
+            data-accent-color={crestAccent(first.code)}
+          >
+            <TeamCrest team={first} logo={DEMO_LOGO} size="3" />
+            <TeamCrest team={first} logo="/missing-logo.svg" size="3" />
+            <Flex gap="2" align="center">
+              <TeamCrest team={first} size="1" decorative />
+              <Text size="2">
+                {first.city} {first.name}
+              </Text>
+            </Flex>
+          </Flex>
+        )}
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Smoke page: the fork's components themed by fictional-league teams. */
 export function App() {
   const [team, setTeam] = useState<string>(DEFAULT_TEAM);
@@ -624,12 +674,13 @@ export function App() {
     () => toAccentCss("team", themeFor(team)) + toMatchupCss(matchup),
     [team, matchup],
   );
+  const crests = useMemo(crestCss, []);
 
   return (
     <Theme>
       {/* Generated at runtime from the picked teams' brand colors. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
-      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <style dangerouslySetInnerHTML={{ __html: css + crests }} />
 
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Team theme</Heading>
@@ -651,6 +702,14 @@ export function App() {
       <Flex wrap="wrap">
         <MatchupCard appearance="light" home={home} away={away} />
         <MatchupCard appearance="dark" home={home} away={away} />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Team crests</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <CrestDemo appearance="light" />
+        <CrestDemo appearance="dark" />
       </Flex>
 
       <Flex direction="column" gap="2" p="5" pb="0">

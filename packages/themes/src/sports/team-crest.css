@@ -1,0 +1,41 @@
+/* TeamCrest: the app's logo, or the team code on the team's theme color. */
+.rt-TeamCrest {
+  --team-crest-size: var(--space-6);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--team-crest-size);
+  height: var(--team-crest-size);
+  border-radius: max(var(--radius-2), var(--radius-full));
+  overflow: hidden;
+  vertical-align: middle;
+  user-select: none;
+
+  &:where(.rt-r-size-1) {
+    --team-crest-size: var(--space-5);
+  }
+  &:where(.rt-r-size-3) {
+    --team-crest-size: var(--space-8);
+  }
+  &:where(.rt-r-size-4) {
+    --team-crest-size: var(--space-9);
+  }
+}
+
+.rt-TeamCrestLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Team themes solve --accent-contrast to 4.5:1 or more on --accent-9. */
+.rt-TeamCrest:where([data-fallback]) {
+  background-color: var(--accent-9);
+  color: var(--accent-contrast);
+  font-family: var(--fh-font-family-score, var(--default-font-family));
+  font-size: calc(var(--team-crest-size) * 0.36);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
