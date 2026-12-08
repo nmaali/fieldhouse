@@ -52,7 +52,7 @@ Core packages (`tokens`, `core`, `sports`) compile with `lib: ["ES2022"]` and no
 
 ## Approved Dependencies
 
-TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), `@changesets/cli` (releases, root only), the Radix Themes 3.3.0 source with its own build dependencies, and `jsdom` with Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`) for DOM tests of web components (dev only). Ask before adding anything else.
+TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vite + React (playground only), `culori` 4.x (tokens), `@changesets/cli` (releases, root only), the Radix Themes 3.3.0 source with its own build dependencies, `jsdom` with Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`) for DOM tests of web components (dev only), and `@ui-sdk/core` with `@ui-sdk/react`, pinned exactly, in pack web components and the playground only (ADR 0011). Ask before adding anything else.
 
 ## Releasing
 

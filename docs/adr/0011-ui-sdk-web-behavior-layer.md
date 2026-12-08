@@ -4,7 +4,7 @@ title: "0011: ui-sdk as the web behavior layer for pack components"
 
 ## Status
 
-Proposed
+Accepted (2026-12-07). The maintainer approved `@ui-sdk/core` and `@ui-sdk/react` as dependencies of `@fieldhouse/fan`.
 
 ## Context
 
@@ -26,13 +26,11 @@ We spiked RosterBuilder on it (#68) before deciding; the findings are below.
 
 ## Decision
 
-Proposed:
-
 **Where it's used**
 
 - Pack web components may build behaviors Radix doesn't provide on `@ui-sdk/core`, rendered with `@ui-sdk/react`, starting with `@fieldhouse/fan`.
 - The themes fork keeps Radix. Its existing popups and controls (Dialog, Popover, Select, Tooltip, Tabs) stay Radix, and pack components don't use ui-sdk popups. Radix renders popups in portals and ui-sdk in the browser's top layer, and mixing them on one page invites stacking and dismissal bugs.
-- **Web only.** `@fieldhouse/core`, `sports`, `tokens` and `themes` never import `@ui-sdk/*`; a Biome rule and the boundary test enforce it. The native renderer (phase 4) builds its own behavior (ADR 0002).
+- **Web only.** `@fieldhouse/core`, `sports`, `tokens` and `themes` never import `@ui-sdk/*`. Biome enforces it for core, sports and tokens, and `packages/fan/test/boundaries.test.ts` enforces it for all four, themes included. The native renderer (phase 4) builds its own behavior (ADR 0002).
 
 **How it's used**
 
@@ -76,8 +74,9 @@ The spike is in `apps/playground/src/spikes/` with tests in `apps/playground/tes
 
 ## Consequences
 
-- **`@fieldhouse/fan` depends on `@ui-sdk/core` and `@ui-sdk/react`.** That needs the maintainer's approval (coding standards). Apps that install the pack get them too.
-- **The first public release (#73)** must decide whether to ship with a beta dependency, or hold ui-sdk-based components back until ui-sdk is stable.
+- **`@fieldhouse/fan` depends on `@ui-sdk/core` and `@ui-sdk/react`** (approved with this ADR). They're added when the first component uses them. Apps that install the pack get them too.
+- **Still open:** whether the first public release (#73) ships with a beta dependency, or holds ui-sdk-based components back until ui-sdk is stable. Decide in #73.
+- **Still open:** RosterBuilder's role model (gap 1). Decide in #68.
 - **`VirtualTable`** could move to `createVirtualizer` and `createGridFocus`, but only in its own PR, if a pack needs variable row heights.
 - **#71 (accessibility CI)** can use `checkPattern` now, without a new dependency. It complements axe; it doesn't replace it.
 - **Two announcers** on a page. The rule above keeps their jobs apart, and the manual VoiceOver pass (#72) must check they don't talk over each other.
