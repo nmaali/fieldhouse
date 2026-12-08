@@ -3,6 +3,20 @@ import type { ResolvedToken } from "./dtcg.js";
 export interface CssOptions {
   /** Selector the properties are declared on. Defaults to `:root`. */
   readonly selector?: string;
+  /** Groups whose children are modes of one set of tokens; see {@link ModeGroup}. */
+  readonly modes?: readonly ModeGroup[];
+}
+
+/**
+ * A group whose children are alternative values for the same tokens, e.g.
+ * `density.glance.gap` and `density.analyst.gap`. In CSS each mode's
+ * tokens drop the mode from their name (`--fh-density-gap`) and are
+ * declared under that mode's selector, so a mode applies to a subtree.
+ */
+export interface ModeGroup {
+  readonly path: readonly string[];
+  /** Selector per mode name. */
+  readonly selectors: Readonly<Record<string, string>>;
 }
 
 /** Prefix for every generated custom property. */
@@ -106,12 +120,61 @@ export function toCss(
   tokens: readonly ResolvedToken[],
   options: CssOptions = {},
 ): string {
-  const lines = tokens.map((token) => {
-    const value =
-      token.alias === undefined
-        ? formatCssValue(token)
-        : `var(${cssVar(token.alias)})`;
-    return `  ${cssVar(token.path)}: ${value};`;
-  });
-  return `${options.selector ?? ":root"} {\n${lines.join("\n")}\n}\n`;
+  const modes = options.modes ?? [];
+  const modeOf = (token: ResolvedToken) =>
+    modes.find((m) => m.path.every((key, i) => token.path[i] === key));
+
+  const value = (token: ResolvedToken) =>
+    token.alias === undefined
+      ? formatCssValue(token)
+      : `var(${cssVar(token.alias)})`;
+  const block = (selector: string, lines: readonly string[]) =>
+    `${selector} {\n${lines.join("\n")}\n}\n`;
+
+  const plain = tokens
+    .filter((token) => modeOf(token) === undefined)
+    .map((token) => `  ${cssVar(token.path)}: ${value(token)};`);
+  const blocks =
+    plain.length > 0 ? [block(options.selector ?? ":root", plain)] : [];
+
+  for (const group of modes) {
+    const depth = group.path.length;
+    const byMode = new Map<string, Map<string, string>>();
+    for (const token of tokens) {
+      if (modeOf(token) !== group) continue;
+      const mode = token.path[depth];
+      if (mode === undefined) continue;
+      const rest = token.path.slice(depth + 1);
+      const lines = byMode.get(mode) ?? new Map<string, string>();
+      lines.set(
+        rest.join("."),
+        `  ${cssVar([...group.path, ...rest])}: ${value(token)};`,
+      );
+      byMode.set(mode, lines);
+    }
+    const name = group.path.join(".");
+    const all = new Set(
+      [...byMode.values()].flatMap((lines) => [...lines.keys()]),
+    );
+    for (const mode of byMode.keys()) {
+      if (group.selectors[mode] === undefined) {
+        throw new Error(`${name} mode "${mode}" has no selector`);
+      }
+    }
+    // Selector order, not source order: a later block wins when one element
+    // matches two selectors (`:root` and `[data-density='glance']`), so the
+    // mode that covers `:root` goes first.
+    for (const [mode, selector] of Object.entries(group.selectors)) {
+      const lines = byMode.get(mode);
+      if (lines === undefined) continue;
+      const missing = [...all].filter((key) => !lines.has(key));
+      if (missing.length > 0) {
+        throw new Error(
+          `${name} mode "${mode}" is missing ${missing.join(", ")}`,
+        );
+      }
+      blocks.push(block(selector, [...lines.values()]));
+    }
+  }
+  return blocks.join("");
 }

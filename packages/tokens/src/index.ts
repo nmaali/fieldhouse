@@ -12,6 +12,7 @@ export {
   createMatchup,
   type Matchup,
 } from "./matchup.js";
+export { DENSITIES, type Density } from "./modes.js";
 export {
   createTeamTheme,
   type ModeScales,

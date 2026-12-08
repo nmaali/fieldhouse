@@ -15,3 +15,24 @@
   --fh-font-line-height-score: 1;
   --fh-motion-score-flash: 600ms;
 }
+:root, [data-density='default'] {
+  --fh-density-row-height: 36px;
+  --fh-density-cell-padding-x: 12px;
+  --fh-density-cell-padding-y: 8px;
+  --fh-density-gap: 12px;
+  --fh-density-font-size: 14px;
+}
+[data-density='glance'] {
+  --fh-density-row-height: 48px;
+  --fh-density-cell-padding-x: 16px;
+  --fh-density-cell-padding-y: 12px;
+  --fh-density-gap: 16px;
+  --fh-density-font-size: 16px;
+}
+[data-density='analyst'] {
+  --fh-density-row-height: 28px;
+  --fh-density-cell-padding-x: 8px;
+  --fh-density-cell-padding-y: 4px;
+  --fh-density-gap: 8px;
+  --fh-density-font-size: 12px;
+}
