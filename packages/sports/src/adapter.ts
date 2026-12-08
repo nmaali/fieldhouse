@@ -72,8 +72,12 @@ export interface ScoreParts {
   readonly away: SideScore;
   /** Heading for each `byPeriod` column: "1"–"9" and "10"; "1"–"4" and "OT". */
   readonly columns: readonly string[];
+  /** Full name for each column, for screen readers: "1st inning", "Overtime". */
+  readonly columnNames: readonly string[];
   /** Column heading for the total: "R" for runs, "T" for points. */
   readonly totalLabel: string;
+  /** Full name of the total, for screen readers: "Runs", "Points". */
+  readonly totalName: string;
 }
 
 export interface SideScore {
@@ -86,7 +90,10 @@ export interface SideScore {
 
 export interface ScoreExtra {
   readonly key: string;
+  /** Column heading, e.g. "H". */
   readonly label: string;
+  /** Full name, for screen readers, e.g. "Hits". */
+  readonly name: string;
   readonly value: number;
 }
 

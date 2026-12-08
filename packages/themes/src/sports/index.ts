@@ -7,3 +7,4 @@ export * from './virtual-table.js';
 export * from './team-crest.js';
 export * from './live-badge.js';
 export * from './period-indicator.js';
+export * from './line-score.js';

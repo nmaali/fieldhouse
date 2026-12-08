@@ -1,0 +1,32 @@
+/* LineScore: compact numeric table sized by the density tokens. */
+.rt-LineScoreTable {
+  border-collapse: collapse;
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-2);
+  color: var(--gray-12);
+}
+
+.rt-LineScoreCell {
+  min-width: 2ch;
+  padding: var(--fh-density-cell-padding-y, var(--space-1)) var(--fh-density-cell-padding-x, var(--space-2));
+  text-align: center;
+}
+
+.rt-LineScoreColumnHeader {
+  font-weight: var(--font-weight-medium);
+  color: var(--gray-11);
+  border-bottom: 1px solid var(--gray-a6);
+}
+
+.rt-LineScoreTeam {
+  text-align: start;
+  font-weight: var(--font-weight-bold);
+}
+
+/* The total sits apart from the periods, in bold. */
+.rt-LineScoreTotal {
+  border-inline-start: 1px solid var(--gray-a6);
+  font-weight: var(--font-weight-bold);
+}

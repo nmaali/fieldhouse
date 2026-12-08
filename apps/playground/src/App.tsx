@@ -10,6 +10,7 @@ import {
   Flex,
   GameClock,
   Heading,
+  LineScore,
   LiveBadge,
   PeriodIndicator,
   SegmentedControl,
@@ -429,6 +430,20 @@ function GameStateDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** LineScore for MLB and NBA fixtures, extra innings and overtime included. */
+function LineScoreDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="4" p="5" style={{ overflowX: "auto" }}>
+        <LineScore adapter={mlb} game={mlbGames.live} />
+        <LineScore adapter={mlb} game={mlbGames.extraInnings} />
+        <LineScore adapter={nba} game={nbaGames.live} />
+        <LineScore adapter={nba} game={nbaGames.overtime} />
+      </Flex>
+    </Theme>
+  );
+}
+
 const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
 
 /** Marks the demo games' data fresh, as an app does when updates arrive. */
@@ -843,6 +858,14 @@ export function App() {
         <Flex wrap="wrap">
           <GameStateDemo appearance="light" />
           <GameStateDemo appearance="dark" />
+        </Flex>
+
+        <Flex direction="column" gap="2" p="5" pb="0">
+          <Heading size="5">Line score</Heading>
+        </Flex>
+        <Flex wrap="wrap">
+          <LineScoreDemo appearance="light" />
+          <LineScoreDemo appearance="dark" />
         </Flex>
       </SportsProvider>
 

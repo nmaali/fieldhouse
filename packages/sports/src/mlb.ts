@@ -164,8 +164,8 @@ export const mlb: SportAdapter<MlbState> = {
         total: byPeriod.reduce<number>((sum, runs) => sum + (runs ?? 0), 0),
         byPeriod,
         extras: [
-          { key: "hits", label: "H", value: s.hits[key] },
-          { key: "errors", label: "E", value: s.errors[key] },
+          { key: "hits", label: "H", name: "Hits", value: s.hits[key] },
+          { key: "errors", label: "E", name: "Errors", value: s.errors[key] },
         ],
       };
     };
@@ -173,7 +173,12 @@ export const mlb: SportAdapter<MlbState> = {
       away: side("away"),
       home: side("home"),
       columns: Array.from({ length: columns }, (_, i) => String(i + 1)),
+      columnNames: Array.from(
+        { length: columns },
+        (_, i) => `${ordinal(i + 1)} inning`,
+      ),
       totalLabel: "R",
+      totalName: "Runs",
     };
   },
 

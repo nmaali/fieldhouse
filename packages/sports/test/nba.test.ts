@@ -97,6 +97,13 @@ describe("nba formatScore", () => {
   it("totals points and pads quarters not yet played", () => {
     const score = nba.formatScore(state());
     expect(score.totalLabel).toBe("T");
+    expect(score.totalName).toBe("Points");
+    expect(score.columnNames).toEqual([
+      "1st quarter",
+      "2nd quarter",
+      "3rd quarter",
+      "4th quarter",
+    ]);
     expect(score.columns).toEqual(["1", "2", "3", "4"]);
     expect(score.away).toEqual({
       total: 59,
@@ -117,6 +124,7 @@ describe("nba formatScore", () => {
     ];
     const score = nba.formatScore(state({ period: 6, points }));
     expect(score.columns).toEqual(["1", "2", "3", "4", "OT", "2OT"]);
+    expect(score.columnNames.slice(4)).toEqual(["Overtime", "2nd overtime"]);
     expect(score.home.byPeriod).toHaveLength(6);
     expect(score.home.total).toBe(122);
     expect(score.away.total).toBe(117);

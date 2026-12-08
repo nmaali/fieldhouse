@@ -173,7 +173,11 @@ export const nba: SportAdapter<NbaState> = {
       away: side("away"),
       home: side("home"),
       columns: Array.from({ length: columns }, (_, i) => column(i + 1)),
+      columnNames: Array.from({ length: columns }, (_, i) =>
+        capitalize(longPeriod(i + 1)),
+      ),
       totalLabel: "T",
+      totalName: "Points",
     };
   },
 

@@ -197,3 +197,18 @@ describe("playground game state", () => {
     );
   });
 });
+
+describe("playground line score", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("renders MLB and NBA line scores as tables, in both modes", () => {
+    expect(count('class="rt-LineScoreTable"')).toBe(8);
+    expect(count("Line score, ")).toBe(8);
+  });
+
+  it("adds columns for extra innings and overtime", () => {
+    expect(count("11th inning")).toBe(2);
+    expect(count("Overtime</span>")).toBeGreaterThanOrEqual(2);
+  });
+});
