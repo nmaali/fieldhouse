@@ -93,12 +93,14 @@ export function GameWidget<State>({
   ...props
 }: GameWidgetProps<State>): ReactElement {
   const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const freshness = useFreshness(game.id);
   return (
     <article
       aria-label={matchup}
       {...props}
       data-density={density}
       data-status={game.status}
+      data-stale={game.status === "live" && isStale(freshness) ? "" : undefined}
       className={["fh-GameWidget", className].filter(Boolean).join(" ")}
     >
       <Scorebug
