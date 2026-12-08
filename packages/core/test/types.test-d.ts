@@ -7,6 +7,7 @@ import type {
   Play,
   Player,
   Shot,
+  StandingsRow,
   StatLine,
   Team,
 } from "../src/index.ts";
@@ -91,6 +92,19 @@ describe("Shot", () => {
       readonly points?: number;
       readonly kind?: string;
       readonly time?: string;
+    }>();
+  });
+});
+
+describe("StandingsRow", () => {
+  it("is a team's record, with optional ties, group and streak", () => {
+    expectTypeOf<StandingsRow>().toEqualTypeOf<{
+      readonly teamId: string;
+      readonly wins: number;
+      readonly losses: number;
+      readonly ties?: number;
+      readonly group?: string;
+      readonly streak?: string;
     }>();
   });
 });

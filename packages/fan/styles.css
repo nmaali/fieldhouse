@@ -627,3 +627,89 @@
   --accent-a3: var(--gray-a2);
   --accent-a7: var(--gray-a7);
 }
+
+/* Standings */
+
+.fh-StandingsShield,
+.fh-StandingsContent {
+  display: block;
+}
+.fh-StandingsContent:focus {
+  outline: none;
+}
+.fh-StandingsContent:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+
+.fh-Standings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-4));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  color: var(--gray-12);
+}
+
+.fh-StandingsNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+
+.fh-StandingsCaption {
+  padding-block-end: var(--space-2);
+  text-align: start;
+  font-weight: var(--font-weight-bold);
+  color: var(--gray-12);
+}
+
+.fh-StandingsTable [data-column]:not([data-column="team"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fh-StandingsTable [data-column="rank"] {
+  text-align: start;
+  color: var(--gray-11);
+}
+
+.fh-StandingsSort {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  border-radius: var(--radius-1);
+  font-weight: var(--font-weight-bold);
+}
+.fh-StandingsSort:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+
+.fh-StandingsSortIcon {
+  width: 0.6em;
+  height: 0.6em;
+}
+.fh-StandingsSortIcon::before {
+  display: block;
+  line-height: 0.6;
+  color: var(--gray-11);
+}
+.fh-StandingsSort[data-sort="ascending"] .fh-StandingsSortIcon::before {
+  content: "\25B4";
+}
+.fh-StandingsSort[data-sort="descending"] .fh-StandingsSortIcon::before {
+  content: "\25BE";
+}
+
+/* Stale or reconnecting: the numbers dim. */
+.fh-Standings:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-StandingsTable
+  td {
+  color: var(--gray-11);
+}

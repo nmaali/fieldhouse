@@ -5,4 +5,5 @@ export { mlbPitches } from "./pitches.js";
 export { mlbPlayers, nbaPlayers } from "./players.js";
 export { mlbPlays, nbaPlays } from "./plays.js";
 export { nbaShots } from "./shots.js";
+export { mlbStandings, nbaStandings } from "./standings.js";
 export { league } from "./teams.js";
