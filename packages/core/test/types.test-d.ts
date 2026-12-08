@@ -5,6 +5,7 @@ import type {
   GameStatus,
   PitchEvent,
   Player,
+  Shot,
   StatLine,
   Team,
 } from "../src/index.ts";
@@ -59,6 +60,22 @@ describe("PitchEvent", () => {
       readonly call: "ball" | "strike" | "in-play" | "hit-by-pitch";
       readonly type?: string;
       readonly speed?: string;
+    }>();
+  });
+});
+
+describe("Shot", () => {
+  it("is one shot on the surface: shooter, team, position, made or missed, and optional points, kind and time", () => {
+    expectTypeOf<Shot>().toEqualTypeOf<{
+      readonly id: string;
+      readonly playerId: string;
+      readonly teamId: string;
+      readonly x: number;
+      readonly y: number;
+      readonly made: boolean;
+      readonly points?: number;
+      readonly kind?: string;
+      readonly time?: string;
     }>();
   });
 });

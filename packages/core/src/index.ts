@@ -59,6 +59,7 @@ export {
   isGameStatus,
   type PitchEvent,
   type Player,
+  type Shot,
   type StatLine,
   type Team,
 } from "./types.js";

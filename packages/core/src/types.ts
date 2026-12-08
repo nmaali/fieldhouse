@@ -66,6 +66,29 @@ export interface PitchEvent {
   readonly speed?: string;
 }
 
+/**
+ * One shot at goal, as a shot chart plots it. `x` and `y` are in the sport
+ * adapter's surface units (origin top left), so the chart can draw it on the
+ * adapter's surface; the text is display-ready, so apps word and localize it.
+ */
+export interface Shot {
+  /** Stable id, unique within the game. */
+  readonly id: string;
+  /** The shooter. */
+  readonly playerId: string;
+  /** The shooter's team: the game's home or away team id. */
+  readonly teamId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly made: boolean;
+  /** Points scored when made, e.g. 3. */
+  readonly points?: number;
+  /** The kind of shot as shown, e.g. "Jump shot" or "Layup". */
+  readonly kind?: string;
+  /** When it was taken, as shown, e.g. "3rd 7:12". */
+  readonly time?: string;
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

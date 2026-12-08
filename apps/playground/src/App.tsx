@@ -6,6 +6,7 @@ import {
   CountIndicator,
   Diamond,
   GameClockDisplay,
+  LiveShotChart,
   RunCallout,
 } from "@fieldhouse/fan";
 import {
@@ -17,6 +18,7 @@ import {
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
+  nbaShots,
 } from "@fieldhouse/league";
 import { mlb, type NbaState, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -883,6 +885,61 @@ function AtBatSection() {
   );
 }
 
+const SHOT_CHARTS = [
+  { label: "Live, 3rd quarter", game: nbaGames.live, shots: nbaShots.live },
+  { label: "Final", game: nbaGames.final, shots: nbaShots.final },
+] as const;
+
+function ShotChartDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="5" p="5" style={{ width: 480 }}>
+        {SHOT_CHARTS.map(({ label, game, shots }) => (
+          <Flex
+            key={game.id}
+            direction="column"
+            gap="2"
+            data-game-theme={game.id}
+            data-demo-shot-chart={game.id}
+          >
+            <Text size="1" color="gray">
+              {label}
+            </Text>
+            <LiveShotChart
+              adapter={nba}
+              game={game}
+              shots={shots}
+              players={nbaPlayers}
+            />
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function ShotChartSection() {
+  const css = useMemo(() => gameThemeCss(SHOT_CHARTS.map((c) => c.game)), []);
+  return (
+    <SportsProvider>
+      <FreshGames live={[nbaGames.live.id]} final={[nbaGames.final.id]} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Shot chart</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <ShotChartDemo appearance="light" />
+        <ShotChartDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 /** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
 export const ROSTER_SLOTS: readonly LineupSlot[] = [
   { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
@@ -1659,6 +1716,7 @@ export function App() {
       <ClockDisplaySection />
       <BoxScoreSection />
       <AtBatSection />
+      <ShotChartSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

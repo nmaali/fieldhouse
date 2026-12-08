@@ -8,6 +8,7 @@ import {
   type Game,
   type PitchEvent,
   type Player,
+  type Shot,
 } from "@fieldhouse/core";
 import {
   AtBat,
@@ -16,6 +17,7 @@ import {
   CountIndicator,
   Diamond,
   GameClockDisplay,
+  LiveShotChart,
   RunCallout,
 } from "@fieldhouse/fan";
 import {
@@ -26,6 +28,7 @@ import {
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
+  nbaShots,
 } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -61,6 +64,7 @@ export const PACK = {
   "fh-GameClockDisplay": { whileHidden: "shown" },
   "fh-BoxScore": { whileHidden: "reveal" },
   "fh-AtBat": { whileHidden: "reveal" },
+  "fh-LiveShotChart": { whileHidden: "reveal" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -76,6 +80,11 @@ interface SportCase<S> {
   /** The live game's current at-bat, for sports that have one. */
   readonly pitches: readonly PitchEvent[];
   /**
+   * The live and final games' shots, for sports with a shot chart. A sport
+   * without them gets no chart: whether to show one is the app's choice.
+   */
+  readonly shots?: Record<"live" | "final", readonly Shot[]>;
+  /**
    * The PACK components this sport's live and final fixtures show. Each draws
    * from the adapter (an optional member or its situation), so the other
    * sport's components render nothing: no sport-id branching.
@@ -88,10 +97,12 @@ function Components<S>({
   sport,
   game,
   lines,
+  shots,
 }: {
   sport: SportCase<S>;
   game: Game<S>;
   lines: BoxScoreLines;
+  shots: readonly Shot[] | undefined;
 }) {
   const roster = sport.players.filter(
     (p) => p.teamId === game.home.id || p.teamId === game.away.id,
@@ -137,6 +148,14 @@ function Components<S>({
         players={sport.players}
         pitches={sport.pitches}
       />
+      {shots && (
+        <LiveShotChart
+          adapter={sport.adapter}
+          game={game}
+          shots={shots}
+          players={sport.players}
+        />
+      )}
       <StatTable
         adapter={sport.adapter}
         rows={roster}
@@ -194,6 +213,7 @@ function sportRun<S>(sport: SportCase<S>): SportRun {
                   sport={sport}
                   game={game}
                   lines={sport.lines[state === "final" ? "final" : "live"]}
+                  shots={sport.shots?.[state === "final" ? "final" : "live"]}
                 />
               </SportsProvider>
             </div>
@@ -229,6 +249,7 @@ export const SPORTS: readonly SportRun[] = [
     players: nbaPlayers,
     lines: nbaBoxScores,
     pitches: [],
+    shots: nbaShots,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
@@ -237,8 +258,9 @@ export const SPORTS: readonly SportRun[] = [
         "fh-RunCallout",
         "fh-GameClockDisplay",
         "fh-BoxScore",
+        "fh-LiveShotChart",
       ],
-      final: ["fh-GameClockDisplay", "fh-BoxScore"],
+      final: ["fh-GameClockDisplay", "fh-BoxScore", "fh-LiveShotChart"],
     },
   }),
 ];
