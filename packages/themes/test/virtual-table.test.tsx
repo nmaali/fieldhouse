@@ -65,7 +65,7 @@ describe('VirtualTable', () => {
     const header = within(grid()).getAllByRole('row')[0] as HTMLElement;
     expect(header.style.position).toBe('sticky');
     expect(header.style.top).toBe('0px');
-    const firstCell = within(dataRows()[0] as HTMLElement).getAllByRole('gridcell')[0] as HTMLElement;
+    const firstCell = within(dataRows()[0] as HTMLElement).getByRole('rowheader');
     expect(firstCell.style.position).toBe('sticky');
     expect(firstCell.style.left).toBe('0px');
     expect(firstCell.getAttribute('data-pinned')).toBe('column');
@@ -83,8 +83,11 @@ describe('VirtualTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'PTS' }));
     const header = screen.getByRole('columnheader', { name: 'PTS' });
     expect(header.getAttribute('aria-sort')).toBe('descending');
-    const cells = dataRows().map((r) => within(r as HTMLElement).getAllByRole('gridcell').map((c) => c.textContent));
-    expect(cells.map((c) => [c[0], c[1]])).toEqual([
+    const cells = dataRows().map((r) => [
+      within(r as HTMLElement).getByRole('rowheader').textContent,
+      within(r as HTMLElement).getAllByRole('gridcell')[0]?.textContent,
+    ]);
+    expect(cells).toEqual([
       ['B', '1'],
       ['C', '2'],
       ['D', '2'],
@@ -93,6 +96,18 @@ describe('VirtualTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'PTS' }));
     expect(header.getAttribute('aria-sort')).toBe('ascending');
     expect(dataRows().map((r) => r.textContent?.[0])).toEqual(['A', 'C', 'D', 'B']);
+  });
+
+  it('heads each row with its first-column cell, so screen readers name the row with each cell', () => {
+    render(<Table />);
+    expect(within(dataRows()[0] as HTMLElement).getByRole('rowheader').textContent).toBe('Player 0000');
+    for (const row of dataRows()) {
+      const header = within(row as HTMLElement).getByRole('rowheader');
+      expect(header.getAttribute('aria-colindex')).toBe('1');
+      expect(header.getAttribute('data-pinned')).toBe('column');
+      const cells = within(row as HTMLElement).getAllByRole('gridcell');
+      expect(cells.map((c) => c.getAttribute('aria-colindex'))).toEqual(['2', '3', '4']);
+    }
   });
 
   it('keeps exactly one cell in the tab order', () => {
@@ -111,12 +126,15 @@ describe('VirtualTable', () => {
 
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement?.textContent).toBe('Player 0000');
+    expect(document.activeElement?.getAttribute('role')).toBe('rowheader');
     await user.keyboard('{ArrowRight}{ArrowRight}');
     expect(document.activeElement?.getAttribute('aria-colindex')).toBe('3');
+    expect(document.activeElement?.getAttribute('role')).toBe('gridcell');
     await user.keyboard('{End}');
     expect(document.activeElement?.getAttribute('aria-colindex')).toBe('4');
     await user.keyboard('{Home}');
     expect(document.activeElement?.textContent).toBe('Player 0000');
+    expect(document.activeElement?.getAttribute('role')).toBe('rowheader');
 
     await user.keyboard('{PageDown}');
     expect(rowIndex(document.activeElement!.closest('[role="row"]')!)).toBe(11);

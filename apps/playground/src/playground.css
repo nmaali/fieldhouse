@@ -47,6 +47,7 @@
   border-radius: 6px;
 }
 .demo-table [role="columnheader"],
+.demo-table [role="rowheader"],
 .demo-table [role="gridcell"] {
   display: flex;
   align-items: center;
@@ -71,6 +72,7 @@
 .demo-table [data-pinned="column"] {
   background: var(--gray-2);
 }
+.demo-table [role="rowheader"]:focus-visible,
 .demo-table [role="gridcell"]:focus-visible,
 .demo-table [role="columnheader"]:focus-visible,
 .demo-table [role="columnheader"] button:focus-visible {

@@ -74,7 +74,7 @@ const columnLabel = (column: VirtualTableColumn<unknown>) =>
 interface VirtualTableRootProps<T> {
   rows: readonly T[];
   rowKey: (row: T) => string;
-  /** The first column is pinned and can't be hidden. */
+  /** The first column is pinned, can't be hidden, and heads its row: its cells are row headers. */
   columns: readonly VirtualTableColumn<T>[];
   sort?: VirtualTableSort | null;
   defaultSort?: VirtualTableSort | null;
@@ -154,7 +154,9 @@ const cellId = (row: number, col: number) => `${row}:${col}`;
 
 /**
  * A WAI-ARIA data grid that mounts only the rows in view. The header row
- * and first column stay pinned (`data-pinned`); arrow keys, Home/End,
+ * and first column stay pinned (`data-pinned`), and the first column's
+ * cells are `rowheader`s, so screen readers name the row (the player or
+ * team) with each of its cells. Arrow keys, Home/End,
  * Ctrl+Home/End and Page Up/Down move focus; Enter or Space on a header
  * sorts. Unstyled apart from the layout virtualization and pinning need;
  * give pinned cells a background so rows scroll under them.
@@ -311,7 +313,7 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
                 {columns.map((column, c) => (
                   <div
                     key={column.key}
-                    role="gridcell"
+                    role={c === 0 ? 'rowheader' : 'gridcell'}
                     aria-colindex={c + 1}
                     data-cell={cellId(index + 1, c)}
                     data-pinned={c === 0 ? 'column' : undefined}
