@@ -10,7 +10,9 @@ import {
   BoxScore,
   CountIndicator,
   Diamond,
+  FixtureList,
   FormGuide,
+  fixture,
   GameClockDisplay,
   LiveShotChart,
   PlayByPlay,
@@ -1132,6 +1134,64 @@ function FormGuideDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** Every fixture game of both sports, mixed in one list. */
+const FIXTURES = [
+  ...Object.values(mlbGames).map((game) => fixture(mlb, game)),
+  ...Object.values(nbaGames).map((game) => fixture(nba, game)),
+];
+
+const PLAYER_NAMES = new Map(
+  [...mlbPlayers, ...nbaPlayers].map((p) => [p.id, p.name]),
+);
+
+function FixtureListDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex p="5" style={{ width: 600 }} data-demo-fixture-list={appearance}>
+        <FixtureList
+          fixtures={FIXTURES}
+          timeZone="UTC"
+          headingLevel={4}
+          playerName={(id) => PLAYER_NAMES.get(id)}
+          // One copy announces; the dark copy stays quiet.
+          announce={appearance === "light"}
+        />
+      </Flex>
+    </Theme>
+  );
+}
+
+function FixtureListSection() {
+  const css = useMemo(() => gameThemeCss(FIXTURES.map((f) => f.game)), []);
+  const live = FIXTURES.filter(
+    (f) => f.game.status !== "final" && f.game.status !== "scheduled",
+  ).map((f) => f.game.id);
+  const final = FIXTURES.filter((f) => f.game.status === "final").map(
+    (f) => f.game.id,
+  );
+  return (
+    <SportsProvider>
+      <FreshGames live={live} final={final} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Fixture list</Heading>
+        <Text size="2" color="gray">
+          Every MLB and NBA fixture game in one list, by day in UTC.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <FixtureListDemo appearance="light" />
+        <FixtureListDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 function FormGuideSection() {
   return (
     <SportsProvider>
@@ -1956,6 +2016,7 @@ export function App() {
       <PlayByPlaySection />
       <StandingsSection />
       <FormGuideSection />
+      <FixtureListSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

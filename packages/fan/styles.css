@@ -790,3 +790,52 @@
   outline: 2px solid var(--focus-8);
   outline-offset: 2px;
 }
+
+/* FixtureList */
+
+.fh-FixtureList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-5));
+  font-family: var(--default-font-family);
+  color: var(--gray-12);
+}
+
+.fh-FixtureListEmpty {
+  margin: 0;
+  color: var(--gray-11);
+}
+
+.fh-FixtureListDay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+}
+
+.fh-FixtureListHeading {
+  margin: 0;
+  padding-block-end: var(--space-1);
+  border-block-end: 1px solid var(--gray-a5);
+  font-size: var(--fh-density-font-size, var(--font-size-3));
+  font-weight: var(--font-weight-bold);
+  color: var(--gray-12);
+}
+
+.fh-FixtureListGames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--fh-density-gap, var(--space-3));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fh-FixtureListGame {
+  display: flex;
+  min-width: 0;
+}
+/* The card fills its column instead of its own minimum width. */
+.fh-FixtureListGame > * {
+  flex: 1;
+  min-width: 0;
+}

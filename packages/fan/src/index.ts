@@ -2,6 +2,12 @@
 // once with `import "@fieldhouse/fan/styles.css"` after the themes styles.
 export { BoxScore, type BoxScoreProps } from "./box-score.js";
 export { CountIndicator, type CountIndicatorProps } from "./count-indicator.js";
+export {
+  type Fixture,
+  FixtureList,
+  type FixtureListProps,
+  fixture,
+} from "./fixture-list.js";
 export { FormGuide, type FormGuideProps } from "./form-guide.js";
 export {
   GameClockDisplay,

@@ -19,7 +19,9 @@ import {
   BoxScore,
   CountIndicator,
   Diamond,
+  FixtureList,
   FormGuide,
+  fixture,
   GameClockDisplay,
   LiveShotChart,
   PlayByPlay,
@@ -68,7 +70,8 @@ export type Appearance = (typeof APPEARANCES)[number];
  * its game is hidden: "reveal" shows a reveal button; "nothing" renders
  * nothing, since a button appearing would itself give its state away;
  * "shown" stays, as it carries no score or result, or (FormGuide) hides
- * each result behind its own reveal button.
+ * each result behind its own reveal button; "cards" stays, with teams and
+ * days, and each game's card inside shows its own reveal button.
  */
 export const PACK = {
   "fh-CountIndicator": { whileHidden: "reveal" },
@@ -82,6 +85,7 @@ export const PACK = {
   "fh-PlayByPlay": { whileHidden: "reveal" },
   "fh-Standings": { whileHidden: "reveal" },
   "fh-FormGuide": { whileHidden: "shown" },
+  "fh-FixtureList": { whileHidden: "cards" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -174,6 +178,11 @@ function Components<S>({
         pitches={sport.pitches}
       />
       <PlayByPlay game={game} plays={plays} announce={false} />
+      <FixtureList
+        fixtures={[fixture(sport.adapter, game)]}
+        timeZone="UTC"
+        announce={false}
+      />
       <FormGuide
         team={game.home}
         results={sport.form[game.home.id] ?? []}
@@ -285,6 +294,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-PlayByPlay",
         "fh-Standings",
         "fh-FormGuide",
+        "fh-FixtureList",
       ],
       final: [
         "fh-CountIndicator",
@@ -293,6 +303,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-PlayByPlay",
         "fh-Standings",
         "fh-FormGuide",
+        "fh-FixtureList",
       ],
     },
   }),
@@ -320,6 +331,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-PlayByPlay",
         "fh-Standings",
         "fh-FormGuide",
+        "fh-FixtureList",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -328,6 +340,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-PlayByPlay",
         "fh-Standings",
         "fh-FormGuide",
+        "fh-FixtureList",
       ],
     },
   }),

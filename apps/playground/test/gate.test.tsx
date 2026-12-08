@@ -44,7 +44,9 @@ describe.each(SPORTS)("$name", (sport) => {
         // while the game is hidden, only those that carry no result.
         const shown =
           state === "hidden"
-            ? sport.pack.live.filter((c) => PACK[c].whileHidden === "shown")
+            ? sport.pack.live.filter((c) =>
+                ["shown", "cards"].includes(PACK[c].whileHidden),
+              )
             : sport.pack[state === "final" ? "final" : "live"];
         for (const className of PACK_CLASSES) {
           expect(html.includes(`class="${className}"`), className).toBe(
@@ -53,12 +55,14 @@ describe.each(SPORTS)("$name", (sport) => {
         }
 
         if (state === "hidden") {
-          // Scorebug, MatchCard, LineScore, StatTable and each pack component
-          // that reveals show a reveal button; no scores.
+          // Scorebug, MatchCard, LineScore, StatTable, each pack component
+          // that reveals and each game card in a list show a reveal button;
+          // no scores.
           expect(count(html, "rt-SpoilerShieldReveal")).toBe(
             4 +
-              sport.pack.live.filter((c) => PACK[c].whileHidden === "reveal")
-                .length,
+              sport.pack.live.filter((c) =>
+                ["reveal", "cards"].includes(PACK[c].whileHidden),
+              ).length,
           );
           for (const marker of [
             "rt-ScorebugScore",
