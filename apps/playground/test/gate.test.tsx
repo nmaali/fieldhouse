@@ -7,7 +7,12 @@ import {
   type Game,
   type Player,
 } from "@fieldhouse/core";
-import { CountIndicator, Diamond } from "@fieldhouse/fan";
+import {
+  BonusIndicator,
+  CountIndicator,
+  Diamond,
+  RunCallout,
+} from "@fieldhouse/fan";
 import { mlbGames, mlbPlayers, nbaGames, nbaPlayers } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -31,12 +36,32 @@ type State = (typeof STATES)[number];
 const APPEARANCES = ["light", "dark"] as const;
 type Appearance = (typeof APPEARANCES)[number];
 
+/**
+ * Fan pack components by the class each renders. A shielded one shows a
+ * reveal button while its game is hidden; the others render nothing then,
+ * since a button appearing would itself give their state away.
+ */
+const PACK = {
+  "fh-CountIndicator": { shielded: true },
+  "fh-Diamond": { shielded: true },
+  "fh-BonusIndicator": { shielded: false },
+  "fh-RunCallout": { shielded: false },
+} as const;
+type PackClass = keyof typeof PACK;
+const PACK_CLASSES = Object.keys(PACK) as PackClass[];
+
 interface SportCase<S> {
   readonly name: string;
   readonly adapter: SportAdapter<S>;
   readonly live: Game<S>;
   readonly final: Game<S>;
   readonly players: readonly Player[];
+  /**
+   * The PACK components this sport's live and final fixtures show. Each draws
+   * from the adapter (an optional member or its situation), so the other
+   * sport's components render nothing: no sport-id branching.
+   */
+  readonly pack: Record<"live" | "final", readonly PackClass[]>;
 }
 
 /** Every core component for one game, rendered generically from its adapter. */
@@ -71,6 +96,9 @@ function Components<S>({
         gameId={game.id}
         spoilerLabel={`${game.away.name} at ${game.home.name}`}
       />
+      <BonusIndicator adapter={sport.adapter} game={game} side="away" />
+      <BonusIndicator adapter={sport.adapter} game={game} side="home" />
+      <RunCallout adapter={sport.adapter} game={game} />
       <StatTable
         adapter={sport.adapter}
         rows={roster}
@@ -94,27 +122,17 @@ interface Rendered {
   readonly totals: { readonly home: number; readonly away: number } | null;
 }
 
-/**
- * Fan pack components, each with the optional adapter member it draws from.
- * A component shows when its member exists and hides with the game.
- */
-const PACK = [
-  { className: "fh-CountIndicator", member: "counts" },
-  { className: "fh-Diamond", member: "occupancy" },
-] as const;
-
 /** One sport's cases behind a shape that does not depend on its state type. */
 interface SportRun {
   readonly name: string;
-  /** The PACK components this sport's adapter supports. */
-  readonly pack: readonly (typeof PACK)[number][];
+  readonly pack: SportCase<unknown>["pack"];
   render(state: State, appearance: Appearance, density: string): Rendered;
 }
 
 function sportRun<S>(sport: SportCase<S>): SportRun {
   return {
     name: sport.name,
-    pack: PACK.filter((entry) => sport.adapter[entry.member] !== undefined),
+    pack: sport.pack,
     render(state, appearance, density) {
       const game = state === "final" ? sport.final : sport.live;
       const freshness = createFreshnessStore({ staleAfter: 60_000 });
@@ -150,6 +168,10 @@ const SPORTS: readonly SportRun[] = [
     live: mlbGames.live,
     final: mlbGames.final,
     players: mlbPlayers,
+    pack: {
+      live: ["fh-CountIndicator", "fh-Diamond"],
+      final: ["fh-CountIndicator", "fh-Diamond"],
+    },
   }),
   sportRun({
     name: "NBA",
@@ -157,6 +179,8 @@ const SPORTS: readonly SportRun[] = [
     live: nbaGames.live,
     final: nbaGames.final,
     players: nbaPlayers,
+    // Bonus and run end with the game, so the final fixture shows neither.
+    pack: { live: ["fh-BonusIndicator", "fh-RunCallout"], final: [] },
   }),
 ];
 
@@ -185,21 +209,23 @@ describe.each(SPORTS)("$name", (sport) => {
           expect(html, cls).toContain(cls);
         }
 
-        // Fan pack: each component draws from its adapter member, and nothing
-        // for an adapter without it (no sport-id branching).
-        for (const entry of PACK) {
-          const shown = sport.pack.includes(entry) && state !== "hidden";
-          expect(
-            html.includes(`class="${entry.className}"`),
-            entry.className,
-          ).toBe(shown);
+        // Fan pack: each component shows for the fixtures the sport lists,
+        // and none while the game is hidden.
+        const shown =
+          state === "hidden"
+            ? []
+            : sport.pack[state === "final" ? "final" : "live"];
+        for (const className of PACK_CLASSES) {
+          expect(html.includes(`class="${className}"`), className).toBe(
+            shown.includes(className),
+          );
         }
 
         if (state === "hidden") {
-          // Scorebug, MatchCard, LineScore, StatTable and each supported pack
+          // Scorebug, MatchCard, LineScore, StatTable and each shielded pack
           // component show a reveal button; no scores.
           expect(count(html, "rt-SpoilerShieldReveal")).toBe(
-            4 + sport.pack.length,
+            4 + sport.pack.live.filter((c) => PACK[c].shielded).length,
           );
           for (const marker of [
             "rt-ScorebugScore",

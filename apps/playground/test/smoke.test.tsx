@@ -290,3 +290,26 @@ describe("playground fan pack count", () => {
     ]);
   });
 });
+
+describe("playground fan pack bonus and run", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows each NBA team's bonus on its side, in both modes, and nothing for MLB", () => {
+    // Per mode: live (home), away run (both), stale (home); none in overtime.
+    expect(count('class="fh-BonusIndicator"')).toBe(8);
+    expect(
+      count(
+        'data-side="home" data-freshness="stale" class="fh-BonusIndicator"',
+      ),
+    ).toBe(6);
+    expect(html).toMatch(/>[A-Z][a-z]+ [A-Z][a-z]+: In the bonus/);
+  });
+
+  it("calls out the current run with an en dash and the team named, in both modes", () => {
+    expect(count('class="fh-RunCallout"')).toBe(6);
+    expect(count('class="fh-RunCalloutText">10–2 run<')).toBe(4);
+    expect(count('class="fh-RunCalloutText">12–0 run<')).toBe(2);
+    expect(html).toMatch(/>[A-Z][a-z]+(?: [A-Z][a-z]+)+: 12–0 run/);
+  });
+});

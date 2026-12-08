@@ -35,7 +35,7 @@ export interface NbaState {
    * side's non-shooting fouls). Feeds report it; the rules for it vary.
    */
   readonly bonus: BySide<boolean>;
-  /** The current scoring run, e.g. 10-2 for the away team, or `null`. */
+  /** The current scoring run, e.g. 10–2 for the away team, or `null`. */
   readonly run: {
     readonly side: Side;
     readonly for: number;
@@ -181,6 +181,8 @@ export const nba: SportAdapter<NbaState> = {
     };
   },
 
+  // The fan pack's BonusIndicator and RunCallout read the "bonus" and "run"
+  // items by key and side; keep those keys stable.
   situation(s) {
     const items: SituationItem[] = [];
     if (s.possession !== null) {
@@ -222,7 +224,8 @@ export const nba: SportAdapter<NbaState> = {
       });
     }
     if (s.run !== null) {
-      const value = `${s.run.for}-${s.run.against}`;
+      // An en dash, as runs are written ("12–0 run").
+      const value = `${s.run.for}–${s.run.against}`;
       items.push({
         key: "run",
         label: "Run",

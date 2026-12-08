@@ -180,8 +180,8 @@ describe("nba situation", () => {
     const run = items.find((i) => i.key === "run");
     expect(run).toMatchObject({
       side: "away",
-      value: "10-2",
-      description: "10-2 run",
+      value: "10–2",
+      description: "10–2 run",
     });
   });
 });
