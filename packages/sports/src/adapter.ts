@@ -22,6 +22,23 @@ export interface SportAdapter<State> {
   readonly positions: readonly Position[];
   readonly surface: SurfaceGeometry;
   readonly statCatalog: readonly StatDefinition[];
+  /**
+   * Counts in the live situation, drawn as marks: balls, strikes and outs.
+   * Optional: sports without counts leave it out (added in #54, ADR 0009 log).
+   */
+  counts?(state: State): readonly CountItem[];
+}
+
+/** A count drawn as filled marks out of a fixed number, e.g. 2 of 3 balls. */
+export interface CountItem {
+  readonly key: string;
+  /** Short heading, e.g. "B" or "Outs". */
+  readonly label: string;
+  readonly value: number;
+  /** Marks to draw. `value` may exceed it (3 outs between halves); all marks fill. */
+  readonly max: number;
+  /** Full text for screen readers, e.g. "2 balls". */
+  readonly description: string;
 }
 
 export interface PeriodModel {

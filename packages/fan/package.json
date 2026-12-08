@@ -1,0 +1,58 @@
+{
+  "name": "@fieldhouse/fan",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The fan and fantasy pack: game, league and fantasy components for sports apps, built on the Fieldhouse core.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/nmaali/fieldhouse/tree/main/packages/fan#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmaali/fieldhouse.git",
+    "directory": "packages/fan"
+  },
+  "bugs": {
+    "url": "https://github.com/nmaali/fieldhouse/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "dist",
+    "styles.css"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "biome check .",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fieldhouse/core": "workspace:*",
+    "@fieldhouse/sports": "workspace:*",
+    "@fieldhouse/themes": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.3",
+    "jsdom": "^31.0.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  }
+}

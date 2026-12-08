@@ -3,6 +3,7 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type {
   ClockReading,
+  CountItem,
   ScoreExtra,
   ScoreParts,
   SideScore,
@@ -24,6 +25,8 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
       | "positions"
       | "surface"
       | "statCatalog"
+      // Optional, added in #54 (ADR 0009 change log).
+      | "counts"
     >();
   });
 
@@ -39,6 +42,9 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     >();
     expectTypeOf<keyof SituationItem>().toEqualTypeOf<
       "key" | "label" | "value" | "description" | "side" | "playerId"
+    >();
+    expectTypeOf<keyof CountItem>().toEqualTypeOf<
+      "key" | "label" | "value" | "max" | "description"
     >();
     expectTypeOf<keyof ClockReading>().toEqualTypeOf<
       "seconds" | "running" | "shotClock"

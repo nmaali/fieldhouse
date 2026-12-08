@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fieldhouse/core": "workspace:*",
+    "@fieldhouse/fan": "workspace:*",
     "@fieldhouse/league": "workspace:*",
     "@fieldhouse/sports": "workspace:*",
     "@fieldhouse/themes": "workspace:*",

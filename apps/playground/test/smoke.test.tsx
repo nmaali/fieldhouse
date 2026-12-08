@@ -265,3 +265,14 @@ describe("playground stat table", () => {
     expect(count('class="rt-StatTableRank"')).toBeGreaterThan(0);
   });
 });
+
+describe("playground fan pack count", () => {
+  const html = renderToString(<App />);
+
+  it("shows the MLB fixtures' counts in words and marks, in both modes, and nothing for NBA", () => {
+    const count = (text: string) => html.split(text).length - 1;
+    expect(count('class="fh-CountIndicator"')).toBe(4);
+    expect(count("data-demo-count=")).toBe(4);
+    expect(html).toMatch(/\d+ balls?, \d+ strikes?, \d+ outs?/);
+  });
+});

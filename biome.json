@@ -42,7 +42,8 @@
                 "paths": {
                   "react-dom": "Core packages must not depend on the DOM (ADR 0002).",
                   "react-native": "Core packages must not depend on React Native (ADR 0002).",
-                  "@fieldhouse/league": "Core packages never import the fictional league; apps pass teams in (ADR 0008)."
+                  "@fieldhouse/league": "Core packages never import the fictional league; apps pass teams in (ADR 0008).",
+                  "@fieldhouse/fan": "Core packages never depend on a pack (ADR 0006)."
                 },
                 "patterns": [
                   {
@@ -61,6 +62,23 @@
                   "navigator": "Core packages must not use the DOM (ADR 0002).",
                   "localStorage": "Core packages must not use the DOM (ADR 0002).",
                   "sessionStorage": "Core packages must not use the DOM (ADR 0002)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/fan/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@fieldhouse/league": "Packs never import the fictional league; apps pass data in (ADR 0008)."
                 }
               }
             }

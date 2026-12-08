@@ -264,3 +264,32 @@ describe("mlb stat catalog", () => {
     },
   );
 });
+
+describe("mlb.counts", () => {
+  it("gives balls, strikes and outs as marks out of 3, 2 and 2", () => {
+    const counts = mlb.counts?.(state({ balls: 2, strikes: 1, outs: 1 }));
+    expect(counts?.map((c) => [c.key, c.label, c.value, c.max])).toEqual([
+      ["balls", "B", 2, 3],
+      ["strikes", "S", 1, 2],
+      ["outs", "O", 1, 2],
+    ]);
+    expect(counts?.map((c) => c.description)).toEqual([
+      "2 balls",
+      "1 strike",
+      "1 out",
+    ]);
+  });
+
+  it("lets outs exceed their marks between halves", () => {
+    const outs = mlb.counts?.(state({ outs: 3 })).find((c) => c.key === "outs");
+    expect(outs?.value).toBe(3);
+    expect(outs?.description).toBe("3 outs");
+  });
+});
+
+describe("nba.counts", () => {
+  it("is not defined: basketball has no counts", async () => {
+    const { nba } = await import("../src/index.ts");
+    expect(nba.counts).toBeUndefined();
+  });
+});
