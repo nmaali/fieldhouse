@@ -5,30 +5,10 @@ import { createChangeTracker } from '@fieldhouse/core';
 import { Slot } from 'radix-ui';
 
 import type { ComponentPropsWithout, RemovedProps } from '../helpers/component-props.js';
+import { useReducedMotion } from './reduced-motion.js';
 
 /** `motion.score-flash` in @fieldhouse/tokens. */
 const DEFAULT_DURATION = 600;
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-function subscribeReducedMotion(onChange: () => void) {
-  if (typeof matchMedia !== 'function') return () => {};
-  const query = matchMedia(REDUCED_MOTION);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-const getReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia(REDUCED_MOTION).matches;
-const getServerReducedMotion = () => false;
-
-/** Whether the user asked for reduced motion; follows changes live. */
-function useReducedMotion(): boolean {
-  return React.useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotion,
-    getServerReducedMotion,
-  );
-}
 
 interface ValueChangeProps extends ComponentPropsWithout<'span', RemovedProps> {
   /** The value to watch. Rendered when there are no children. */

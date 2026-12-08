@@ -63,6 +63,7 @@ import {
   TeamCrest,
   Text,
   Theme,
+  Ticker,
   useFreshnessStore,
   useSpoilerStore,
   ValueChange,
@@ -89,6 +90,7 @@ import {
 import type { Lineup, LineupSlot } from "./spikes/lineup.js";
 import { RosterBuilderDemo } from "./spikes/roster-builder-demo.js";
 import { inventedStat } from "./stats.js";
+import { TickerGame } from "./ticker-game.js";
 
 type Appearance = "light" | "dark";
 
@@ -1402,6 +1404,79 @@ function GameWidgetSection() {
   );
 }
 
+/** Every fixture game, MLB then NBA, for the ticker. */
+const TICKER_GAMES = [
+  ...Object.values(mlbGames).map((game) => fixture(mlb, game)),
+  ...Object.values(nbaGames).map((game) => fixture(nba, game)),
+];
+
+function TickerDemo({
+  appearance,
+  density,
+}: {
+  appearance: Appearance;
+  density?: "glance" | "default" | "analyst";
+}) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        p="5"
+        style={{ width: 640 }}
+        data-demo-ticker={density ?? appearance}
+      >
+        <Ticker.Root className="demo-ticker" data-density={density}>
+          <Ticker.Pause asChild>
+            <Button size="1" variant="soft">
+              Pause
+            </Button>
+          </Ticker.Pause>
+          <Ticker.Viewport>
+            <Ticker.List aria-label="Scores">
+              {TICKER_GAMES.map(({ adapter, game }) => (
+                <Ticker.Item key={game.id}>
+                  <TickerGame adapter={adapter} game={game} />
+                </Ticker.Item>
+              ))}
+            </Ticker.List>
+          </Ticker.Viewport>
+        </Ticker.Root>
+      </Flex>
+    </Theme>
+  );
+}
+
+function TickerSection() {
+  const css = useMemo(() => gameThemeCss(TICKER_GAMES.map((t) => t.game)), []);
+  const live = TICKER_GAMES.filter(
+    (t) => t.game.status !== "final" && t.game.status !== "scheduled",
+  ).map((t) => t.game.id);
+  const final = TICKER_GAMES.filter((t) => t.game.status === "final").map(
+    (t) => t.game.id,
+  );
+  return (
+    <SportsProvider>
+      <FreshGames live={live} final={final} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Primitive: Ticker</Heading>
+        <Text size="2" color="gray">
+          Every fixture game, scrolling. Hover or focus pauses it, as does the
+          Pause button and reduced motion; arrow keys move between games.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <TickerDemo appearance="light" />
+      <TickerDemo appearance="dark" />
+      <TickerDemo appearance="light" density="glance" />
+      <TickerDemo appearance="light" density="analyst" />
+    </SportsProvider>
+  );
+}
+
 function FormGuideSection() {
   return (
     <SportsProvider>
@@ -2229,6 +2304,7 @@ export function App() {
       <FixtureListSection />
       <PlayerCardSection />
       <GameWidgetSection />
+      <TickerSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

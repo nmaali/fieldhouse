@@ -170,3 +170,56 @@
 [data-drag-preview] {
   pointer-events: none;
 }
+
+/* Ticker demo: the app's styles for its items, from the density tokens. */
+.demo-ticker {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+
+.demo-ticker .rt-TickerViewport {
+  flex: 1;
+  border-radius: var(--radius-3);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
+}
+
+.demo-ticker .rt-TickerList {
+  gap: var(--space-5);
+  padding-inline: var(--space-3) var(--space-5);
+}
+
+.demo-ticker .rt-TickerItem {
+  display: flex;
+  align-items: center;
+  min-height: var(--fh-density-row-height, 36px);
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+  border-radius: var(--radius-2);
+}
+
+/* Inset, since the viewport clips anything outside the item. */
+.demo-ticker .rt-TickerItem:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -2px;
+}
+
+.demo-ticker-game {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--gray-12);
+}
+
+.demo-ticker-team {
+  font-weight: var(--font-weight-bold);
+}
+
+.demo-ticker-score {
+  display: inline-flex;
+  gap: 0.25em;
+  font-weight: var(--font-weight-bold);
+}

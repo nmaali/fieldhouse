@@ -11,3 +11,4 @@ export * from './line-score.js';
 export * from './scorebug.js';
 export * from './match-card.js';
 export * from './stat-table.js';
+export * from './ticker.js';

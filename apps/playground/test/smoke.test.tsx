@@ -494,3 +494,20 @@ describe("playground fan pack game widget", () => {
     expect(widgets).toContain("Fri 11:05 PM");
   });
 });
+
+describe("playground ticker", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+  const games = Object.keys(mlbGames).length + Object.keys(nbaGames).length;
+
+  it("scrolls every fixture game in both modes and two densities, with a pause toggle and nothing live", () => {
+    expect(count("data-demo-ticker=")).toBe(4);
+    expect(count('class="rt-TickerItem"')).toBe(4 * games);
+    expect(count('aria-label="Scores"')).toBe(4);
+    expect(count('aria-pressed="false"')).toBeGreaterThanOrEqual(4);
+    const ticker = html.slice(html.indexOf('data-demo-ticker="light"'));
+    expect(ticker.slice(0, ticker.indexOf("</ul>"))).not.toContain("aria-live");
+    expect(html).toContain('data-demo-ticker="glance"');
+    expect(html).toContain('data-density="analyst"');
+  });
+});

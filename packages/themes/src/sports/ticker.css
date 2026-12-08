@@ -1,0 +1,20 @@
+/* The few styles a ticker needs to work: the list and its looping copy
+   side by side in one row, clipped by the viewport. Under reduced motion
+   the viewport scrolls by hand instead. Everything else is the app's. */
+.rt-TickerViewport {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rt-TickerViewport:where([data-reduced-motion]) {
+  overflow-x: auto;
+}
+
+.rt-TickerList {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
