@@ -43,8 +43,8 @@ export const mlbGames: Readonly<
       balls: 3,
       strikes: 2,
       runners: { first: true, second: false, third: true },
-      batterId: null,
-      pitcherId: null,
+      batterId: "ghs-mlb-05",
+      pitcherId: "rwf-mlb-11",
       runs: [
         { away: 0, home: 1 },
         { away: 2, home: 0 },
@@ -73,8 +73,8 @@ export const mlbGames: Readonly<
       balls: 1,
       strikes: 0,
       runners: { first: false, second: true, third: false },
-      batterId: null,
-      pitcherId: null,
+      batterId: "sfm-mlb-03",
+      pitcherId: "mjc-mlb-13",
       runs: [
         { away: 0, home: 0 },
         { away: 1, home: 0 },
