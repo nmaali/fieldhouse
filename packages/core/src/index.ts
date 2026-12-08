@@ -15,6 +15,15 @@ export {
   type FreshnessStore,
 } from "./freshness.js";
 export {
+  type ClockDirection,
+  type ClockDisplay,
+  type ClockValue,
+  createGameClock,
+  formatClock,
+  type GameClock,
+  type GameClockOptions,
+} from "./game-clock.js";
+export {
   createSpoilerStore,
   formatNotification,
   isGameHidden,

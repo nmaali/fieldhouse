@@ -46,6 +46,9 @@ importers:
       '@fieldhouse/league':
         specifier: workspace:*
         version: link:../../packages/league
+      '@fieldhouse/sports':
+        specifier: workspace:*
+        version: link:../../packages/sports
       '@fieldhouse/themes':
         specifier: workspace:*
         version: link:../../packages/themes
@@ -94,6 +97,9 @@ importers:
       '@fieldhouse/core':
         specifier: workspace:*
         version: link:../core
+      '@fieldhouse/sports':
+        specifier: workspace:*
+        version: link:../sports
       '@radix-ui/colors':
         specifier: ^3.0.0
         version: 3.0.0

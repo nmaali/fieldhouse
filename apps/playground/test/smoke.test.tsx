@@ -116,3 +116,17 @@ describe("playground value change", () => {
     expect(html).not.toContain("data-change=");
   });
 });
+
+describe("playground game clock", () => {
+  const html = renderToString(<App />);
+
+  it("shows the NBA fixtures' game and shot clocks in both modes, and nothing for MLB", () => {
+    const count = (text: string) => html.split(text).length - 1;
+    expect(count('data-demo-clock="nba-live"')).toBe(2);
+    expect(count('data-demo-clock="nba-overtime"')).toBe(2);
+    expect(count('role="timer"')).toBe(4);
+    expect(html).toMatch(/Game clock <\/span>(<!-- -->)?5:32/);
+    expect(html).toMatch(/Shot clock <\/span>(<!-- -->)?14/);
+    expect(html).toMatch(/Game clock <\/span>(<!-- -->)?1:48/);
+  });
+});
