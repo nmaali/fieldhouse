@@ -90,3 +90,81 @@
   gap: 4px;
   align-items: center;
 }
+
+/* Spike (#68): RosterBuilder on ui-sdk. Look is a placeholder. */
+.spike-roster-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+  max-width: 720px;
+}
+.spike-roster-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--gray-a6);
+  border-radius: var(--radius-2);
+}
+.spike-roster-slot-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--font-size-1);
+  color: var(--gray-11);
+}
+.spike-roster-slot-label abbr {
+  text-decoration: none;
+}
+.spike-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spike-roster-list[data-over] {
+  outline: 2px dashed var(--accent-8);
+  outline-offset: 2px;
+}
+.spike-roster-player {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-1);
+  background: var(--gray-a3);
+  color: var(--gray-12);
+  font-size: var(--font-size-2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.spike-roster-player:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 1px;
+}
+.spike-roster-player[data-moving] {
+  background: var(--accent-a5);
+  box-shadow: 0 0 0 2px var(--accent-9);
+}
+.spike-roster-player[data-dragging] {
+  opacity: 0.5;
+  outline: 2px dashed var(--accent-8);
+}
+.spike-roster-pos {
+  color: var(--gray-11);
+  font-variant-numeric: tabular-nums;
+}
+.spike-roster-empty {
+  color: var(--gray-10);
+  font-size: var(--font-size-1);
+  margin-top: calc(-32px + var(--space-1));
+  padding: var(--space-1) var(--space-2);
+  pointer-events: none;
+}
+[data-drag-preview] {
+  pointer-events: none;
+}

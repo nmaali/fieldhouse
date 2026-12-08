@@ -1,5 +1,6 @@
 // Pack boundaries: the pack builds on the core packages, never the other way
-// round (ADR 0006), and never imports the fictional league (ADR 0008).
+// round (ADR 0006), and never imports the fictional league (ADR 0008). ui-sdk
+// stays out of the core packages, themes included (ADR 0011).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -57,6 +58,20 @@ describe("fan pack boundaries", () => {
       expect(deps(pkg)).not.toContain("@fieldhouse/fan");
       for (const source of sources(join(PACKAGES, pkg, "src"))) {
         expect(imports(source, "@fieldhouse/fan")).toBe(false);
+      }
+    },
+  );
+
+  it.each(CORE)(
+    "@fieldhouse/%s never depends on or imports ui-sdk (ADR 0011)",
+    (pkg) => {
+      expect(deps(pkg).filter((name) => name.startsWith("@ui-sdk/"))).toEqual(
+        [],
+      );
+      for (const source of sources(join(PACKAGES, pkg, "src"))) {
+        for (const name of ["@ui-sdk/core", "@ui-sdk/react"]) {
+          expect(imports(source, name)).toBe(false);
+        }
       }
     },
   );
