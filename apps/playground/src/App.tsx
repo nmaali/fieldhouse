@@ -18,6 +18,7 @@ import {
   Heading,
   LineScore,
   LiveBadge,
+  MatchCard,
   PeriodIndicator,
   Scorebug,
   SegmentedControl,
@@ -546,6 +547,82 @@ function ScorebugSection() {
   );
 }
 
+const MATCH_CARD_GAMES = [
+  mlbGames.scheduled,
+  mlbGames.live,
+  mlbGames.final,
+  nbaGames.scheduled,
+  nbaGames.live,
+  nbaGames.final,
+];
+
+/** MatchCard's scheduled, live and final variants for both sports. */
+function MatchCardDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex gap="3" p="5" wrap="wrap" align="start">
+        {[mlbGames.scheduled, mlbGames.live, mlbGames.final].map((game) => (
+          <div key={game.id} data-game-theme={game.id}>
+            <MatchCard
+              adapter={mlb}
+              game={game}
+              playerName={mlbName}
+              announce={false}
+            />
+          </div>
+        ))}
+        {[nbaGames.scheduled, nbaGames.live, nbaGames.final].map((game) => (
+          <div key={game.id} data-game-theme={game.id}>
+            <MatchCard adapter={nba} game={game} announce={false} />
+          </div>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+/** Hides every score in this provider, to show the spoiler treatment on match cards. */
+function HideScoresToggle() {
+  const spoilers = useSpoilerStore();
+  const hidden = useSyncExternalStore(
+    spoilers.subscribe,
+    () => spoilers.getPrefs().mode === "hidden",
+    () => false,
+  );
+  return (
+    <Flex gap="2" align="center">
+      <Checkbox
+        id="hide-match-scores"
+        checked={hidden}
+        onCheckedChange={(checked) =>
+          spoilers.setMode(checked === true ? "hidden" : "revealed")
+        }
+      />
+      <Text as="label" size="2" htmlFor="hide-match-scores">
+        Hide scores
+      </Text>
+    </Flex>
+  );
+}
+
+function MatchCardSection() {
+  const css = useMemo(() => gameThemeCss(MATCH_CARD_GAMES), []);
+  return (
+    <>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Match card</Heading>
+        <HideScoresToggle />
+      </Flex>
+      <Flex wrap="wrap">
+        <MatchCardDemo appearance="light" />
+        <MatchCardDemo appearance="dark" />
+      </Flex>
+    </>
+  );
+}
+
 const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
 
 /** Marks the demo games' data fresh, as an app does when updates arrive. */
@@ -971,6 +1048,8 @@ export function App() {
         </Flex>
 
         <ScorebugSection />
+
+        <MatchCardSection />
       </SportsProvider>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>

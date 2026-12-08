@@ -229,3 +229,19 @@ describe("playground scorebug", () => {
     expect(count("Has possession")).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe("playground match card", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("renders scheduled, live and final cards for both sports, in both modes", () => {
+    for (const variant of ["scheduled", "live", "final"]) {
+      expect(count(`data-variant="${variant}"`)).toBe(4);
+    }
+  });
+
+  it("shows start times, and a winner on final cards", () => {
+    expect(count("<time")).toBeGreaterThanOrEqual(4);
+    expect(count('data-outcome="win"')).toBe(4);
+  });
+});

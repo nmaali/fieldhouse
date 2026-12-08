@@ -1,0 +1,95 @@
+/* MatchCard: one game as a card, sized by the density tokens. */
+.rt-MatchCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+  min-width: 16rem;
+  padding: var(--space-4);
+  border: 1px solid var(--gray-a6);
+  border-radius: var(--radius-4);
+  background-color: var(--color-panel-solid);
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  line-height: var(--line-height-2);
+  color: var(--gray-12);
+}
+
+.rt-MatchCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.rt-MatchCardStart,
+.rt-MatchCardPeriod {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-11);
+}
+
+.rt-MatchCardTeams {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rt-MatchCardTeam {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.rt-MatchCardTeamName {
+  font-weight: var(--font-weight-medium);
+}
+
+.rt-MatchCardScore {
+  grid-column: 3;
+  font-family: var(--fh-font-family-score, var(--default-font-family));
+  font-size: var(--font-size-6);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: end;
+}
+
+.rt-MatchCardWinner {
+  grid-column: 4;
+  font-size: var(--font-size-1);
+  color: var(--gray-11);
+}
+
+:where(.rt-MatchCardTeam) .rt-GameSituation {
+  grid-column: 2 / -1;
+}
+
+/* Final: the loser drops to gray-11 (still 4.5:1); the winner keeps bold and the marker. */
+.rt-MatchCardTeam:where([data-outcome='loss']) {
+  color: var(--gray-11);
+}
+:where(.rt-MatchCardTeam[data-outcome='win']) .rt-MatchCardTeamName {
+  font-weight: var(--font-weight-bold);
+}
+
+/* A just-changed score: a background flash, or a steady outline under reduced motion. */
+.rt-MatchCardScore:where([data-change='up']) {
+  border-radius: var(--radius-1);
+  background-color: var(--accent-a4);
+  transition: background-color var(--fh-motion-score-flash, 600ms) ease-out;
+}
+.rt-MatchCardScore:where([data-change='up'][data-motion='reduced']) {
+  background-color: transparent;
+  outline: 2px solid var(--accent-8);
+  transition: none;
+}
+
+/* Stale or reconnecting live data: dashed frame, scores in gray-11; LiveBadge says why. */
+.rt-MatchCard:where([data-freshness='stale'], [data-freshness='reconnecting']) {
+  border-style: dashed;
+}
+:where(.rt-MatchCard:is([data-freshness='stale'], [data-freshness='reconnecting']))
+  .rt-MatchCardScore {
+  color: var(--gray-11);
+}
