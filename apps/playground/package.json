@@ -12,6 +12,7 @@
     "bench:device": "node scripts/bench-device.mjs"
   },
   "dependencies": {
+    "@fieldhouse/core": "workspace:*",
     "@fieldhouse/league": "workspace:*",
     "@fieldhouse/sports": "workspace:*",
     "@fieldhouse/themes": "workspace:*",

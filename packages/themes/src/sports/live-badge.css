@@ -1,0 +1,50 @@
+/*
+ * LiveBadge: the label and dot take the state's semantic color, which meets
+ * 4.5:1 on Radix's page and panel backgrounds in light and dark mode.
+ */
+.rt-LiveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--default-font-family);
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-1);
+  letter-spacing: var(--letter-spacing-1);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fh-sports-state-scheduled);
+
+  &:where([data-status='scheduled']) {
+    color: var(--fh-sports-state-scheduled);
+  }
+  &:where([data-status='live']) {
+    color: var(--fh-sports-state-live);
+  }
+  &:where([data-status='delayed']) {
+    color: var(--fh-sports-state-delayed);
+  }
+  &:where([data-status='postponed']) {
+    color: var(--fh-sports-state-postponed);
+  }
+  &:where([data-status='final']) {
+    color: var(--fh-sports-state-final);
+  }
+  &:where([data-status='suspended']) {
+    color: var(--fh-sports-state-suspended);
+  }
+}
+
+.rt-LiveBadgeDot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* Stale or reconnecting: the dot goes hollow, alongside the text note. */
+:where(.rt-LiveBadge[data-status='live']:is([data-freshness='stale'], [data-freshness='reconnecting']))
+  .rt-LiveBadgeDot {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
