@@ -2,6 +2,8 @@ import {
   type BoxScoreLines,
   GAME_STATUSES,
   type Game,
+  type Lineup,
+  type LineupSlot,
   type Play,
   type Player,
 } from "@fieldhouse/core";
@@ -24,6 +26,7 @@ import {
   PlayerSummary,
   ProjectionCell,
   projectionColumn,
+  RosterBuilder,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
@@ -96,8 +99,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { Lineup, LineupSlot } from "./spikes/lineup.js";
-import { RosterBuilderDemo } from "./spikes/roster-builder-demo.js";
 import { inventedStat } from "./stats.js";
 import { TickerGame } from "./ticker-game.js";
 
@@ -1818,65 +1819,98 @@ function StandingsSection() {
   );
 }
 
-/** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
-export const ROSTER_SLOTS: readonly LineupSlot[] = [
-  { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
-  { id: "1b", label: "1B", name: "First base", accepts: ["1B"], capacity: 1 },
-  { id: "2b", label: "2B", name: "Second base", accepts: ["2B"], capacity: 1 },
-  { id: "3b", label: "3B", name: "Third base", accepts: ["3B"], capacity: 1 },
-  { id: "ss", label: "SS", name: "Shortstop", accepts: ["SS"], capacity: 1 },
-  {
-    id: "of",
-    label: "OF",
-    name: "Outfield",
-    accepts: ["LF", "CF", "RF"],
-    capacity: 3,
-  },
-  {
-    id: "util",
-    label: "UTIL",
-    name: "Utility",
-    accepts: ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"],
-    capacity: 1,
-  },
-  { id: "p", label: "P", name: "Pitchers", accepts: ["P"], capacity: 2 },
-  { id: "bn", label: "BN", name: "Bench", accepts: ["*"], capacity: 5 },
-];
+/** The demo league's bench: any position, six players. */
+const BENCH: LineupSlot = {
+  id: "BN",
+  label: "BN",
+  name: "Bench",
+  accepts: ["*"],
+  capacity: 6,
+};
 
-const ROSTER_TEAM = mlbPlayers.filter(
-  (p) => p.teamId === mlbPlayers[0]?.teamId,
-);
-
-function initialLineup(): Lineup {
-  const ids = (position: string) =>
-    ROSTER_TEAM.filter((p) => p.position === position).map((p) => p.id);
-  const pitchers = ids("P");
+/**
+ * A fantasy team's roster for RosterBuilder: the fixture's slots plus a
+ * bench of its first four free agents. `open` moves that slot's starter to
+ * the bench, leaving the slot empty.
+ */
+function demoRoster(
+  fixture: FantasyFixture,
+  all: readonly Player[],
+  open?: string,
+) {
+  const [team] = fixture.teams;
+  const lineup: Record<string, string[]> = {};
+  for (const slot of fixture.slots) {
+    lineup[slot.id] = [...(team.lineup[slot.id] ?? [])];
+  }
+  const bench = fixture.freeAgents.slice(0, 4).map((p) => p.playerId);
+  if (open) {
+    bench.unshift(...(lineup[open] ?? []));
+    lineup[open] = [];
+  }
+  lineup[BENCH.id] = bench;
+  const onRoster = new Set(Object.values(lineup).flat());
   return {
-    c: ids("C"),
-    "1b": ids("1B"),
-    "2b": ids("2B"),
-    "3b": [],
-    ss: ids("SS"),
-    of: [...ids("LF"), ...ids("CF"), ...ids("RF")],
-    util: ids("DH"),
-    p: pitchers.slice(0, 2),
-    bn: [...ids("3B"), ...pitchers.slice(2)],
+    team: team.name,
+    slots: [...fixture.slots, BENCH],
+    players: all.filter((p) => onRoster.has(p.id)),
+    lineup: lineup as Lineup,
   };
 }
 
-const positionName = (code: string) =>
-  mlb.positions.find((p) => p.code === code)?.name;
+const ROSTERS = [
+  {
+    adapter: mlb as SportAdapter<unknown>,
+    ...demoRoster(mlbFantasy, mlbPlayers, "3B"),
+  },
+  {
+    adapter: nba as SportAdapter<unknown>,
+    ...demoRoster(nbaFantasy, nbaPlayers),
+  },
+];
 
-/** Spike (#68): RosterBuilder on ui-sdk's transfer behavior. */
-function RosterSpike({ appearance }: { appearance: Appearance }) {
+function RosterBuilderDemo({ appearance }: { appearance: Appearance }) {
   return (
-    <RosterBuilderDemo
-      appearance={appearance}
-      players={ROSTER_TEAM}
-      slots={ROSTER_SLOTS}
-      initial={initialLineup()}
-      positionName={positionName}
-    />
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        gap="5"
+        p="5"
+        style={{ width: 560 }}
+        data-demo-roster={appearance}
+      >
+        {ROSTERS.map((roster) => (
+          <RosterBuilder
+            key={roster.team}
+            adapter={roster.adapter}
+            slots={roster.slots}
+            players={roster.players}
+            defaultLineup={roster.lineup}
+            label={`${roster.team} lineup`}
+          />
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function RosterBuilderSection() {
+  return (
+    <>
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Roster builder</Heading>
+        <Text size="2" color="gray">
+          The first fantasy team per sport with a bench of free agents; MLB
+          starts with third base open. Move players with the keyboard or drag
+          them. A slot takes only the positions the app&apos;s slot setup lists,
+          and a full slot swaps its player back to the mover&apos;s place.
+        </Text>
+      </Flex>
+      <Flex wrap="wrap">
+        <RosterBuilderDemo appearance="light" />
+        <RosterBuilderDemo appearance="dark" />
+      </Flex>
+    </>
   );
 }
 
@@ -2604,13 +2638,7 @@ export function App() {
       <TickerSection />
       <FantasySection />
       <FreeAgentSection />
-      <Flex direction="column" gap="2" p="5" pb="0">
-        <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
-      </Flex>
-      <Flex wrap="wrap">
-        <RosterSpike appearance="light" />
-        <RosterSpike appearance="dark" />
-      </Flex>
+      <RosterBuilderSection />
     </Theme>
   );
 }

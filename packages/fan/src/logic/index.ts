@@ -10,6 +10,15 @@ export {
   matchupLead,
 } from "./fantasy.js";
 export {
+  canPlace,
+  eligible,
+  hasRoom,
+  type LineupMove,
+  settleMove,
+  slotOf,
+  swapPartner,
+} from "./lineup.js";
+export {
   formatGamesBack,
   formatWinPercentage,
   groupStandings,

@@ -109,6 +109,12 @@ importers:
       '@fieldhouse/themes':
         specifier: workspace:*
         version: link:../themes
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.24
+        version: 0.1.0-beta.24
+      '@ui-sdk/react':
+        specifier: 0.1.0-beta.24
+        version: 0.1.0-beta.24(@types/react@19.2.10)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
     devDependencies:
       '@testing-library/dom':
         specifier: ^10.4.2
