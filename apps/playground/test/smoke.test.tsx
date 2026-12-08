@@ -2,7 +2,12 @@ import { league } from "@fieldhouse/league";
 import { createMatchup, createTeamTheme } from "@fieldhouse/tokens";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { App, DEFAULT_MATCHUP, DEFAULT_TEAM } from "../src/App.js";
+import {
+  App,
+  DEFAULT_MATCHUP,
+  DEFAULT_TEAM,
+  SPORTS_COLOR_GROUPS,
+} from "../src/App.js";
 
 const byCode = (code: string) => {
   const team = league.find((t) => t.code === code);
@@ -87,5 +92,18 @@ describe("playground density", () => {
     for (const label of ["Glance", "Default", "Analyst"]) {
       expect(html).toContain(label);
     }
+  });
+});
+
+describe("playground sports colors", () => {
+  const html = renderToString(<App />);
+
+  it.each(
+    Object.entries(SPORTS_COLOR_GROUPS).flatMap(([group, names]) =>
+      names.map((name) => `--fh-sports-${group}-${name}`),
+    ),
+  )("shows a swatch for %s in light and dark", (variable) => {
+    // A dot and a label per appearance.
+    expect(html.split(`var(${variable})`).length - 1).toBe(4);
   });
 });

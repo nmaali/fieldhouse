@@ -74,6 +74,70 @@ export const theme = {
       "font-size": 12
     }
   },
+  "sports": {
+    "light": {
+      "state": {
+        "scheduled": "#60646c",
+        "live": "#ce2c31",
+        "delayed": "#a66000",
+        "postponed": "#c54800",
+        "final": "#1c2024",
+        "suspended": "#6550b9"
+      },
+      "outcome": {
+        "win": "#1f8157",
+        "loss": "#ce2c31",
+        "draw": "#60646c"
+      },
+      "change": {
+        "up": "#1f8157",
+        "down": "#ce2c31",
+        "flat": "#60646c"
+      },
+      "baseball": {
+        "ball": "#1f8157",
+        "strike": "#a66000",
+        "out": "#ce2c31",
+        "runner-on": "#0972cc"
+      },
+      "basketball": {
+        "bonus": "#a66000",
+        "foul-out": "#ce2c31",
+        "possession": "#0972cc"
+      }
+    },
+    "dark": {
+      "state": {
+        "scheduled": "#b0b4ba",
+        "live": "#ff9592",
+        "delayed": "#ffca16",
+        "postponed": "#ff801f",
+        "final": "#edeef0",
+        "suspended": "#baa7ff"
+      },
+      "outcome": {
+        "win": "#3dd68c",
+        "loss": "#ff9592",
+        "draw": "#b0b4ba"
+      },
+      "change": {
+        "up": "#3dd68c",
+        "down": "#ff9592",
+        "flat": "#b0b4ba"
+      },
+      "baseball": {
+        "ball": "#3dd68c",
+        "strike": "#ffca16",
+        "out": "#ff9592",
+        "runner-on": "#70b8ff"
+      },
+      "basketball": {
+        "bonus": "#ffca16",
+        "foul-out": "#ff9592",
+        "possession": "#70b8ff"
+      }
+    }
+  },
   "motion": {
     "score-flash": 600
   }
