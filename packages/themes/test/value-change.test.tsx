@@ -14,7 +14,7 @@ function mockReducedMotion(reduce: boolean) {
   return {
     set(next: boolean) {
       query.matches = next;
-      for (const l of listeners) l();
+      listeners.forEach((l) => l());
     },
   };
 }
