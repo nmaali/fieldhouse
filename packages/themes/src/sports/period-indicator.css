@@ -1,0 +1,4 @@
+/* PeriodIndicator: keep "Bot 6" or "End Q4" on one line. */
+.rt-PeriodIndicator {
+  white-space: nowrap;
+}

@@ -160,3 +160,40 @@ describe("playground team crests", () => {
     );
   });
 });
+
+describe("playground game state", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows a badge for every game state, in both modes", () => {
+    for (const status of [
+      "scheduled",
+      "live",
+      "delayed",
+      "postponed",
+      "final",
+      "suspended",
+    ]) {
+      expect(count(`data-status="${status}"`)).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("words MLB halves and NBA quarters and overtime from the adapters", () => {
+    for (const text of [
+      "Bottom of the 6th",
+      "Top of the 11th",
+      "3rd quarter",
+      "Overtime",
+    ]) {
+      expect(count(text)).toBeGreaterThanOrEqual(2);
+    }
+    expect(count("data-extra")).toBeGreaterThanOrEqual(4);
+  });
+
+  it("says when a live game's data is stale", () => {
+    expect(count('data-freshness="stale"')).toBeGreaterThanOrEqual(2);
+    expect(html).toMatch(
+      /Live<\/span><span aria-hidden="true"> · <\/span><span class="rt-LiveBadgeFreshness">Stale/,
+    );
+  });
+});

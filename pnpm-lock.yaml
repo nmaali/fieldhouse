@@ -43,6 +43,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@fieldhouse/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@fieldhouse/league':
         specifier: workspace:*
         version: link:../../packages/league

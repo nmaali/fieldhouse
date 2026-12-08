@@ -1,5 +1,6 @@
+import { GAME_STATUSES, type Game } from "@fieldhouse/core";
 import { league, mlbGames, nbaGames, nbaPlayers } from "@fieldhouse/league";
-import { mlb, nba } from "@fieldhouse/sports";
+import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
   Badge,
   Button,
@@ -9,6 +10,8 @@ import {
   Flex,
   GameClock,
   Heading,
+  LiveBadge,
+  PeriodIndicator,
   SegmentedControl,
   Select,
   SpoilerShield,
@@ -362,6 +365,65 @@ function ChangeDemo({ appearance }: { appearance: Appearance }) {
             Gulls −1 (correction)
           </Button>
         </Flex>
+      </Flex>
+    </Theme>
+  );
+}
+
+/** One fixture with its adapter; the row renders it without knowing the sport. */
+interface StateRow<S> {
+  readonly label: string;
+  readonly adapter: SportAdapter<S>;
+  readonly game: Game<S>;
+}
+
+function GameStateRow<S>({ label, adapter, game }: StateRow<S>) {
+  return (
+    <Flex gap="3" align="center" wrap="wrap" data-state-row={game.id}>
+      <Text size="2" style={{ minWidth: 150 }}>
+        {label}
+      </Text>
+      <LiveBadge status={game.status} gameId={game.id} />
+      <Text size="2">
+        <PeriodIndicator adapter={adapter} state={game.state} />
+      </Text>
+      <Text size="2" color="gray">
+        <PeriodIndicator adapter={adapter} state={game.state} format="long" />
+      </Text>
+    </Flex>
+  );
+}
+
+/** LiveBadge for every state, and live fixtures with their periods. */
+function GameStateDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        <Flex gap="3" wrap="wrap">
+          {GAME_STATUSES.map((status) => (
+            <LiveBadge key={status} status={status} />
+          ))}
+        </Flex>
+        {Object.entries(mlbGames).map(([key, game]) => (
+          <GameStateRow
+            key={game.id}
+            label={`MLB ${key}`}
+            adapter={mlb}
+            game={game}
+          />
+        ))}
+        {Object.entries(nbaGames).map(([key, game]) => (
+          <GameStateRow
+            key={game.id}
+            label={`NBA ${key}`}
+            adapter={nba}
+            game={game}
+          />
+        ))}
+        <Text size="1" color="gray">
+          NBA live games get updates every 5 s; the MLB ones get none, so they
+          read stale.
+        </Text>
       </Flex>
     </Theme>
   );
@@ -773,6 +835,14 @@ export function App() {
         <Flex wrap="wrap">
           <ClockDemo appearance="light" />
           <ClockDemo appearance="dark" />
+        </Flex>
+
+        <Flex direction="column" gap="2" p="5" pb="0">
+          <Heading size="5">Game state</Heading>
+        </Flex>
+        <Flex wrap="wrap">
+          <GameStateDemo appearance="light" />
+          <GameStateDemo appearance="dark" />
         </Flex>
       </SportsProvider>
 
