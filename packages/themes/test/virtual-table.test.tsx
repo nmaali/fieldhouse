@@ -1,7 +1,8 @@
+import { createSpoilerStore } from '@fieldhouse/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-import { VirtualTable, type VirtualTableColumn } from '../src/index.js';
+import { describe, expect, it, vi } from 'vitest';
+import { SpoilerShield, SportsProvider, VirtualTable, type VirtualTableColumn } from '../src/index.js';
 
 interface Row {
   id: string;
@@ -34,9 +35,47 @@ function Table(props: { data?: Row[] }) {
   );
 }
 
+// A column of buttons between the pinned names and the points.
+function ButtonTable(props: { onAdd?: (id: string) => void }) {
+  const withButtons: VirtualTableColumn<Row>[] = [
+    columns[0] as VirtualTableColumn<Row>,
+    {
+      key: 'add',
+      header: 'Add',
+      cell: (r) => (
+        <button type="button" onClick={() => props.onAdd?.(r.id)}>
+          {`Add ${r.name}`}
+        </button>
+      ),
+      width: 160,
+    },
+    columns[2] as VirtualTableColumn<Row>,
+  ];
+  return (
+    <VirtualTable.Root rows={rows.slice(0, 6)} rowKey={(r) => r.id} columns={withButtons}>
+      <VirtualTable.Grid aria-label="Players" height={400} rowHeight={40} />
+    </VirtualTable.Root>
+  );
+}
+
+// Points behind a reveal button per row, like a fantasy projection column.
+const shieldedColumns: VirtualTableColumn<Row>[] = [
+  columns[0] as VirtualTableColumn<Row>,
+  {
+    key: 'pts',
+    header: 'PTS',
+    cell: (r) => (
+      <SpoilerShield gameId={`g-${r.id}`} label={r.name}>
+        {r.pts}
+      </SpoilerShield>
+    ),
+  },
+];
+
 const grid = () => screen.getByRole('grid', { name: 'Players' });
 const dataRows = () => within(grid()).getAllByRole('row').slice(1);
 const rowIndex = (el: Element) => Number(el.getAttribute('aria-rowindex'));
+const tabStops = () => Array.from(grid().querySelectorAll<HTMLElement>('*')).filter((el) => el.tabIndex >= 0);
 
 describe('VirtualTable', () => {
   it('mounts only the visible rows of 1,000, and tells assistive tech the full size', () => {
@@ -165,5 +204,90 @@ describe('VirtualTable', () => {
     expect(grid().getAttribute('aria-colcount')).toBe('3');
     await userEvent.click(within(picker).getByRole('checkbox', { name: 'AST' }));
     expect(screen.getByRole('columnheader', { name: 'AST' })).toBeTruthy();
+  });
+
+  it('keeps one tab stop when body cells hold buttons', () => {
+    render(<ButtonTable />);
+    expect(within(grid()).getAllByRole('button', { name: /^Add / })).toHaveLength(6);
+    expect(tabStops()).toEqual([screen.getByRole('button', { name: 'Player' })]);
+  });
+
+  it('lands on a cell’s button with the grid keys, and makes it the tab stop', async () => {
+    const user = userEvent.setup();
+    render(<ButtonTable />);
+    await user.tab();
+    expect(document.activeElement?.textContent).toBe('Player');
+
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    const first = screen.getByRole('button', { name: 'Add Player 0000' });
+    expect(document.activeElement).toBe(first);
+    expect(tabStops()).toEqual([first]);
+    expect(first.closest('[role="gridcell"]')?.getAttribute('tabindex')).toBe('-1');
+
+    await user.keyboard('{PageDown}');
+    const last = screen.getByRole('button', { name: 'Add Player 0005' });
+    expect(document.activeElement).toBe(last);
+    expect(tabStops()).toEqual([last]);
+
+    await user.keyboard('{End}');
+    expect(document.activeElement?.textContent).toBe('35');
+    expect(tabStops()).toEqual([document.activeElement]);
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(last);
+
+    // Tab leaves the grid; Shift+Tab comes back to the same button.
+    await user.tab();
+    expect(grid().contains(document.activeElement)).toBe(false);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('presses a cell’s button with a click, Enter or Space', async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    render(<ButtonTable onAdd={onAdd} />);
+    const third = screen.getByRole('button', { name: 'Add Player 0002' });
+    await user.click(third);
+    expect(onAdd).toHaveBeenLastCalledWith('p2');
+    expect(document.activeElement).toBe(third);
+    expect(tabStops()).toEqual([third]);
+
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onAdd).toHaveBeenLastCalledWith('p3');
+    await user.keyboard('{ArrowDown} ');
+    expect(onAdd).toHaveBeenLastCalledWith('p4');
+    expect(onAdd).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps one tab stop when cell content changes without the grid rendering', async () => {
+    const user = userEvent.setup();
+    const spoilers = createSpoilerStore();
+    render(
+      <SportsProvider spoilers={spoilers}>
+        <VirtualTable.Root rows={rows.slice(0, 6)} rowKey={(r) => r.id} columns={shieldedColumns}>
+          <VirtualTable.Grid aria-label="Players" height={400} rowHeight={40} />
+        </VirtualTable.Root>
+      </SportsProvider>,
+    );
+    expect(within(grid()).queryAllByRole('button', { name: /^Reveal score/ })).toHaveLength(0);
+
+    // Hiding scores puts a reveal button in every row.
+    act(() => spoilers.setMode('hidden'));
+    await Promise.resolve();
+    expect(within(grid()).getAllByRole('button', { name: /^Reveal score/ })).toHaveLength(6);
+    expect(tabStops()).toEqual([screen.getByRole('button', { name: 'Player' })]);
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    const reveal = screen.getByRole('button', { name: 'Reveal score, Player 0000' });
+    expect(document.activeElement).toBe(reveal);
+    expect(tabStops()).toEqual([reveal]);
+
+    // Revealing removes the button; its cell takes the tab stop back.
+    await user.keyboard('{Enter}');
+    const cell = within(dataRows()[0] as HTMLElement).getByRole('gridcell');
+    expect(cell.textContent).toBe('0');
+    expect(cell.contains(document.activeElement)).toBe(true);
+    expect(tabStops()).toEqual([cell]);
   });
 });

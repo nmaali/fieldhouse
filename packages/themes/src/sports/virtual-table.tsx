@@ -152,13 +152,19 @@ interface VirtualTableGridProps extends ComponentPropsWithout<'div', RemovedProp
 
 const cellId = (row: number, col: number) => `${row}:${col}`;
 
+/** Focusable content a `cell()` may render, such as a reveal button or a link. */
+const WIDGETS =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)';
+
 /**
  * A WAI-ARIA data grid that mounts only the rows in view. The header row
  * and first column stay pinned (`data-pinned`), and the first column's
  * cells are `rowheader`s, so screen readers name the row (the player or
  * team) with each of its cells. Arrow keys, Home/End,
  * Ctrl+Home/End and Page Up/Down move focus; Enter or Space on a header
- * sorts. Unstyled apart from the layout virtualization and pinning need;
+ * sorts. The grid is one tab stop: a cell's button, link or field takes
+ * focus in its place, and is tabbable only while its cell is the active
+ * one. Unstyled apart from the layout virtualization and pinning need;
  * give pinned cells a background so rows scroll under them.
  */
 const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>(
@@ -201,7 +207,7 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
       if (!focusPending.current) return;
       focusPending.current = false;
       const cell = ref.current?.querySelector<HTMLElement>(`[data-cell="${cellId(row, col)}"]`);
-      const target = cell?.querySelector<HTMLElement>('button') ?? cell;
+      const target = cell?.querySelector<HTMLElement>(WIDGETS) ?? cell;
       target?.focus();
     });
 
@@ -241,6 +247,31 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
     // One tab stop: the active cell, or its header when the row is scrolled away.
     const tabIndexFor = (r: number, c: number) =>
       c === col && (r === row || (!activeMounted && r === 0)) ? 0 : -1;
+
+    // Widgets that `cell()` renders join the roving tab stop: the active
+    // cell's take its place, every other cell's leave the tab order. Cell
+    // content can change without this rendering (a reveal button revealing),
+    // so this also reruns when the body's DOM changes.
+    const body = React.useRef<HTMLDivElement>(null);
+    const syncWidgets = React.useRef(() => {});
+    React.useLayoutEffect(() => {
+      syncWidgets.current = () => {
+        const cells = body.current?.querySelectorAll<HTMLElement>(':scope > [role="row"] > [data-cell]');
+        for (const cell of Array.from(cells ?? [])) {
+          const [r = 0, c = 0] = (cell.dataset.cell ?? '').split(':').map(Number);
+          const widgets = Array.from(cell.querySelectorAll<HTMLElement>(WIDGETS));
+          cell.tabIndex = widgets.length > 0 ? -1 : tabIndexFor(r, c);
+          for (const widget of widgets) widget.tabIndex = tabIndexFor(r, c);
+        }
+      };
+      syncWidgets.current();
+    });
+    React.useEffect(() => {
+      if (!body.current) return;
+      const observer = new MutationObserver(() => syncWidgets.current());
+      observer.observe(body.current, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }, []);
 
     const pinnedCell = (c: number, header: boolean): React.CSSProperties =>
       c === 0 ? { position: 'sticky', left: 0, zIndex: header ? 3 : 1 } : {};
@@ -293,7 +324,11 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
             })}
           </div>
         </div>
-        <div role="rowgroup" style={{ position: 'relative', height: rowCount * rowHeight, width: totalWidth }}>
+        <div
+          ref={body}
+          role="rowgroup"
+          style={{ position: 'relative', height: rowCount * rowHeight, width: totalWidth }}
+        >
           {ranked.slice(start, end).map(({ row: item, rank }, i) => {
             const index = start + i;
             return (
