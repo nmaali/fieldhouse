@@ -3,6 +3,7 @@ import {
   BonusIndicator,
   CountIndicator,
   Diamond,
+  GameClockDisplay,
   RunCallout,
 } from "@fieldhouse/fan";
 import {
@@ -521,16 +522,27 @@ const FRESH_BONUS_RUN = BONUS_RUN_GAMES.filter((g) => g.label !== "Stale").map(
   (g) => g.game.id,
 );
 
-function FreshBonusRunData() {
+/**
+ * Marks the `live` games' data fresh every few seconds and the `final` ones
+ * final, as an app does when updates arrive. Games left out go stale.
+ */
+function FreshGames({
+  live,
+  final = [],
+}: {
+  live: readonly string[];
+  final?: readonly string[];
+}) {
   const freshness = useFreshnessStore();
   useEffect(() => {
+    for (const id of final) freshness.markFinal(id);
     const tick = () => {
-      for (const id of FRESH_BONUS_RUN) freshness.update(id);
+      for (const id of live) freshness.update(id);
     };
     tick();
     const id = setInterval(tick, 5000);
     return () => clearInterval(id);
-  }, [freshness]);
+  }, [freshness, live, final]);
   return null;
 }
 
@@ -574,7 +586,7 @@ function BonusRunSection() {
   );
   return (
     <SportsProvider>
-      <FreshBonusRunData />
+      <FreshGames live={FRESH_BONUS_RUN} />
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Flex direction="column" gap="2" p="5" pb="0">
@@ -584,6 +596,91 @@ function BonusRunSection() {
       <Flex wrap="wrap">
         <BonusRunDemo appearance="light" />
         <BonusRunDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
+/**
+ * Fan pack: GameClockDisplay. Live (running, shot clock on), overtime
+ * (stopped, shot clock off), final, and the live data gone stale. MLB has
+ * no clock, so it renders nothing.
+ */
+const CLOCK_DISPLAY_GAMES = [
+  { label: "Live", game: nbaGames.live },
+  { label: "Overtime, clock stopped", game: nbaGames.overtime },
+  { label: "Final", game: nbaGames.final },
+  { label: "Stale", game: liveNbaVariant("nba-clock-stale", {}) },
+] as const;
+const CLOCK_DISPLAY_LIVE = [nbaGames.live.id, nbaGames.overtime.id];
+const CLOCK_DISPLAY_FINAL = [nbaGames.final.id];
+
+function ClockDisplayDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        {CLOCK_DISPLAY_GAMES.map(({ label, game }) => (
+          <Flex
+            key={game.id}
+            direction="column"
+            gap="1"
+            data-demo-clock-display={game.id}
+          >
+            <Text size="1" color="gray">
+              {label}
+            </Text>
+            <GameClockDisplay
+              adapter={nba}
+              state={game.state}
+              gameId={game.id}
+            />
+          </Flex>
+        ))}
+        <GameClockDisplay
+          adapter={mlb}
+          state={mlbGames.live.state}
+          gameId={mlbGames.live.id}
+        />
+      </Flex>
+    </Theme>
+  );
+}
+
+/** Drops the demo's connection, so every live clock freezes and says so. */
+function ConnectionToggle() {
+  const id = useId();
+  const freshness = useFreshnessStore();
+  const [lost, setLost] = useState(false);
+  return (
+    <Flex gap="2" align="center">
+      <Checkbox
+        id={id}
+        checked={lost}
+        onCheckedChange={(checked) => {
+          setLost(checked === true);
+          freshness.setConnection(
+            checked === true ? "reconnecting" : "connected",
+          );
+        }}
+      />
+      <Text as="label" size="2" htmlFor={id}>
+        Connection lost
+      </Text>
+    </Flex>
+  );
+}
+
+function ClockDisplaySection() {
+  return (
+    <SportsProvider>
+      <FreshGames live={CLOCK_DISPLAY_LIVE} final={CLOCK_DISPLAY_FINAL} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Game clock display</Heading>
+        <ConnectionToggle />
+      </Flex>
+      <Flex wrap="wrap">
+        <ClockDisplayDemo appearance="light" />
+        <ClockDisplayDemo appearance="dark" />
       </Flex>
     </SportsProvider>
   );
@@ -1362,6 +1459,7 @@ export function App() {
         <CountDemo appearance="dark" />
       </Flex>
       <BonusRunSection />
+      <ClockDisplaySection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
