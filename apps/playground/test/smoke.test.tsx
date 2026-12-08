@@ -124,7 +124,7 @@ describe("playground game clock", () => {
     const count = (text: string) => html.split(text).length - 1;
     expect(count('data-demo-clock="nba-live"')).toBe(2);
     expect(count('data-demo-clock="nba-overtime"')).toBe(2);
-    expect(count('role="timer"')).toBe(4);
+    expect(count('role="timer" data-demo-clock=')).toBe(4);
     expect(html).toMatch(/Game clock <\/span>(<!-- -->)?5:32/);
     expect(html).toMatch(/Shot clock <\/span>(<!-- -->)?14/);
     expect(html).toMatch(/Game clock <\/span>(<!-- -->)?1:48/);
@@ -311,5 +311,24 @@ describe("playground fan pack bonus and run", () => {
     expect(count('class="fh-RunCalloutText">10–2 run<')).toBe(4);
     expect(count('class="fh-RunCalloutText">12–0 run<')).toBe(2);
     expect(html).toMatch(/>[A-Z][a-z]+(?: [A-Z][a-z]+)+: 12–0 run/);
+  });
+});
+
+describe("playground fan pack game clock display", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows the NBA fixtures' clocks in both modes, and nothing for MLB", () => {
+    expect(count('class="fh-GameClockDisplay"')).toBe(8);
+    expect(count("data-demo-clock-display=")).toBe(8);
+    // The shot clock is on in the live and stale rows only.
+    expect(count('class="fh-GameClockDisplayShot"')).toBe(4);
+    for (const time of ["5:32", "1:48", "0.0"]) {
+      expect(html).toMatch(
+        new RegExp(
+          `fh-GameClockDisplayTime">[^<]*<span[^>]*>Game clock </span>(<!-- -->)?${time}<`,
+        ),
+      );
+    }
   });
 });
