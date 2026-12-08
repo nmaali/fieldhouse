@@ -1,4 +1,4 @@
-import { league } from "@fieldhouse/league";
+import { league, mlbGames, nbaGames } from "@fieldhouse/league";
 import { createMatchup, createTeamTheme } from "@fieldhouse/tokens";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -239,7 +239,9 @@ describe("playground scorebug", () => {
 });
 
 describe("playground match card", () => {
-  const html = renderToString(<App />);
+  // The match card demo only: the fixture list, further down, holds cards too.
+  const page = renderToString(<App />);
+  const html = page.slice(0, page.indexOf('data-demo-fixture-list="light"'));
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders scheduled, live and final cards for both sports, in both modes", () => {
@@ -430,5 +432,27 @@ describe("playground fan pack form guide", () => {
   it("shows four teams' form in both modes, five results each", () => {
     expect(count('class="fh-FormGuide"')).toBe(8);
     expect(count('class="fh-FormGuideResult"')).toBe(40);
+  });
+});
+
+describe("playground fan pack fixture list", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+  const start = html.indexOf('data-demo-fixture-list="light"');
+  const light = html.slice(
+    start,
+    html.indexOf('data-demo-fixture-list="dark"'),
+  );
+
+  it("shows every MLB and NBA fixture game in both modes, by day in order, in all three card variants", () => {
+    expect(count('class="fh-FixtureList"')).toBe(2);
+    const days = [...light.matchAll(/data-day="([^"]+)"/g)].map((m) => m[1]);
+    expect(days).toEqual([...new Set(days)].sort());
+    expect(count('class="fh-FixtureListGame"')).toBe(
+      2 * (Object.keys(mlbGames).length + Object.keys(nbaGames).length),
+    );
+    for (const variant of ["scheduled", "live", "final"]) {
+      expect(light).toContain(`data-variant="${variant}"`);
+    }
   });
 });
