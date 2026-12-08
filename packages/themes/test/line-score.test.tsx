@@ -18,11 +18,14 @@ const headers = () =>
 describe('LineScore', () => {
   it('is a table named for the matchup, with column and row headers', () => {
     wrap(<LineScore adapter={mlb} game={mlbGame} />);
-    const table = screen.getByRole('table', { name: 'Line score, Northfield Owls at Harbor Gulls' });
-    expect(within(table).getAllByRole('rowheader').map((th) => th.textContent)).toEqual([
-      'OWLNorthfield Owls',
-      'HBGHarbor Gulls',
-    ]);
+    const table = screen.getByRole('table', {
+      name: 'Line score, Northfield Owls at Harbor Gulls',
+    });
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((th) => th.textContent),
+    ).toEqual(['OWLNorthfield Owls', 'HBGHarbor Gulls']);
     expect(within(table).getByRole('columnheader', { name: '1st inning' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Runs' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Hits' })).toBeTruthy();
@@ -34,7 +37,9 @@ describe('LineScore', () => {
     // Team, 9 innings, R, H, E; each header is its short label then its full name.
     expect(headers()).toHaveLength(13);
     const away = screen.getAllByRole('row')[1] as HTMLElement;
-    const cells = within(away).getAllByRole('cell').map((td) => td.textContent);
+    const cells = within(away)
+      .getAllByRole('cell')
+      .map((td) => td.textContent);
     expect(cells).toEqual(['0', '2', '0', '1', '0', '0', '', '', '', '3', '6', '0']);
   });
 
@@ -69,7 +74,9 @@ describe('LineScore', () => {
     wrap(<LineScore adapter={nba} game={nbaGame} />, spoilers);
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByText('70')).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Reveal score, Northfield Owls at Harbor Gulls' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Reveal score, Northfield Owls at Harbor Gulls' }),
+    );
     expect(screen.getByRole('table')).toBeTruthy();
   });
 

@@ -212,3 +212,20 @@ describe("playground line score", () => {
     expect(count("Overtime</span>")).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe("playground scorebug", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("renders MLB and NBA scorebugs with both sides themed, in both modes", () => {
+    expect(count('class="rt-Scorebug"')).toBe(12);
+    expect(count('class="rt-ScorebugTeam"')).toBe(24);
+    expect(count('data-side="home" class="rt-ScorebugTeam"')).toBe(12);
+  });
+
+  it("shows the adapters' situation and resolves player names", () => {
+    expect(count("Runners on 1st and 3rd")).toBeGreaterThanOrEqual(2);
+    expect(html).toMatch(/At bat: [A-Z][a-z]+ [A-Z]/);
+    expect(count("Has possession")).toBeGreaterThanOrEqual(2);
+  });
+});

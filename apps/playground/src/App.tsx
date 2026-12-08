@@ -1,6 +1,12 @@
 import { GAME_STATUSES, type Game } from "@fieldhouse/core";
-import { league, mlbGames, nbaGames, nbaPlayers } from "@fieldhouse/league";
-import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
+import {
+  league,
+  mlbGames,
+  mlbPlayers,
+  nbaGames,
+  nbaPlayers,
+} from "@fieldhouse/league";
+import { mlb, type NbaState, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
   Badge,
   Button,
@@ -13,6 +19,7 @@ import {
   LineScore,
   LiveBadge,
   PeriodIndicator,
+  Scorebug,
   SegmentedControl,
   Select,
   SpoilerShield,
@@ -444,6 +451,101 @@ function LineScoreDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+const MLB_NAMES = new Map(mlbPlayers.map((p) => [p.id, p.name]));
+const mlbName = (id: string) => MLB_NAMES.get(id);
+
+/** The live NBA fixture with `extra` points added to the home side's current quarter. */
+function withHomePoints(extra: number): Game<NbaState> {
+  const game = nbaGames.live;
+  if (!game.state || extra === 0) return game;
+  const points = game.state.points.map((p, i, all) =>
+    i === all.length - 1 ? { ...p, home: p.home + extra } : p,
+  );
+  return { ...game, state: { ...game.state, points } };
+}
+
+/** Each game's own home and away palettes, scoped to its wrapper. */
+function gameThemeCss(games: readonly Game<unknown>[]): string {
+  return games
+    .map((game) =>
+      toMatchupCss(
+        createMatchup(themeFor(game.home.code), themeFor(game.away.code)),
+        { selector: `[data-game-theme="${game.id}"]` },
+      ),
+    )
+    .join("");
+}
+
+const SCOREBUG_GAMES = [
+  mlbGames.live,
+  mlbGames.extraInnings,
+  mlbGames.final,
+  nbaGames.live,
+  nbaGames.overtime,
+  nbaGames.final,
+];
+
+/** Scorebugs for every live and final fixture; the button scores for the live NBA home team. */
+function ScorebugDemo({
+  appearance,
+  extra,
+  announce,
+}: {
+  appearance: Appearance;
+  extra: number;
+  announce: boolean;
+}) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex gap="3" p="5" wrap="wrap" align="start">
+        {[mlbGames.live, mlbGames.extraInnings, mlbGames.final].map((game) => (
+          <div key={game.id} data-game-theme={game.id}>
+            <Scorebug
+              adapter={mlb}
+              game={game}
+              playerName={mlbName}
+              announce={announce}
+            />
+          </div>
+        ))}
+        {[withHomePoints(extra), nbaGames.overtime, nbaGames.final].map(
+          (game) => (
+            <div key={game.id} data-game-theme={game.id}>
+              <Scorebug adapter={nba} game={game} announce={announce} />
+            </div>
+          ),
+        )}
+      </Flex>
+    </Theme>
+  );
+}
+
+function ScorebugSection() {
+  const [extra, setExtra] = useState(0);
+  const css = useMemo(() => gameThemeCss(SCOREBUG_GAMES), []);
+  return (
+    <>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Scorebug</Heading>
+        <Flex gap="3" align="center">
+          <Button size="1" onClick={() => setExtra((n) => n + 2)}>
+            {`${nbaGames.live.home.name} score 2`}
+          </Button>
+          <Text size="2" color="gray">
+            Marks the change and announces it (lead changes jump the queue).
+          </Text>
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <ScorebugDemo appearance="light" extra={extra} announce />
+        <ScorebugDemo appearance="dark" extra={extra} announce={false} />
+      </Flex>
+    </>
+  );
+}
+
 const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
 
 /** Marks the demo games' data fresh, as an app does when updates arrive. */
@@ -867,6 +969,8 @@ export function App() {
           <LineScoreDemo appearance="light" />
           <LineScoreDemo appearance="dark" />
         </Flex>
+
+        <ScorebugSection />
       </SportsProvider>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>

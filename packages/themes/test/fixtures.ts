@@ -43,9 +43,10 @@ export const mlbTop11: MlbState = {
   ...mlbBottom6,
   inning: 11,
   half: 'top',
-  runs: [...mlbBottom6.runs.slice(0, 5), ...Array.from({ length: 6 }, () => ({ away: 0, home: 0 }))].map(
-    (r, i) => (i === 10 ? { away: 0, home: null } : r),
-  ),
+  runs: [
+    ...mlbBottom6.runs.slice(0, 5),
+    ...Array.from({ length: 6 }, () => ({ away: 0, home: 0 })),
+  ].map((r, i) => (i === 10 ? { away: 0, home: null } : r)),
 };
 
 export const nbaQ3: NbaState = {
