@@ -4,6 +4,7 @@ import type {
   Game,
   GameStatus,
   PitchEvent,
+  Play,
   Player,
   Shot,
   StatLine,
@@ -60,6 +61,20 @@ describe("PitchEvent", () => {
       readonly call: "ball" | "strike" | "in-play" | "hit-by-pitch";
       readonly type?: string;
       readonly speed?: string;
+    }>();
+  });
+});
+
+describe("Play", () => {
+  it("is one play in words, with its time, side, scoring flag, score after and importance", () => {
+    expectTypeOf<Play>().toEqualTypeOf<{
+      readonly id: string;
+      readonly text: string;
+      readonly time?: string;
+      readonly side?: "home" | "away";
+      readonly scoring: boolean;
+      readonly score?: { readonly away: number; readonly home: number };
+      readonly important?: boolean;
     }>();
   });
 });

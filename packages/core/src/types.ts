@@ -89,6 +89,27 @@ export interface Shot {
   readonly time?: string;
 }
 
+/**
+ * One play in a game's play-by-play. The text is display-ready, so apps
+ * word and localize it.
+ */
+export interface Play {
+  /** Stable id, unique within the game; a new id is a new play. */
+  readonly id: string;
+  /** What happened, e.g. "Halloway doubles to left; Ashby scores". */
+  readonly text: string;
+  /** When it happened, as shown, e.g. "Bot 6th" or "3rd 5:41". */
+  readonly time?: string;
+  /** The team that made the play, if one did. */
+  readonly side?: "home" | "away";
+  /** Whether the play scored. */
+  readonly scoring: boolean;
+  /** The score after the play; give it on scoring plays. */
+  readonly score?: { readonly away: number; readonly home: number };
+  /** A play worth announcing as it happens: a lead change, the final out. */
+  readonly important?: boolean;
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

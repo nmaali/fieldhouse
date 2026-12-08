@@ -1,4 +1,9 @@
-import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
+import {
+  GAME_STATUSES,
+  type Game,
+  type Play,
+  type Player,
+} from "@fieldhouse/core";
 import {
   AtBat,
   BonusIndicator,
@@ -7,6 +12,7 @@ import {
   Diamond,
   GameClockDisplay,
   LiveShotChart,
+  PlayByPlay,
   RunCallout,
 } from "@fieldhouse/fan";
 import {
@@ -15,9 +21,11 @@ import {
   mlbGames,
   mlbPitches,
   mlbPlayers,
+  mlbPlays,
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
+  nbaPlays,
   nbaShots,
 } from "@fieldhouse/league";
 import { mlb, type NbaState, nba, type SportAdapter } from "@fieldhouse/sports";
@@ -940,6 +948,105 @@ function ShotChartSection() {
   );
 }
 
+const PLAY_FEEDS = [
+  { label: "MLB live", game: mlbGames.live, plays: mlbPlays.live },
+  { label: "NBA live", game: nbaGames.live, plays: nbaPlays.live },
+  { label: "MLB final", game: mlbGames.final, plays: mlbPlays.final },
+] as const;
+
+/** Where the last important play is, so the demo can hold it back. */
+function lastImportant(plays: readonly Play[]): number {
+  const at = plays.map((play) => play.important === true).lastIndexOf(true);
+  return at === -1 ? plays.length : at;
+}
+
+/**
+ * Each live feed holds back its plays from the last important one on, so
+ * "Next play" adds them and the live region announces the important one.
+ */
+function PlayByPlayDemo({
+  appearance,
+  shown,
+}: {
+  appearance: Appearance;
+  shown: number;
+}) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="5" p="5" style={{ width: 440 }}>
+        {PLAY_FEEDS.map(({ label, game, plays }) => (
+          <Flex
+            key={game.id}
+            direction="column"
+            gap="2"
+            data-game-theme={game.id}
+            data-demo-play-by-play={game.id}
+          >
+            <Text size="1" color="gray">
+              {label}
+            </Text>
+            <PlayByPlay
+              game={game}
+              plays={
+                game.status === "final" || shown === 1
+                  ? plays
+                  : plays.slice(0, lastImportant(plays))
+              }
+              // One copy per game announces; the dark copy stays quiet.
+              announce={appearance === "light"}
+            />
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function PlayByPlaySection() {
+  const css = useMemo(() => gameThemeCss(PLAY_FEEDS.map((f) => f.game)), []);
+  const [shown, setShown] = useState(0);
+  const live = PLAY_FEEDS.filter((f) => f.game.status !== "final");
+  const final = PLAY_FEEDS.filter((f) => f.game.status === "final");
+  return (
+    <SportsProvider>
+      <FreshGames
+        live={live.map((f) => f.game.id)}
+        final={final.map((f) => f.game.id)}
+      />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Play by play</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <Button
+            size="1"
+            variant="soft"
+            onClick={() => setShown(1)}
+            disabled={shown === 1}
+          >
+            Next play
+          </Button>
+          <Button
+            size="1"
+            variant="soft"
+            color="gray"
+            onClick={() => setShown(0)}
+            disabled={shown === 0}
+          >
+            Rewind
+          </Button>
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <PlayByPlayDemo appearance="light" shown={shown} />
+        <PlayByPlayDemo appearance="dark" shown={shown} />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 /** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
 export const ROSTER_SLOTS: readonly LineupSlot[] = [
   { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
@@ -1717,6 +1824,7 @@ export function App() {
       <BoxScoreSection />
       <AtBatSection />
       <ShotChartSection />
+      <PlayByPlaySection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

@@ -7,6 +7,7 @@ import {
   createSpoilerStore,
   type Game,
   type PitchEvent,
+  type Play,
   type Player,
   type Shot,
 } from "@fieldhouse/core";
@@ -18,6 +19,7 @@ import {
   Diamond,
   GameClockDisplay,
   LiveShotChart,
+  PlayByPlay,
   RunCallout,
 } from "@fieldhouse/fan";
 import {
@@ -25,9 +27,11 @@ import {
   mlbGames,
   mlbPitches,
   mlbPlayers,
+  mlbPlays,
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
+  nbaPlays,
   nbaShots,
 } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
@@ -65,6 +69,7 @@ export const PACK = {
   "fh-BoxScore": { whileHidden: "reveal" },
   "fh-AtBat": { whileHidden: "reveal" },
   "fh-LiveShotChart": { whileHidden: "reveal" },
+  "fh-PlayByPlay": { whileHidden: "reveal" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -84,6 +89,8 @@ interface SportCase<S> {
    * without them gets no chart: whether to show one is the app's choice.
    */
   readonly shots?: Record<"live" | "final", readonly Shot[]>;
+  /** The live and final games' plays. */
+  readonly plays: Record<"live" | "final", readonly Play[]>;
   /**
    * The PACK components this sport's live and final fixtures show. Each draws
    * from the adapter (an optional member or its situation), so the other
@@ -98,11 +105,13 @@ function Components<S>({
   game,
   lines,
   shots,
+  plays,
 }: {
   sport: SportCase<S>;
   game: Game<S>;
   lines: BoxScoreLines;
   shots: readonly Shot[] | undefined;
+  plays: readonly Play[];
 }) {
   const roster = sport.players.filter(
     (p) => p.teamId === game.home.id || p.teamId === game.away.id,
@@ -148,6 +157,7 @@ function Components<S>({
         players={sport.players}
         pitches={sport.pitches}
       />
+      <PlayByPlay game={game} plays={plays} announce={false} />
       {shots && (
         <LiveShotChart
           adapter={sport.adapter}
@@ -214,6 +224,7 @@ function sportRun<S>(sport: SportCase<S>): SportRun {
                   game={game}
                   lines={sport.lines[state === "final" ? "final" : "live"]}
                   shots={sport.shots?.[state === "final" ? "final" : "live"]}
+                  plays={sport.plays[state === "final" ? "final" : "live"]}
                 />
               </SportsProvider>
             </div>
@@ -235,10 +246,22 @@ export const SPORTS: readonly SportRun[] = [
     players: mlbPlayers,
     lines: mlbBoxScores,
     pitches: mlbPitches.live,
+    plays: mlbPlays,
     // The at-bat ends with the game, so the final fixture has none.
     pack: {
-      live: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore", "fh-AtBat"],
-      final: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore"],
+      live: [
+        "fh-CountIndicator",
+        "fh-Diamond",
+        "fh-BoxScore",
+        "fh-AtBat",
+        "fh-PlayByPlay",
+      ],
+      final: [
+        "fh-CountIndicator",
+        "fh-Diamond",
+        "fh-BoxScore",
+        "fh-PlayByPlay",
+      ],
     },
   }),
   sportRun({
@@ -250,6 +273,7 @@ export const SPORTS: readonly SportRun[] = [
     lines: nbaBoxScores,
     pitches: [],
     shots: nbaShots,
+    plays: nbaPlays,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
@@ -259,8 +283,14 @@ export const SPORTS: readonly SportRun[] = [
         "fh-GameClockDisplay",
         "fh-BoxScore",
         "fh-LiveShotChart",
+        "fh-PlayByPlay",
       ],
-      final: ["fh-GameClockDisplay", "fh-BoxScore", "fh-LiveShotChart"],
+      final: [
+        "fh-GameClockDisplay",
+        "fh-BoxScore",
+        "fh-LiveShotChart",
+        "fh-PlayByPlay",
+      ],
     },
   }),
 ];
