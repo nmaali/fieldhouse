@@ -69,3 +69,46 @@
   .fh-CountIndicatorItem {
   --fh-count-color: var(--gray-11);
 }
+
+/* Diamond: bases outlined when empty and filled when occupied (shape, not
+   just color), on the base path. Sized from the font so densities scale it. */
+.fh-DiamondShield {
+  display: inline-flex;
+}
+
+.fh-Diamond {
+  --fh-diamond-runner: var(--fh-sports-baseball-runner-on, var(--accent-9));
+  display: inline-flex;
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+
+.fh-DiamondSvg {
+  width: 2.75em;
+  height: 2.75em;
+  overflow: visible;
+}
+
+.fh-DiamondPath {
+  fill: none;
+  stroke: var(--gray-a7);
+  stroke-width: 1.5;
+}
+
+.fh-DiamondHome {
+  fill: var(--gray-a8);
+}
+
+.fh-DiamondBase {
+  fill: var(--gray-a3);
+  stroke: var(--gray-a9);
+  stroke-width: 2;
+}
+.fh-DiamondBase[data-occupied] {
+  fill: var(--fh-diamond-runner);
+  stroke: var(--fh-diamond-runner);
+}
+
+/* Stale or reconnecting: runners drop to gray-11; the text says "(stale)". */
+.fh-Diamond:is([data-freshness="stale"], [data-freshness="reconnecting"]) {
+  --fh-diamond-runner: var(--gray-11);
+}

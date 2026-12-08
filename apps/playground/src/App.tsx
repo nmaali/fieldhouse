@@ -1,5 +1,5 @@
 import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
-import { CountIndicator } from "@fieldhouse/fan";
+import { CountIndicator, Diamond } from "@fieldhouse/fan";
 import {
   league,
   mlbGames,
@@ -457,7 +457,10 @@ function LineScoreDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-/** Fan pack: the count for the MLB fixtures; NBA has no counts and renders nothing. */
+/**
+ * Fan pack: the count and the bases for the MLB fixtures. NBA has neither, so
+ * both render nothing.
+ */
 function CountDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
@@ -468,9 +471,11 @@ function CountDemo({ appearance }: { appearance: Appearance }) {
               {game.away.code} at {game.home.code}
             </Text>
             <CountIndicator adapter={mlb} state={game.state} />
+            <Diamond adapter={mlb} state={game.state} />
           </Flex>
         ))}
         <CountIndicator adapter={nba} state={nbaGames.live.state} />
+        <Diamond adapter={nba} state={nbaGames.live.state} />
       </Flex>
     </Theme>
   );
@@ -1241,7 +1246,7 @@ export function App() {
         </Flex>
       </SportsProvider>
       <Flex direction="column" gap="2" p="5" pb="0">
-        <Heading size="5">Fan pack: Count</Heading>
+        <Heading size="5">Fan pack: Count and Diamond</Heading>
       </Flex>
       <Flex wrap="wrap">
         <CountDemo appearance="light" />

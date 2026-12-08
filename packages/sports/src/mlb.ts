@@ -208,6 +208,17 @@ export const mlb: SportAdapter<MlbState> = {
     ];
   },
 
+  occupancy(s) {
+    return {
+      description: describeRunners(s.runners),
+      points: [
+        { landmark: "first", label: "1st", occupied: s.runners.first },
+        { landmark: "second", label: "2nd", occupied: s.runners.second },
+        { landmark: "third", label: "3rd", occupied: s.runners.third },
+      ],
+    };
+  },
+
   situation(s) {
     const items: SituationItem[] = [
       {
