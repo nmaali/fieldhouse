@@ -7,8 +7,9 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "check:pack": "node tools/check-pack.mts",
     "changeset": "changeset",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && pnpm check:pack && changeset publish"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
