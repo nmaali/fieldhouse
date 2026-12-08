@@ -1894,6 +1894,45 @@ function RosterBuilderDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** How long the roster section's live score waits, so a screen reader user
+ * can get into a lineup and pick a player up before it lands. */
+const LIVE_SCORE_DELAY = 4000;
+
+/**
+ * A live game beside the lineups, as on a fantasy page. Its delayed score
+ * lands while a player is being carried, to check that Fieldhouse's live
+ * region and ui-sdk's announcer don't cut each other off (#72).
+ */
+function RosterLiveScore() {
+  const [extra, setExtra] = useState(0);
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => {
+      setExtra((n) => n + 2);
+      setPending(false);
+    }, LIVE_SCORE_DELAY);
+    return () => clearTimeout(id);
+  }, [pending]);
+  const game = withHomePoints(extra);
+  return (
+    <SportsProvider>
+      <FreshGames live={[game.id]} />
+      <Flex gap="3" align="center" wrap="wrap">
+        <Button size="1" disabled={pending} onClick={() => setPending(true)}>
+          {`${game.home.name} score 2 in ${LIVE_SCORE_DELAY / 1000} seconds`}
+        </Button>
+        <Text size="2" color="gray">
+          Then pick a player up: the score and the move should both be heard.
+        </Text>
+      </Flex>
+      <div data-game-theme={game.id}>
+        <Scorebug adapter={nba} game={game} />
+      </div>
+    </SportsProvider>
+  );
+}
+
 function RosterBuilderSection() {
   return (
     <>
@@ -1905,6 +1944,7 @@ function RosterBuilderSection() {
           them. A slot takes only the positions the app&apos;s slot setup lists,
           and a full slot swaps its player back to the mover&apos;s place.
         </Text>
+        <RosterLiveScore />
       </Flex>
       <Flex wrap="wrap">
         <RosterBuilderDemo appearance="light" />
