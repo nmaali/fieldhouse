@@ -179,3 +179,37 @@ export interface Game<State = unknown> {
   readonly status: GameStatus;
   readonly state: State | null;
 }
+
+/**
+ * One place in a fantasy lineup. The sport adapter names positions; the app
+ * supplies the slot setup, since fantasy leagues vary.
+ */
+export interface LineupSlot {
+  readonly id: string;
+  /** Short label, e.g. "SS" or "UTIL". */
+  readonly label: string;
+  /** Full name for screen readers, e.g. "Shortstop" or "Utility". */
+  readonly name: string;
+  /** Position codes from the adapter this slot takes; `"*"` takes any player. */
+  readonly accepts: readonly string[];
+  /** How many players it holds. Starting slots usually hold 1. */
+  readonly capacity: number;
+}
+
+/** A fantasy lineup: player ids by slot id. */
+export type Lineup = Readonly<Record<string, readonly string[]>>;
+
+/**
+ * A player's fantasy points for a scoring period: the projection and, once
+ * the game starts, the points so far. The game carries spoiler and
+ * freshness settings to the points.
+ */
+export interface Projection {
+  readonly playerId: string;
+  /** The game the points come from. */
+  readonly gameId?: string;
+  /** Projected fantasy points. */
+  readonly projected: number;
+  /** Fantasy points so far; absent before the game starts. */
+  readonly points?: number;
+}

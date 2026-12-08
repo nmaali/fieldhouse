@@ -5,23 +5,14 @@ import {
   sortAndRank,
   type Team,
 } from "@fieldhouse/core";
-import {
-  Table,
-  useFreshnessStore,
-  useSpoilerStore,
-  VisuallyHidden,
-} from "@fieldhouse/themes";
+import { Table, VisuallyHidden } from "@fieldhouse/themes";
 import {
   type ComponentPropsWithoutRef,
   type ReactElement,
   type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
-import { freshnessNote } from "./game-frame.js";
+import { freshnessNote, GamesFrame } from "./game-frame.js";
 import {
   formatGamesBack,
   formatWinPercentage,
@@ -243,70 +234,6 @@ function GroupTable({
   );
 }
 
-/** The worst freshness among the live games, if any needs saying. */
-const WORST: readonly Freshness[] = ["reconnecting", "stale"];
-
-function LiveGames({
-  gameIds,
-  label,
-  render,
-}: {
-  gameIds: readonly string[];
-  label: string;
-  render: (freshness: Freshness | undefined) => ReactElement;
-}) {
-  const spoilers = useSpoilerStore();
-  const freshness = useFreshnessStore();
-  const key = gameIds.join(" ");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the ids
-  const getHidden = useCallback(
-    () => gameIds.some((id) => spoilers.isHidden(id)),
-    [spoilers, key],
-  );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the ids
-  const getFreshness = useCallback((): Freshness | undefined => {
-    const states = gameIds.map((id) => freshness.get(id));
-    return WORST.find((state) => states.includes(state));
-  }, [freshness, key]);
-  const hidden = useSyncExternalStore(spoilers.subscribe, getHidden, getHidden);
-  const worst = useSyncExternalStore(
-    freshness.subscribe,
-    getFreshness,
-    getFreshness,
-  );
-  const content = useRef<HTMLDivElement>(null);
-  const [focusOnReveal, setFocusOnReveal] = useState(false);
-  // The button disappears on reveal; keep keyboard focus where it was.
-  useEffect(() => {
-    if (focusOnReveal && !hidden) {
-      content.current?.focus();
-      setFocusOnReveal(false);
-    }
-  }, [focusOnReveal, hidden]);
-  if (hidden) {
-    return (
-      <div className="rt-SpoilerShield fh-StandingsShield" data-state="hidden">
-        <button
-          type="button"
-          className="rt-SpoilerShieldReveal"
-          aria-label={`Reveal score, ${label}`}
-          onClick={() => {
-            setFocusOnReveal(true);
-            for (const id of gameIds) spoilers.reveal(id);
-          }}
-        >
-          Reveal score
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div ref={content} tabIndex={-1} className="fh-StandingsContent">
-      {render(worst)}
-    </div>
-  );
-}
-
 /**
  * A league table: a real `<table>` per group (division or conference),
  * ranked by the pack's standings logic, by winning percentage with games
@@ -362,6 +289,12 @@ export function Standings({
   return liveGames.length === 0 ? (
     render(undefined)
   ) : (
-    <LiveGames gameIds={liveGames} label={label} render={render} />
+    <GamesFrame
+      gameIds={liveGames}
+      spoilerLabel={label}
+      shieldClassName="fh-StandingsShield"
+      contentClassName="fh-StandingsContent"
+      render={render}
+    />
   );
 }

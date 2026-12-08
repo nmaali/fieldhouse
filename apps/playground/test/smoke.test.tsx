@@ -1,4 +1,10 @@
-import { league, mlbGames, nbaGames } from "@fieldhouse/league";
+import {
+  league,
+  mlbFantasy,
+  mlbGames,
+  nbaFantasy,
+  nbaGames,
+} from "@fieldhouse/league";
 import { createMatchup, createTeamTheme } from "@fieldhouse/tokens";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -509,5 +515,25 @@ describe("playground ticker", () => {
     expect(ticker.slice(0, ticker.indexOf("</ul>"))).not.toContain("aria-live");
     expect(html).toContain('data-demo-ticker="glance"');
     expect(html).toContain('data-density="analyst"');
+  });
+});
+
+describe("playground fantasy", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+  const starters = [mlbFantasy, nbaFantasy].reduce(
+    (n, f) => n + Object.values(f.teams[0].lineup).flat().length,
+    0,
+  );
+
+  it("shows each sport's matchup and first team's projections, in both modes", () => {
+    expect(count("data-demo-fantasy=")).toBe(2);
+    expect(count('class="fh-MatchupScore"')).toBe(4);
+    expect(count('class="fh-ProjectionCell"')).toBe(2 * starters);
+    for (const f of [mlbFantasy, nbaFantasy]) {
+      expect(count(`>${f.teams[0].name} vs ${f.teams[1].name}<`)).toBe(2);
+    }
+    // Starters in scheduled games have no points yet.
+    expect(count("No points yet")).toBeGreaterThanOrEqual(4);
   });
 });

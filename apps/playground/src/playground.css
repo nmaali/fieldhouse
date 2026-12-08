@@ -223,3 +223,11 @@
   gap: 0.25em;
   font-weight: var(--font-weight-bold);
 }
+
+/* Fantasy roster tables: the team's name above the table. */
+.demo-caption {
+  caption-side: top;
+  padding-block-end: var(--space-2);
+  text-align: start;
+  font-weight: var(--font-weight-bold);
+}
