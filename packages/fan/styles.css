@@ -1143,3 +1143,44 @@
 .fh-MatchupScoreProjectedLabel {
   font-weight: var(--font-weight-medium);
 }
+
+/* PlayerSummary: the name, then position and team codes, quieter. */
+.fh-PlayerSummary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fh-PlayerSummaryName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-weight-medium);
+  color: var(--gray-12);
+}
+
+.fh-PlayerSummaryMeta {
+  display: inline-flex;
+  gap: var(--space-1);
+  font-size: max(0.85em, 12px);
+  color: var(--gray-11);
+  white-space: nowrap;
+}
+
+/* PlayerListRow: summary, projection, then the app's action, in a row as
+   tall as the density row height. */
+.fh-PlayerListRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--fh-density-row-height, 36px);
+  padding-inline: var(--fh-density-cell-padding-x, var(--space-3));
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  border-bottom: 1px solid var(--gray-a5);
+}
+
+.fh-PlayerListRowNoProjection {
+  color: var(--gray-11);
+}

@@ -67,6 +67,21 @@ describe.each(cases)(
       expect([...statuses].sort()).toEqual(["final", "live", "scheduled"]);
     });
 
+    it("has a free agent from each fixture team, on no fantasy team", () => {
+      const starters = new Set(
+        fixture.teams.flatMap((t) => Object.values(t.lineup).flat()),
+      );
+      expect(fixture.freeAgents).toHaveLength(games.length * 2);
+      for (const p of fixture.freeAgents) {
+        expect(starters.has(p.playerId), p.playerId).toBe(false);
+        const game = gameById.get(p.gameId ?? "");
+        expect([game?.home.id, game?.away.id]).toContain(
+          byId.get(p.playerId)?.teamId,
+        );
+        expect(p.points === undefined).toBe(game?.status === "scheduled");
+      }
+    });
+
     it("gives the two teams invented names and distinct ids", () => {
       const [a, b] = fixture.teams;
       expect(a.id).not.toBe(b.id);

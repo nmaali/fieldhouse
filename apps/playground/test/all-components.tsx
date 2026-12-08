@@ -28,6 +28,7 @@ import {
   MatchupScore,
   PlayByPlay,
   PlayerCard,
+  PlayerListRow,
   ProjectionCell,
   RunCallout,
   Standings,
@@ -82,7 +83,7 @@ export type Appearance = (typeof APPEARANCES)[number];
  * each result behind its own reveal button; "cards" stays and shows one
  * reveal button for its outcome-bearing part: each game's card in a list,
  * a player card's live stats, a game widget's scorebug, a fantasy
- * matchup's score, or a projection cell's points.
+ * matchup's score, or a projection cell's or player row's points.
  */
 export const PACK = {
   "fh-CountIndicator": { whileHidden: "reveal" },
@@ -101,6 +102,7 @@ export const PACK = {
   "fh-GameWidget": { whileHidden: "cards" },
   "fh-MatchupScore": { whileHidden: "cards" },
   "fh-ProjectionCell": { whileHidden: "cards" },
+  "fh-PlayerListRow": { whileHidden: "cards" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -230,6 +232,24 @@ function Components<S>({
         )}
       />
       {projection && (
+        <ul>
+          <PlayerListRow
+            adapter={sport.adapter}
+            player={
+              sport.players.find((p) => p.id === projection.playerId) ?? {
+                id: projection.playerId,
+                teamId: game.home.id,
+                name: projection.playerId,
+                position: "",
+              }
+            }
+            projection={projection}
+            spoilerLabel={`${game.away.name} at ${game.home.name}`}
+            action={<button type="button">Add</button>}
+          />
+        </ul>
+      )}
+      {projection && (
         <ProjectionCell
           projection={projection}
           spoilerLabel={`${game.away.name} at ${game.home.name}`}
@@ -357,6 +377,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-GameWidget",
         "fh-MatchupScore",
         "fh-ProjectionCell",
+        "fh-PlayerListRow",
       ],
       final: [
         "fh-CountIndicator",
@@ -370,6 +391,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-GameWidget",
         "fh-MatchupScore",
         "fh-ProjectionCell",
+        "fh-PlayerListRow",
       ],
     },
   }),
@@ -403,6 +425,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-GameWidget",
         "fh-MatchupScore",
         "fh-ProjectionCell",
+        "fh-PlayerListRow",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -416,6 +439,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-GameWidget",
         "fh-MatchupScore",
         "fh-ProjectionCell",
+        "fh-PlayerListRow",
       ],
     },
   }),

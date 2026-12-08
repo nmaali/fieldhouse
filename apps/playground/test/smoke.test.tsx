@@ -26,8 +26,13 @@ const byCode = (code: string) => {
  * count, bases, clock and densities counted on their own above it.
  */
 function beforeGameWidgets(): string {
+  return before('data-demo-game-widget="light"');
+}
+
+/** The page before a later demo that repeats what an earlier test counts. */
+function before(marker: string): string {
   const page = renderToString(<App />);
-  return page.slice(0, page.indexOf('data-demo-game-widget="light"'));
+  return page.slice(0, page.indexOf(marker));
 }
 
 describe("playground smoke page", () => {
@@ -275,7 +280,8 @@ describe("playground match card", () => {
 });
 
 describe("playground stat table", () => {
-  const html = renderToString(<App />);
+  // The free-agent demo adds its own StatTables.
+  const html = before('data-demo-free-agents="light"');
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA box scores and a ranked leaderboard, in both modes", () => {
@@ -519,7 +525,8 @@ describe("playground ticker", () => {
 });
 
 describe("playground fantasy", () => {
-  const html = renderToString(<App />);
+  // The free-agent demo adds its own projection cells.
+  const html = before('data-demo-free-agents="light"');
   const count = (text: string) => html.split(text).length - 1;
   const starters = [mlbFantasy, nbaFantasy].reduce(
     (n, f) => n + Object.values(f.teams[0].lineup).flat().length,
@@ -535,5 +542,19 @@ describe("playground fantasy", () => {
     }
     // Starters in scheduled games have no points yet.
     expect(count("No points yet")).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("playground player list row", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("lists MLB free agents with Add buttons and NBA free agents in a StatTable, in both modes", () => {
+    expect(count("data-demo-free-agents=")).toBe(2);
+    expect(count('class="fh-PlayerListRow"')).toBe(
+      2 * mlbFantasy.freeAgents.length,
+    );
+    expect(count('aria-label="NBA free agents"')).toBeGreaterThanOrEqual(2);
+    expect(count('aria-label="Add ')).toBe(2 * mlbFantasy.freeAgents.length);
   });
 });

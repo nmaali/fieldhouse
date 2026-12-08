@@ -231,3 +231,10 @@
   text-align: start;
   font-weight: var(--font-weight-bold);
 }
+
+/* Free-agent list: no bullets, the rows carry their own dividers. */
+.demo-free-agent-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}

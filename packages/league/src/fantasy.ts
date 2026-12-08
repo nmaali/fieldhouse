@@ -25,6 +25,11 @@ export interface FantasyFixture {
   readonly slots: readonly LineupSlot[];
   readonly teams: readonly [FantasyTeam, FantasyTeam];
   readonly projections: readonly Projection[];
+  /**
+   * Players on no fantasy team, for waiver and free-agent lists, with their
+   * projections: the next unused player on each fixture game's teams.
+   */
+  readonly freeAgents: readonly Projection[];
 }
 
 const slot = (
@@ -62,6 +67,19 @@ function fantasy(
   const random = sequence(seed);
   const used = new Set<string>();
   const projections: Projection[] = [];
+  const project = (player: Player, game: Game<unknown>): Projection => {
+    const projected = tenth(5 + random() * 20);
+    const share =
+      game.status === "final" ? 1 : game.status === "scheduled" ? 0 : 0.6;
+    return share === 0
+      ? { playerId: player.id, gameId: game.id, projected }
+      : {
+          playerId: player.id,
+          gameId: game.id,
+          projected,
+          points: tenth(projected * share * (0.4 + random() * 1.2)),
+        };
+  };
   const team = (side: "home" | "away", index: number): FantasyTeam => {
     const lineup: Record<string, string[]> = {};
     let turn = 0;
@@ -76,29 +94,22 @@ function fantasy(
         );
         if (!player) throw new Error(`no ${position} on ${game[side].id}`);
         used.add(player.id);
-        const projected = tenth(5 + random() * 20);
-        const share =
-          game.status === "final" ? 1 : game.status === "scheduled" ? 0 : 0.6;
-        projections.push(
-          share === 0
-            ? { playerId: player.id, gameId: game.id, projected }
-            : {
-                playerId: player.id,
-                gameId: game.id,
-                projected,
-                points: tenth(projected * share * (0.4 + random() * 1.2)),
-              },
-        );
+        projections.push(project(player, game));
         return player.id;
       });
     }
     return { id: `fx-${index}`, name: names[index] ?? "", lineup };
   };
-  return {
-    slots,
-    teams: [team("home", 0), team("away", 1)],
-    projections,
-  };
+  const teams: [FantasyTeam, FantasyTeam] = [team("home", 0), team("away", 1)];
+  const freeAgents = games.flatMap((game) =>
+    (["home", "away"] as const).flatMap((side) => {
+      const player = players.find(
+        (p) => p.teamId === game[side].id && !used.has(p.id),
+      );
+      return player ? [project(player, game)] : [];
+    }),
+  );
+  return { slots, teams, projections, freeAgents };
 }
 
 export const mlbFantasy: FantasyFixture = fantasy(
