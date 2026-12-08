@@ -29,6 +29,14 @@ export * from "./nba/index.js";
 export { PlayByPlay, type PlayByPlayProps } from "./play-by-play.js";
 export { PlayerCard, type PlayerCardProps } from "./player-card.js";
 export {
+  PlayerListRow,
+  type PlayerListRowProps,
+  PlayerSummary,
+  type PlayerSummaryProps,
+  type ProjectionColumnOptions,
+  projectionColumn,
+} from "./player-list-row.js";
+export {
   ProjectionCell,
   type ProjectionCellProps,
 } from "./projection-cell.js";

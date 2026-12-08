@@ -20,6 +20,11 @@ interface StatTableProps<Row, State> extends ComponentPropsWithout<
   rowKey: (row: Row) => string;
   /** The pinned first column: usually the player or team. */
   rowHeader: { label: string; cell: (row: Row) => React.ReactNode; width?: number };
+  /**
+   * Columns of the app's own between the row header and the stats, e.g. a
+   * fantasy projection. Each may sort, like a stat column.
+   */
+  leadingColumns?: readonly VirtualTableColumn<Row>[];
   /** A row's value for a catalog stat, or `null` when it has none. */
   value: (row: Row, statKey: string) => number | null;
   /** Catalog keys to show, in order. Defaults to every stat in `group`, or the whole catalog. */
@@ -43,6 +48,7 @@ interface StatTableProps<Row, State> extends ComponentPropsWithout<
 }
 
 const ROW_HEADER = '__row';
+const NO_COLUMNS: readonly never[] = [];
 
 function pickStats(catalog: readonly StatDefinition[], keys?: readonly string[], group?: string) {
   if (keys) {
@@ -68,6 +74,7 @@ function StatTableImpl<Row, State>(
     rows,
     rowKey,
     rowHeader,
+    leadingColumns = NO_COLUMNS,
     value,
     stats: statKeys,
     group,
@@ -101,6 +108,7 @@ function StatTableImpl<Row, State>(
           </>
         ),
       },
+      ...leadingColumns,
       ...stats.map<VirtualTableColumn<Row>>((stat) => ({
         key: stat.key,
         label: stat.label,
@@ -127,7 +135,7 @@ function StatTableImpl<Row, State>(
         },
       })),
     ],
-    [stats, rowHeader, ranked, value],
+    [stats, rowHeader, leadingColumns, ranked, value],
   );
 
   const sortStat = defaultSort ? stats.find((stat) => stat.key === defaultSort) : undefined;

@@ -121,6 +121,35 @@ describe('StatTable', () => {
     expect(names()[0]).toBe('1Blair Oduya');
   });
 
+  it('puts leading columns between the row header and the stats, sortable', async () => {
+    const proj: Record<string, number> = { a: 20, b: 35, c: 10 };
+    wrap(
+      <StatTable
+        adapter={nba}
+        rows={hoopers}
+        rowKey={(r) => r.id}
+        rowHeader={{ label: 'Player', cell: (r) => r.name }}
+        leadingColumns={[
+          {
+            key: 'proj',
+            header: 'Proj',
+            cell: (r) => proj[r.id],
+            sortValue: (r) => proj[r.id] ?? null,
+          },
+        ]}
+        value={(r, key) => r.stats[key] ?? null}
+        stats={['box.pts']}
+        aria-label="Free agents"
+      />,
+    );
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(headers).toEqual(['Player', 'Proj', 'PTS, Points']);
+    expect(within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('gridcell')[0]?.textContent).toBe('20');
+    await userEvent.click(screen.getByRole('button', { name: 'Proj' }));
+    const first = within(screen.getAllByRole('row')[1] as HTMLElement).getByRole('rowheader');
+    expect(first.textContent).toBe('Blair Oduya');
+  });
+
   it("hides a game's box score behind SpoilerShield", () => {
     wrap(
       <StatTable

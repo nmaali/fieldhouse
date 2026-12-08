@@ -20,7 +20,10 @@ import {
   MatchupScore,
   PlayByPlay,
   PlayerCard,
+  PlayerListRow,
+  PlayerSummary,
   ProjectionCell,
+  projectionColumn,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
@@ -1590,6 +1593,157 @@ function FantasyDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** MLB free agents as a plain list, each with an Add button. */
+function FreeAgentList() {
+  const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <section aria-label="MLB free agents" className="demo-free-agents">
+      <Heading as="h4" size="2">
+        MLB free agents
+      </Heading>
+      <ul className="demo-free-agent-list">
+        {mlbFantasy.freeAgents.map((projection) => {
+          const player = mlbPlayers.find((p) => p.id === projection.playerId);
+          const game = Object.values(mlbGames).find(
+            (g) => g.id === projection.gameId,
+          );
+          if (!player || !game) return null;
+          const team = game.home.id === player.teamId ? game.home : game.away;
+          const isAdded = added.has(player.id);
+          return (
+            <PlayerListRow
+              key={player.id}
+              adapter={mlb}
+              player={player}
+              team={team}
+              projection={projection}
+              spoilerLabel={`${game.away.name} at ${game.home.name}`}
+              action={
+                <Button
+                  size="1"
+                  variant={isAdded ? "soft" : "outline"}
+                  aria-label={`${isAdded ? "Drop" : "Add"} ${player.name}`}
+                  onClick={() =>
+                    setAdded((current) => {
+                      const next = new Set(current);
+                      if (isAdded) next.delete(player.id);
+                      else next.add(player.id);
+                      return next;
+                    })
+                  }
+                >
+                  {isAdded ? "Drop" : "Add"}
+                </Button>
+              }
+            />
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+type FreeAgentRow = {
+  readonly player: Player;
+  readonly team: Game<unknown>["home"];
+  readonly game: Game<unknown>;
+  readonly projection: FantasyFixture["freeAgents"][number];
+};
+
+const NBA_FREE_AGENTS: readonly FreeAgentRow[] = nbaFantasy.freeAgents.flatMap(
+  (projection) => {
+    const player = nbaPlayers.find((p) => p.id === projection.playerId);
+    const game = Object.values(nbaGames).find(
+      (g) => g.id === projection.gameId,
+    );
+    if (!player || !game) return [];
+    const team = game.home.id === player.teamId ? game.home : game.away;
+    return [{ player, team, game, projection }];
+  },
+);
+
+const NBA_FREE_AGENT_COLUMNS = [
+  projectionColumn<FreeAgentRow>({
+    projection: (row) => row.projection,
+    spoilerLabel: (row) => `${row.game.away.name} at ${row.game.home.name}`,
+  }),
+];
+const NBA_FREE_AGENT_HEADER = {
+  label: "Player",
+  width: 220,
+  cell: (row: FreeAgentRow) => (
+    <PlayerSummary adapter={nba} player={row.player} team={row.team} />
+  ),
+};
+
+/** NBA free agents in a StatTable, sortable by projection. */
+function FreeAgentTable() {
+  return (
+    <section aria-label="NBA free agents" className="demo-free-agents">
+      <Heading as="h4" size="2">
+        NBA free agents
+      </Heading>
+      <StatTable
+        adapter={nba}
+        rows={NBA_FREE_AGENTS}
+        rowKey={(row) => row.player.id}
+        rowHeader={NBA_FREE_AGENT_HEADER}
+        leadingColumns={NBA_FREE_AGENT_COLUMNS}
+        value={() => null}
+        stats={[]}
+        height={300}
+        aria-label="NBA free agents"
+      />
+    </section>
+  );
+}
+
+function FreeAgentDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        gap="5"
+        p="5"
+        style={{ width: 460 }}
+        data-demo-free-agents={appearance}
+      >
+        <FreeAgentList />
+        <FreeAgentTable />
+      </Flex>
+    </Theme>
+  );
+}
+
+function FreeAgentSection() {
+  const live = FANTASY.flatMap((f) =>
+    f.games.filter((g) => g.status === "live").map((g) => g.id),
+  );
+  const final = FANTASY.flatMap((f) =>
+    f.games.filter((g) => g.status === "final").map((g) => g.id),
+  );
+  return (
+    <SportsProvider>
+      <FreshGames live={live} final={final} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Player list row</Heading>
+        <Text size="2" color="gray">
+          Free agents with projections: MLB as a plain list with the app&apos;s
+          Add buttons, NBA in a StatTable sortable by projection.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <FreeAgentDemo appearance="light" />
+        <FreeAgentDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 function FantasySection() {
   const live = FANTASY.flatMap((f) =>
     f.games.filter((g) => g.status === "live").map((g) => g.id),
@@ -2449,6 +2603,7 @@ export function App() {
       <GameWidgetSection />
       <TickerSection />
       <FantasySection />
+      <FreeAgentSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
