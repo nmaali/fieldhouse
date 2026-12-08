@@ -376,3 +376,15 @@ describe("playground fan pack at bat", () => {
     expect(count(">Foul<")).toBe(6);
   });
 });
+
+describe("playground fan pack shot chart", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows the live and final NBA shot charts in both modes, each with its shot list", () => {
+    expect(count('data-demo-shot-chart="nba-live"')).toBe(2);
+    expect(count('data-demo-shot-chart="nba-final"')).toBe(2);
+    expect(count('class="fh-LiveShotChart"')).toBe(4);
+    expect(count("<summary>Shot list</summary>")).toBe(4);
+  });
+});

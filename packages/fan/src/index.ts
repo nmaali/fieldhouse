@@ -6,5 +6,6 @@ export {
   GameClockDisplay,
   type GameClockDisplayProps,
 } from "./game-clock-display.js";
+export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
 export * from "./mlb/index.js";
 export * from "./nba/index.js";
