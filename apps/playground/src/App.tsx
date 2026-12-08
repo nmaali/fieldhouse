@@ -1,4 +1,5 @@
-import { league } from "@fieldhouse/league";
+import { league, mlbGames, nbaGames } from "@fieldhouse/league";
+import { mlb, nba } from "@fieldhouse/sports";
 import {
   Badge,
   Button,
@@ -6,6 +7,7 @@ import {
   Checkbox,
   Dialog,
   Flex,
+  GameClock,
   Heading,
   SegmentedControl,
   Select,
@@ -14,6 +16,7 @@ import {
   Tabs,
   Text,
   Theme,
+  useFreshnessStore,
   useSpoilerStore,
   ValueChange,
 } from "@fieldhouse/themes";
@@ -27,7 +30,7 @@ import {
   toAccentCss,
   toMatchupCss,
 } from "@fieldhouse/tokens";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type Appearance = "light" | "dark";
 
@@ -361,6 +364,65 @@ function ChangeDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
+
+/** Marks the demo games' data fresh, as an app does when updates arrive. */
+function FreshClockData() {
+  const freshness = useFreshnessStore();
+  useEffect(() => {
+    const tick = () => {
+      for (const game of CLOCK_GAMES) freshness.update(game.id);
+    };
+    tick();
+    const id = setInterval(tick, 5000);
+    return () => clearInterval(id);
+  }, [freshness]);
+  return null;
+}
+
+/** NBA game and shot clocks from the league fixtures; MLB has none. */
+function ClockDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5">
+        {CLOCK_GAMES.map((game) => (
+          <Flex key={game.id} gap="3" align="baseline">
+            <Text size="2" weight="bold">
+              {game.away.name} at {game.home.name}
+            </Text>
+            <GameClock.Root
+              gameId={game.id}
+              adapter={nba}
+              state={game.state}
+              data-demo-clock={game.id}
+            >
+              <Text size="5">
+                <GameClock.Time />
+              </Text>{" "}
+              <Text size="2" color="gray">
+                <GameClock.ShotClock />
+              </Text>
+            </GameClock.Root>
+          </Flex>
+        ))}
+        <Flex gap="3" align="baseline">
+          <Text size="2" weight="bold">
+            {mlbGames.live.away.name} at {mlbGames.live.home.name}
+          </Text>
+          <GameClock.Root
+            gameId={mlbGames.live.id}
+            adapter={mlb}
+            state={mlbGames.live.state}
+          />
+          <Text size="2" color="gray">
+            (baseball has no clock)
+          </Text>
+        </Flex>
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Invented results for the spoiler demo. */
 export const DEMO_GAMES = [
   { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
@@ -540,6 +602,17 @@ export function App() {
         <DensityTable appearance="light" density={density} />
         <DensityTable appearance="dark" density={density} />
       </Flex>
+
+      <SportsProvider>
+        <FreshClockData />
+        <Flex direction="column" gap="2" p="5" pb="0">
+          <Heading size="5">Game clock</Heading>
+        </Flex>
+        <Flex wrap="wrap">
+          <ClockDemo appearance="light" />
+          <ClockDemo appearance="dark" />
+        </Flex>
+      </SportsProvider>
 
       <SportsProvider spoilerPrefs={DEMO_SPOILER_PREFS}>
         <Flex direction="column" gap="2" p="5" pb="0">

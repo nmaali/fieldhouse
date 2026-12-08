@@ -1,0 +1,6 @@
+/* The one style a clock needs: the monospace clock face (--fh-font-family-clock). */
+.rt-GameClockTime,
+.rt-GameClockShot {
+  font-family: var(--fh-font-family-clock, monospace);
+  font-variant-numeric: tabular-nums;
+}

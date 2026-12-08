@@ -1,3 +1,4 @@
 /* Fieldhouse additions, kept apart from the upstream Radix files (DIVERGED.md). */
 @import './typography.css';
 @import './spoiler-shield.css';
+@import './game-clock.css';

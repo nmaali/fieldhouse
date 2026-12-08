@@ -2,3 +2,4 @@
 export * from './sports-provider.js';
 export * from './spoiler-shield.js';
 export * from './value-change.js';
+export * from './game-clock.js';
