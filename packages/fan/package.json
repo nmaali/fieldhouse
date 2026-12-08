@@ -22,6 +22,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./logic": {
+      "types": "./dist/logic/index.d.ts",
+      "import": "./dist/logic/index.js"
+    },
     "./styles.css": "./styles.css"
   },
   "files": [
@@ -35,7 +39,7 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "biome check .",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.logic.json"
   },
   "dependencies": {
     "@fieldhouse/core": "workspace:*",

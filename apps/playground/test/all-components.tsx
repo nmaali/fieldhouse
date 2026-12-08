@@ -10,6 +10,7 @@ import {
   type Play,
   type Player,
   type Shot,
+  type StandingsRow,
 } from "@fieldhouse/core";
 import {
   AtBat,
@@ -21,18 +22,22 @@ import {
   LiveShotChart,
   PlayByPlay,
   RunCallout,
+  Standings,
 } from "@fieldhouse/fan";
 import {
+  league,
   mlbBoxScores,
   mlbGames,
   mlbPitches,
   mlbPlayers,
   mlbPlays,
+  mlbStandings,
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
   nbaPlays,
   nbaShots,
+  nbaStandings,
 } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -70,6 +75,7 @@ export const PACK = {
   "fh-AtBat": { whileHidden: "reveal" },
   "fh-LiveShotChart": { whileHidden: "reveal" },
   "fh-PlayByPlay": { whileHidden: "reveal" },
+  "fh-Standings": { whileHidden: "reveal" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -89,6 +95,8 @@ interface SportCase<S> {
    * without them gets no chart: whether to show one is the app's choice.
    */
   readonly shots?: Record<"live" | "final", readonly Shot[]>;
+  /** The league's standings, counting the live game while it's on. */
+  readonly standings: readonly StandingsRow[];
   /** The live and final games' plays. */
   readonly plays: Record<"live" | "final", readonly Play[]>;
   /**
@@ -158,6 +166,11 @@ function Components<S>({
         pitches={sport.pitches}
       />
       <PlayByPlay game={game} plays={plays} announce={false} />
+      <Standings
+        teams={league}
+        rows={sport.standings}
+        liveGames={game.status === "final" ? [] : [game.id]}
+      />
       {shots && (
         <LiveShotChart
           adapter={sport.adapter}
@@ -247,6 +260,7 @@ export const SPORTS: readonly SportRun[] = [
     lines: mlbBoxScores,
     pitches: mlbPitches.live,
     plays: mlbPlays,
+    standings: mlbStandings,
     // The at-bat ends with the game, so the final fixture has none.
     pack: {
       live: [
@@ -255,12 +269,14 @@ export const SPORTS: readonly SportRun[] = [
         "fh-BoxScore",
         "fh-AtBat",
         "fh-PlayByPlay",
+        "fh-Standings",
       ],
       final: [
         "fh-CountIndicator",
         "fh-Diamond",
         "fh-BoxScore",
         "fh-PlayByPlay",
+        "fh-Standings",
       ],
     },
   }),
@@ -274,6 +290,7 @@ export const SPORTS: readonly SportRun[] = [
     pitches: [],
     shots: nbaShots,
     plays: nbaPlays,
+    standings: nbaStandings,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
@@ -284,12 +301,14 @@ export const SPORTS: readonly SportRun[] = [
         "fh-BoxScore",
         "fh-LiveShotChart",
         "fh-PlayByPlay",
+        "fh-Standings",
       ],
       final: [
         "fh-GameClockDisplay",
         "fh-BoxScore",
         "fh-LiveShotChart",
         "fh-PlayByPlay",
+        "fh-Standings",
       ],
     },
   }),

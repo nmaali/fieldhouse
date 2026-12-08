@@ -14,6 +14,7 @@ import {
   LiveShotChart,
   PlayByPlay,
   RunCallout,
+  Standings,
 } from "@fieldhouse/fan";
 import {
   league,
@@ -22,11 +23,13 @@ import {
   mlbPitches,
   mlbPlayers,
   mlbPlays,
+  mlbStandings,
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
   nbaPlays,
   nbaShots,
+  nbaStandings,
 } from "@fieldhouse/league";
 import { mlb, type NbaState, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -1047,6 +1050,77 @@ function PlayByPlaySection() {
   );
 }
 
+const STANDINGS = [
+  {
+    id: "mlb",
+    label: "MLB-style",
+    rows: mlbStandings,
+    liveGame: mlbGames.live.id,
+  },
+  {
+    id: "nba",
+    label: "NBA-style",
+    rows: nbaStandings,
+    liveGame: nbaGames.live.id,
+  },
+] as const;
+
+function StandingsDemo({
+  appearance,
+  pick,
+}: {
+  appearance: Appearance;
+  pick: string;
+}) {
+  const shown = STANDINGS.find((s) => s.id === pick) ?? STANDINGS[0];
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        gap="2"
+        p="5"
+        style={{ width: 520 }}
+        data-demo-standings={shown.id}
+      >
+        <Standings
+          teams={league}
+          rows={shown.rows}
+          label={`${shown.label} standings`}
+          // The live game is still being played, so the table counts it.
+          liveGames={[shown.liveGame]}
+        />
+      </Flex>
+    </Theme>
+  );
+}
+
+function StandingsSection() {
+  const [pick, setPick] = useState<string>("mlb");
+  return (
+    <SportsProvider>
+      <FreshGames live={STANDINGS.map((s) => s.liveGame)} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Standings</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <SegmentedControl.Root size="1" value={pick} onValueChange={setPick}>
+            {STANDINGS.map((s) => (
+              <SegmentedControl.Item key={s.id} value={s.id}>
+                {s.label}
+              </SegmentedControl.Item>
+            ))}
+          </SegmentedControl.Root>
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <StandingsDemo appearance="light" pick={pick} />
+        <StandingsDemo appearance="dark" pick={pick} />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 /** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
 export const ROSTER_SLOTS: readonly LineupSlot[] = [
   { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
@@ -1825,6 +1899,7 @@ export function App() {
       <AtBatSection />
       <ShotChartSection />
       <PlayByPlaySection />
+      <StandingsSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

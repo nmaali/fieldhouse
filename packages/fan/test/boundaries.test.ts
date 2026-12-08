@@ -88,3 +88,32 @@ describe("fan pack boundaries", () => {
     ).toBe(false);
   });
 });
+
+describe("fan pack logic (ADR 0010)", () => {
+  const logic = sources(join(PACKAGES, "fan", "src", "logic"));
+  const specifiers = (source: string) =>
+    [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1] ?? "");
+
+  it("has sources", () => {
+    expect(logic.length).toBeGreaterThan(0);
+  });
+
+  it("imports only the core and itself: no React, DOM or themes", () => {
+    for (const source of logic) {
+      for (const name of specifiers(source)) {
+        expect(name === "@fieldhouse/core" || name.startsWith("./")).toBe(true);
+      }
+    }
+  });
+
+  it("is its own entry, ./logic", () => {
+    const exports = manifest("fan").exports as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(exports["./logic"]).toEqual({
+      types: "./dist/logic/index.d.ts",
+      import: "./dist/logic/index.js",
+    });
+  });
+});

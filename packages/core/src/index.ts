@@ -61,6 +61,7 @@ export {
   type Play,
   type Player,
   type Shot,
+  type StandingsRow,
   type StatLine,
   type Team,
 } from "./types.js";

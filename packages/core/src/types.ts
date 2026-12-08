@@ -110,6 +110,22 @@ export interface Play {
   readonly important?: boolean;
 }
 
+/**
+ * One team's line in a league table: its record so far. Standings logic
+ * ranks rows within their group and works out games back or points.
+ */
+export interface StandingsRow {
+  readonly teamId: string;
+  readonly wins: number;
+  readonly losses: number;
+  /** Ties or draws, for sports that have them. */
+  readonly ties?: number;
+  /** The division, conference or group it is ranked within, e.g. "East". */
+  readonly group?: string;
+  /** The current streak as shown, e.g. "W3". */
+  readonly streak?: string;
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

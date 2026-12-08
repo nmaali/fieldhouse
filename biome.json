@@ -93,6 +93,32 @@
       }
     },
     {
+      "includes": ["packages/fan/src/logic/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Pack logic has no React, so native can use it (ADR 0010).",
+                  "react-dom": "Pack logic has no DOM (ADR 0010).",
+                  "@fieldhouse/themes": "Pack logic has no DOM or React (ADR 0010).",
+                  "@fieldhouse/league": "Packs never import the fictional league; apps pass data in (ADR 0008)."
+                },
+                "patterns": [
+                  {
+                    "group": ["react/**", "react-dom/**", "react-native/**"],
+                    "message": "Pack logic has no React or DOM (ADR 0010)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/*/test/**"],
       "linter": {
         "rules": {

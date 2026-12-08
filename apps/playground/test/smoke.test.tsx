@@ -403,3 +403,19 @@ describe("playground fan pack play by play", () => {
     expect(html).toContain("to end the game");
   });
 });
+
+describe("playground fan pack standings", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows the MLB-style standings first, in both modes, a table per group", () => {
+    expect(count('data-demo-standings="mlb"')).toBe(2);
+    expect(count('class="fh-Standings"')).toBe(2);
+    expect(count('<caption class="fh-StandingsCaption">East</caption>')).toBe(
+      2,
+    );
+    expect(count('<caption class="fh-StandingsCaption">West</caption>')).toBe(
+      2,
+    );
+  });
+});
