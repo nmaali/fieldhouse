@@ -1,0 +1,96 @@
+/* Scorebug: one game at a glance, sized by the density tokens. */
+.rt-Scorebug {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-2));
+  min-width: 14rem;
+  padding: var(--space-3);
+  border: 1px solid var(--gray-a6);
+  border-radius: var(--radius-3);
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  line-height: var(--line-height-2);
+  color: var(--gray-12);
+}
+
+.rt-ScorebugHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.rt-ScorebugPeriod {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-ScorebugBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* The team's own color is a stripe and the crest; the code is the text cue. */
+.rt-ScorebugTeam {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding-inline-start: var(--space-2);
+  border-inline-start: 4px solid var(--accent-9);
+}
+
+.rt-ScorebugTeamCode {
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-2);
+}
+
+.rt-ScorebugScore {
+  font-family: var(--fh-font-family-score, var(--default-font-family));
+  font-size: var(--font-size-6);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: end;
+}
+
+/* A just-changed score: a background flash, or a steady outline under reduced motion. */
+.rt-ScorebugScore:where([data-change='up']) {
+  border-radius: var(--radius-1);
+  background-color: var(--accent-a4);
+  transition: background-color var(--fh-motion-score-flash, 600ms) ease-out;
+}
+.rt-ScorebugScore:where([data-change='up'][data-motion='reduced']) {
+  background-color: transparent;
+  outline: 2px solid var(--accent-8);
+  transition: none;
+}
+
+.rt-ScorebugSituation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-1);
+  color: var(--gray-11);
+}
+
+.rt-ScorebugSituationLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+/*
+ * Stale or reconnecting live data: scores drop to gray-11 (still 4.5:1) and
+ * the frame turns dashed; LiveBadge says why in text.
+ */
+.rt-Scorebug:where([data-status='live']):where([data-freshness='stale'], [data-freshness='reconnecting']) {
+  border-style: dashed;
+}
+:where(.rt-Scorebug[data-status='live']:is([data-freshness='stale'], [data-freshness='reconnecting']))
+  .rt-ScorebugScore {
+  color: var(--gray-11);
+}

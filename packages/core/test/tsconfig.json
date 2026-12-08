@@ -4,5 +4,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["../src", "./**/*.test-d.ts"]
+  "include": ["../src", "./**/*.test-d.ts"],
+  "exclude": ["../src/__boundary-*"]
 }

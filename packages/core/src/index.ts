@@ -24,6 +24,11 @@ export {
   type GameClockOptions,
 } from "./game-clock.js";
 export {
+  type ScoreAnnouncement,
+  type ScoreSnapshot,
+  scoreAnnouncement,
+} from "./score-announcement.js";
+export {
   createSpoilerStore,
   formatNotification,
   isGameHidden,

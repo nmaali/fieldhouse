@@ -7,8 +7,10 @@ import { VisuallyHidden } from '../components/visually-hidden.js';
 
 import type { ComponentPropsWithout, RemovedProps } from '../helpers/component-props.js';
 
-interface PeriodIndicatorProps<State>
-  extends ComponentPropsWithout<'span', RemovedProps | 'children'> {
+interface PeriodIndicatorProps<State> extends ComponentPropsWithout<
+  'span',
+  RemovedProps | 'children'
+> {
   /** The game's sport adapter; it words the period. */
   adapter: SportAdapter<State>;
   /** The game's live state, or `null` before it has one (renders nothing). */

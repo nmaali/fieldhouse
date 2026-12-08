@@ -1,21 +1,15 @@
-import * as React from "react";
-import classNames from "classnames";
+import * as React from 'react';
+import classNames from 'classnames';
 
-import type { Game } from "@fieldhouse/core";
-import type { Side, SportAdapter } from "@fieldhouse/sports";
+import type { Game } from '@fieldhouse/core';
+import type { Side, SportAdapter } from '@fieldhouse/sports';
 
-import { VisuallyHidden } from "../components/visually-hidden.js";
-import { SpoilerShield } from "./spoiler-shield.js";
+import { VisuallyHidden } from '../components/visually-hidden.js';
+import { SpoilerShield } from './spoiler-shield.js';
 
-import type {
-  ComponentPropsWithout,
-  RemovedProps,
-} from "../helpers/component-props.js";
+import type { ComponentPropsWithout, RemovedProps } from '../helpers/component-props.js';
 
-interface LineScoreProps<State> extends ComponentPropsWithout<
-  "div",
-  RemovedProps | "children"
-> {
+interface LineScoreProps<State> extends ComponentPropsWithout<'div', RemovedProps | 'children'> {
   /** The game's sport adapter; it supplies the columns and extras. */
   adapter: SportAdapter<State>;
   /** The game; renders nothing until it has a state. */
@@ -32,7 +26,7 @@ function Heading({ short, name }: { short: string; name: string }) {
   );
 }
 
-const SIDES: readonly Side[] = ["away", "home"];
+const SIDES: readonly Side[] = ['away', 'home'];
 
 /**
  * Score by period, then the total and the sport's extras (R-H-E), as a
@@ -55,7 +49,7 @@ function LineScoreImpl<State>(
       ref={forwardedRef}
       gameId={game.id}
       label={matchup}
-      className={classNames("rt-LineScore", className)}
+      className={classNames('rt-LineScore', className)}
     >
       <table className="rt-LineScoreTable">
         <caption>
@@ -63,33 +57,19 @@ function LineScoreImpl<State>(
         </caption>
         <thead>
           <tr>
-            <th
-              scope="col"
-              className="rt-LineScoreCell rt-LineScoreColumnHeader"
-            >
+            <th scope="col" className="rt-LineScoreCell rt-LineScoreColumnHeader">
               <VisuallyHidden>Team</VisuallyHidden>
             </th>
             {score.columns.map((column, i) => (
-              <th
-                key={column}
-                scope="col"
-                className="rt-LineScoreCell rt-LineScoreColumnHeader"
-              >
+              <th key={column} scope="col" className="rt-LineScoreCell rt-LineScoreColumnHeader">
                 <Heading short={column} name={score.columnNames[i] ?? column} />
               </th>
             ))}
-            <th
-              scope="col"
-              className="rt-LineScoreCell rt-LineScoreColumnHeader rt-LineScoreTotal"
-            >
+            <th scope="col" className="rt-LineScoreCell rt-LineScoreColumnHeader rt-LineScoreTotal">
               <Heading short={score.totalLabel} name={score.totalName} />
             </th>
             {extras.map((extra) => (
-              <th
-                key={extra.key}
-                scope="col"
-                className="rt-LineScoreCell rt-LineScoreColumnHeader"
-              >
+              <th key={extra.key} scope="col" className="rt-LineScoreCell rt-LineScoreColumnHeader">
                 <Heading short={extra.label} name={extra.name} />
               </th>
             ))}
@@ -102,19 +82,14 @@ function LineScoreImpl<State>(
             return (
               <tr key={side} data-side={side}>
                 <th scope="row" className="rt-LineScoreCell rt-LineScoreTeam">
-                  <Heading
-                    short={team.code}
-                    name={`${team.city} ${team.name}`}
-                  />
+                  <Heading short={team.code} name={`${team.city} ${team.name}`} />
                 </th>
                 {line.byPeriod.map((value, i) => (
                   <td key={score.columns[i]} className="rt-LineScoreCell">
-                    {value ?? ""}
+                    {value ?? ''}
                   </td>
                 ))}
-                <td className="rt-LineScoreCell rt-LineScoreTotal">
-                  {line.total}
-                </td>
+                <td className="rt-LineScoreCell rt-LineScoreTotal">{line.total}</td>
                 {line.extras.map((extra) => (
                   <td key={extra.key} className="rt-LineScoreCell">
                     {extra.value}
@@ -132,7 +107,7 @@ function LineScoreImpl<State>(
 const LineScore = React.forwardRef(LineScoreImpl) as <State>(
   props: LineScoreProps<State> & React.RefAttributes<HTMLDivElement>,
 ) => React.ReactElement | null;
-(LineScore as { displayName?: string }).displayName = "LineScore";
+(LineScore as { displayName?: string }).displayName = 'LineScore';
 
 export { LineScore };
 export type { LineScoreProps };

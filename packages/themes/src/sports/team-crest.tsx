@@ -10,8 +10,10 @@ import type { colorPropDef } from '../props/color.prop.js';
 
 type AccentColor = NonNullable<(typeof colorPropDef)['color']['default']>;
 
-interface TeamCrestProps
-  extends ComponentPropsWithout<'span', RemovedProps | 'children' | 'color'> {
+interface TeamCrestProps extends ComponentPropsWithout<
+  'span',
+  RemovedProps | 'children' | 'color'
+> {
   /** The team; its city and name are the crest's accessible name. */
   team: Team;
   /** URL of a logo the app supplies. Without one, the team code is shown. */
@@ -64,9 +66,7 @@ const TeamCrest = React.forwardRef<HTMLSpanElement, TeamCrestProps>(
         data-accent-color={color}
         data-fallback=""
         className={classes}
-        {...(decorative
-          ? { 'aria-hidden': true }
-          : { role: 'img', 'aria-label': name })}
+        {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
       >
         {team.code}
       </span>

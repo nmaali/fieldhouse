@@ -49,7 +49,7 @@ describe('PeriodIndicator', () => {
 
 describe('sport-agnostic components', () => {
   it('never branch on a sport id', () => {
-    ['live-badge.tsx', 'period-indicator.tsx', 'line-score.tsx'].forEach((file) => {
+    ['live-badge.tsx', 'period-indicator.tsx', 'line-score.tsx', 'scorebug.tsx'].forEach((file) => {
       const source = readFileSync(resolve(process.cwd(), 'src/sports', file), 'utf8');
       expect(source).not.toMatch(/['"](mlb|nba)['"]|\.sport\b|adapter\.id\b/);
     });
