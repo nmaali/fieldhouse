@@ -58,9 +58,11 @@ import {
   StatTable,
   TeamCrest,
   Theme,
+  Ticker,
 } from "@fieldhouse/themes";
 import type { ReactElement } from "react";
 import { inventedStat } from "../src/stats.js";
+import { TickerGame } from "../src/ticker-game.js";
 
 export const STATES = ["live", "stale", "final", "hidden"] as const;
 export type State = (typeof STATES)[number];
@@ -152,6 +154,16 @@ function Components<S>({
       <Scorebug adapter={sport.adapter} game={game} announce={false} />
       <MatchCard adapter={sport.adapter} game={game} announce={false} />
       <LineScore adapter={sport.adapter} game={game} />
+      <Ticker.Root>
+        <Ticker.Pause />
+        <Ticker.Viewport>
+          <Ticker.List aria-label="Scores">
+            <Ticker.Item>
+              <TickerGame adapter={sport.adapter} game={game} />
+            </Ticker.Item>
+          </Ticker.List>
+        </Ticker.Viewport>
+      </Ticker.Root>
       <CountIndicator
         adapter={sport.adapter}
         state={game.state}

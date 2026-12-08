@@ -36,6 +36,7 @@ describe.each(SPORTS)("$name", (sport) => {
           "rt-PeriodIndicator",
           "rt-Scorebug",
           "rt-MatchCard",
+          "rt-TickerItem",
         ]) {
           expect(html, cls).toContain(cls);
         }
@@ -55,11 +56,11 @@ describe.each(SPORTS)("$name", (sport) => {
         }
 
         if (state === "hidden") {
-          // Scorebug, MatchCard, LineScore, StatTable, each pack component
+          // Scorebug, MatchCard, LineScore, StatTable, the ticker's game, each pack component
           // that reveals and each game card in a list show a reveal button;
           // no scores.
           expect(count(html, "rt-SpoilerShieldReveal")).toBe(
-            4 +
+            5 +
               sport.pack.live.filter((c) =>
                 ["reveal", "cards"].includes(PACK[c].whileHidden),
               ).length,
