@@ -456,3 +456,14 @@ describe("playground fan pack fixture list", () => {
     }
   });
 });
+
+describe("playground fan pack player card", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows live and season player cards in both modes, one with the app's photo and the rest with initials", () => {
+    expect(count('class="fh-PlayerCard"')).toBe(6);
+    expect(count('class="fh-PlayerCardPhoto" data-fallback=""')).toBe(4);
+    expect(count('class="fh-PlayerCardStatList"')).toBe(6);
+  });
+});
