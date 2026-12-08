@@ -67,4 +67,4 @@ From here on:
 
 ## Change Log
 
-- (none yet)
+- **#54 (phase 3):** added optional `counts?(state): readonly CountItem[]` and the `CountItem` type (key, label, value, max, description). MLB returns balls, strikes and outs; NBA leaves it out. The fan pack's `CountIndicator` draws whatever it returns, so it holds no sport rules. Additive and optional: a minor change.

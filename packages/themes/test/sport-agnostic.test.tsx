@@ -1,30 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { sportRules } from '../../../tools/sport-rules';
 
-// Phase 2 gate (ADR 0004): components render from the adapter and contain no
-// sport rules. This scans every Fieldhouse component for sport ids, sport
-// branching and sport vocabulary in code (comments are ignored).
+// Phase 2 gate (ADR 0004): every Fieldhouse component in the fork is free of
+// sport rules. The check itself lives in tools/sport-rules.ts.
 const dir = resolve(process.cwd(), 'src/sports');
-
-const SPORT_IDS = /['"`](mlb|nba)['"`]/i;
-const SPORT_BRANCH = /\.sport\b|adapter\.id\b|\bsport\s*===|===\s*['"`]\w+['"`]\s*\?\s*mlb|instanceof/;
-const SPORT_WORDS =
-  /\b(baseball|basketball|innings?|quarters?|overtime|pitch(?:er|ing)?|batter|strikes?|balls|outs|runners?|bases|fouls?|possession|bonus|rebounds?|assists?)\b/i;
-
-const stripComments = (source: string) =>
-  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-
-/** The rules a component breaks, if any. */
-export function sportRules(source: string): string[] {
-  const code = stripComments(source);
-  const found: string[] = [];
-  if (SPORT_IDS.test(code)) found.push('sport id');
-  if (SPORT_BRANCH.test(code)) found.push('sport branching');
-  const word = code.match(SPORT_WORDS);
-  if (word) found.push(`sport word "${word[0]}"`);
-  return found;
-}
 
 const components = readdirSync(dir).filter((file) => /\.tsx?$/.test(file));
 
@@ -58,5 +39,8 @@ describe('sport-agnostic components (phase 2 gate)', () => {
     expect(sportRules(`const n = innings.length;`)).toEqual(['sport word "innings"']);
     expect(sportRules(`// "1st inning" comes from the adapter\nconst x = 1;`)).toEqual([]);
     expect(sportRules(`/* extra innings, overtime */ const y = 2;`)).toEqual([]);
+    // Sport-named components may use their sport's words, never ids or branching.
+    expect(sportRules(`const n = innings.length;`, { sportNamed: true })).toEqual([]);
+    expect(sportRules(`if (game.sport === 'mlb') {}`, { sportNamed: true })).toHaveLength(2);
   });
 });

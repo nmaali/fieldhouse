@@ -1,4 +1,5 @@
 import "@fieldhouse/themes/styles.css";
+import "@fieldhouse/fan/styles.css";
 import "@fieldhouse/tokens/tokens.css";
 import "./playground.css";
 import { StrictMode } from "react";

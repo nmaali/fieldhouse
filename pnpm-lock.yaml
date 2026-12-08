@@ -46,6 +46,9 @@ importers:
       '@fieldhouse/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@fieldhouse/fan':
+        specifier: workspace:*
+        version: link:../../packages/fan
       '@fieldhouse/league':
         specifier: workspace:*
         version: link:../../packages/league
@@ -76,6 +79,40 @@ importers:
         version: 8.4.1(@types/node@26.6.11)(yaml@2.9.1)
 
   packages/core: {}
+
+  packages/fan:
+    dependencies:
+      '@fieldhouse/core':
+        specifier: workspace:*
+        version: link:../core
+      '@fieldhouse/sports':
+        specifier: workspace:*
+        version: link:../sports
+      '@fieldhouse/themes':
+        specifier: workspace:*
+        version: link:../themes
+    devDependencies:
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.3(@types/react@19.2.10))(@types/react@19.2.10)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@types/react':
+        specifier: 19.2.10
+        version: 19.2.10
+      '@types/react-dom':
+        specifier: 19.2.3
+        version: 19.2.3(@types/react@19.2.10)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-dom:
+        specifier: 19.2.4
+        version: 19.2.4(react@19.2.4)
 
   packages/league:
     dependencies:

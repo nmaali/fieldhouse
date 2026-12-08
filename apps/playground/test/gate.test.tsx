@@ -1,11 +1,13 @@
 // Phase 2 gate: every core component renders MLB and NBA fixtures in live,
 // stale, final and spoiler-hidden states, light and dark, every density.
+// Phase 3 adds the fan pack's components as they land.
 import {
   createFreshnessStore,
   createSpoilerStore,
   type Game,
   type Player,
 } from "@fieldhouse/core";
+import { CountIndicator } from "@fieldhouse/fan";
 import { mlbGames, mlbPlayers, nbaGames, nbaPlayers } from "@fieldhouse/league";
 import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
 import {
@@ -57,6 +59,12 @@ function Components<S>({
       <Scorebug adapter={sport.adapter} game={game} announce={false} />
       <MatchCard adapter={sport.adapter} game={game} announce={false} />
       <LineScore adapter={sport.adapter} game={game} />
+      <CountIndicator
+        adapter={sport.adapter}
+        state={game.state}
+        gameId={game.id}
+        spoilerLabel={`${game.away.name} at ${game.home.name}`}
+      />
       <StatTable
         adapter={sport.adapter}
         rows={roster}
@@ -83,12 +91,15 @@ interface Rendered {
 /** One sport's cases behind a shape that does not depend on its state type. */
 interface SportRun {
   readonly name: string;
+  /** Whether the adapter draws counts (fan pack CountIndicator). */
+  readonly counts: boolean;
   render(state: State, appearance: Appearance, density: string): Rendered;
 }
 
 function sportRun<S>(sport: SportCase<S>): SportRun {
   return {
     name: sport.name,
+    counts: sport.adapter.counts !== undefined,
     render(state, appearance, density) {
       const game = state === "final" ? sport.final : sport.live;
       const freshness = createFreshnessStore({ staleAfter: 60_000 });
@@ -159,9 +170,20 @@ describe.each(SPORTS)("$name", (sport) => {
           expect(html, cls).toContain(cls);
         }
 
+        // Fan pack: the count draws whatever the adapter's counts return, and
+        // nothing for an adapter without them (no sport-id branching).
+        if (sport.counts && state !== "hidden") {
+          expect(html).toContain('class="fh-CountIndicator"');
+        } else {
+          expect(html).not.toContain('class="fh-CountIndicator"');
+        }
+
         if (state === "hidden") {
-          // Scorebug, MatchCard, LineScore and StatTable each show a reveal button; no scores.
-          expect(count(html, "rt-SpoilerShieldReveal")).toBe(4);
+          // Scorebug, MatchCard, LineScore, StatTable and (with counts) the
+          // count each show a reveal button; no scores.
+          expect(count(html, "rt-SpoilerShieldReveal")).toBe(
+            sport.counts ? 5 : 4,
+          );
           for (const marker of [
             "rt-ScorebugScore",
             "rt-MatchCardScore",

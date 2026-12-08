@@ -182,6 +182,32 @@ export const mlb: SportAdapter<MlbState> = {
     };
   },
 
+  counts(s) {
+    return [
+      {
+        key: "balls",
+        label: "B",
+        value: s.balls,
+        max: 3,
+        description: plural(s.balls, "ball", "balls"),
+      },
+      {
+        key: "strikes",
+        label: "S",
+        value: s.strikes,
+        max: 2,
+        description: plural(s.strikes, "strike", "strikes"),
+      },
+      {
+        key: "outs",
+        label: "O",
+        value: s.outs,
+        max: 2,
+        description: plural(s.outs, "out", "outs"),
+      },
+    ];
+  },
+
   situation(s) {
     const items: SituationItem[] = [
       {
