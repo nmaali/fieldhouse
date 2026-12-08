@@ -971,3 +971,47 @@
   .fh-PlayerCardStatValue {
   color: var(--gray-11);
 }
+
+/* GameWidget: the scorebug, then the start time or the live picture
+   (bases and counts, the clock), stacked tight enough for a sidebar. Text
+   and gaps follow the density tokens; glance keeps text at 12px or more. */
+.fh-GameWidget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-2));
+  min-width: 0;
+  max-width: 24rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-3);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
+  background-color: var(--color-panel-solid);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+
+.fh-GameWidgetStart {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+  color: var(--gray-12);
+}
+
+.fh-GameWidgetSituation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fh-GameWidgetPicture {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fh-GameWidgetPicture .fh-Diamond {
+  width: 2.5em;
+}
+
+.fh-GameWidgetSituation[data-stale] .fh-GameWidgetPicture {
+  opacity: 0.6;
+}

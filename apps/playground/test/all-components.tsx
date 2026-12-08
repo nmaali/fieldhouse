@@ -23,6 +23,7 @@ import {
   FormGuide,
   fixture,
   GameClockDisplay,
+  GameWidget,
   LiveShotChart,
   PlayByPlay,
   PlayerCard,
@@ -73,7 +74,7 @@ export type Appearance = (typeof APPEARANCES)[number];
  * "shown" stays, as it carries no score or result, or (FormGuide) hides
  * each result behind its own reveal button; "cards" stays and shows one
  * reveal button for its outcome-bearing part: each game's card in a list,
- * or a player card's live stats.
+ * a player card's live stats, or a game widget's scorebug.
  */
 export const PACK = {
   "fh-CountIndicator": { whileHidden: "reveal" },
@@ -89,6 +90,7 @@ export const PACK = {
   "fh-FormGuide": { whileHidden: "shown" },
   "fh-FixtureList": { whileHidden: "cards" },
   "fh-PlayerCard": { whileHidden: "cards" },
+  "fh-GameWidget": { whileHidden: "cards" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -193,6 +195,7 @@ function Components<S>({
           spoilerLabel={`${game.away.name} at ${game.home.name}`}
         />
       )}
+      <GameWidget adapter={sport.adapter} game={game} announce={false} />
       <FixtureList
         fixtures={[fixture(sport.adapter, game)]}
         timeZone="UTC"
@@ -311,6 +314,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FormGuide",
         "fh-FixtureList",
         "fh-PlayerCard",
+        "fh-GameWidget",
       ],
       final: [
         "fh-CountIndicator",
@@ -321,6 +325,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FormGuide",
         "fh-FixtureList",
         "fh-PlayerCard",
+        "fh-GameWidget",
       ],
     },
   }),
@@ -350,6 +355,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FormGuide",
         "fh-FixtureList",
         "fh-PlayerCard",
+        "fh-GameWidget",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -360,6 +366,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FormGuide",
         "fh-FixtureList",
         "fh-PlayerCard",
+        "fh-GameWidget",
       ],
     },
   }),

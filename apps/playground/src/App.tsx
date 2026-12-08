@@ -15,6 +15,7 @@ import {
   FormGuide,
   fixture,
   GameClockDisplay,
+  GameWidget,
   LiveShotChart,
   PlayByPlay,
   PlayerCard,
@@ -1300,6 +1301,107 @@ function FixtureListSection() {
   );
 }
 
+/** One game per status and sport: scheduled, live in each sport, final. */
+const GAME_WIDGETS = [
+  fixture(mlb, mlbGames.scheduled),
+  fixture(mlb, mlbGames.live),
+  fixture(nba, nbaGames.live),
+  fixture(nba, nbaGames.final),
+];
+
+function GameWidgetDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        gap="3"
+        p="5"
+        style={{ width: 300 }}
+        data-demo-game-widget={appearance}
+      >
+        {GAME_WIDGETS.map(({ adapter, game }) => (
+          <GameWidget
+            key={game.id}
+            adapter={adapter}
+            game={game}
+            formatStart={(iso) =>
+              new Intl.DateTimeFormat(undefined, {
+                timeZone: "UTC",
+                weekday: "short",
+                hour: "numeric",
+                minute: "2-digit",
+              }).format(new Date(iso))
+            }
+            playerName={(id) => PLAYER_NAMES.get(id)}
+            // One copy announces; the dark copy stays quiet.
+            announce={appearance === "light"}
+          />
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+/** The live NBA game at each density, to compare. */
+function GameWidgetDensities() {
+  return (
+    <Flex
+      gap="3"
+      p="5"
+      wrap="wrap"
+      align="start"
+      data-demo-game-widget="densities"
+    >
+      {(["glance", "default", "analyst"] as const).map((density) => (
+        <Flex key={density} direction="column" gap="1" style={{ width: 300 }}>
+          <Text size="1" color="gray">
+            {density}
+          </Text>
+          <GameWidget
+            adapter={nba}
+            game={nbaGames.live}
+            density={density}
+            announce={false}
+          />
+        </Flex>
+      ))}
+    </Flex>
+  );
+}
+
+function GameWidgetSection() {
+  const css = useMemo(() => gameThemeCss(GAME_WIDGETS.map((w) => w.game)), []);
+  const live = GAME_WIDGETS.filter((w) => w.game.status === "live").map(
+    (w) => w.game.id,
+  );
+  const final = GAME_WIDGETS.filter((w) => w.game.status === "final").map(
+    (w) => w.game.id,
+  );
+  return (
+    <SportsProvider>
+      <FreshGames live={live} final={final} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Game widget</Heading>
+        <Text size="2" color="gray">
+          A whole game at glance density: scheduled, live in each sport, and
+          final. Below, the live NBA game at each density.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <GameWidgetDemo appearance="light" />
+        <GameWidgetDemo appearance="dark" />
+      </Flex>
+      <GameWidgetDensities />
+    </SportsProvider>
+  );
+}
+
 function FormGuideSection() {
   return (
     <SportsProvider>
@@ -2126,6 +2228,7 @@ export function App() {
       <FormGuideSection />
       <FixtureListSection />
       <PlayerCardSection />
+      <GameWidgetSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

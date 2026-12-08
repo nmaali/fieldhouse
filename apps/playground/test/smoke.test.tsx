@@ -15,6 +15,15 @@ const byCode = (code: string) => {
   return team;
 };
 
+/**
+ * The page before the game widget demo, whose widgets repeat the scorebug,
+ * count, bases, clock and densities counted on their own above it.
+ */
+function beforeGameWidgets(): string {
+  const page = renderToString(<App />);
+  return page.slice(0, page.indexOf('data-demo-game-widget="light"'));
+}
+
 describe("playground smoke page", () => {
   const html = renderToString(<App />);
 
@@ -84,7 +93,7 @@ describe("playground sports type", () => {
 });
 
 describe("playground density", () => {
-  const html = renderToString(<App />);
+  const html = beforeGameWidgets();
 
   it("lays out a table from density tokens, default density in both modes", () => {
     expect(html.split('data-density="default"').length - 1).toBe(2);
@@ -222,7 +231,7 @@ describe("playground line score", () => {
 });
 
 describe("playground scorebug", () => {
-  const html = renderToString(<App />);
+  const html = beforeGameWidgets();
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA scorebugs with both sides themed, in both modes", () => {
@@ -273,7 +282,7 @@ describe("playground stat table", () => {
 });
 
 describe("playground fan pack count", () => {
-  const html = renderToString(<App />);
+  const html = beforeGameWidgets();
 
   it("shows the MLB fixtures' counts in words and marks, in both modes, and nothing for NBA", () => {
     const count = (text: string) => html.split(text).length - 1;
@@ -322,7 +331,7 @@ describe("playground fan pack bonus and run", () => {
 });
 
 describe("playground fan pack game clock display", () => {
-  const html = renderToString(<App />);
+  const html = beforeGameWidgets();
   const count = (text: string) => html.split(text).length - 1;
 
   it("shows the NBA fixtures' clocks in both modes, and nothing for MLB", () => {
@@ -465,5 +474,23 @@ describe("playground fan pack player card", () => {
     expect(count('class="fh-PlayerCard"')).toBe(6);
     expect(count('class="fh-PlayerCardPhoto" data-fallback=""')).toBe(4);
     expect(count('class="fh-PlayerCardStatList"')).toBe(6);
+  });
+});
+
+describe("playground fan pack game widget", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+  const start = html.indexOf('data-demo-game-widget="light"');
+  const widgets = html.slice(start);
+
+  it("shows each status in both modes, then the live game at each density", () => {
+    expect(count('class="fh-GameWidget"')).toBe(11);
+    for (const density of ["glance", "default", "analyst"]) {
+      expect(widgets).toContain(`data-density="${density}"`);
+    }
+    expect(count('class="fh-GameWidgetStart"')).toBe(2);
+    // Live MLB and NBA in two modes, plus the three densities.
+    expect(count('class="fh-GameWidgetSituation"')).toBe(7);
+    expect(widgets).toContain("Fri 11:05 PM");
   });
 });
