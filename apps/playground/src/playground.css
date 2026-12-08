@@ -1,4 +1,12 @@
 /* Demo styling for unstyled primitives; components ship their own later. */
+
+/* ui-sdk's web.css sets `color-scheme: light dark` on :root, which turns the
+   page margin and scrollbars dark in OS dark mode around the light root theme.
+   The playground's light and dark panels set their own scheme (Radix). */
+:root {
+  color-scheme: normal;
+}
+
 .demo-change {
   border-radius: 4px;
   padding: 0 4px;
