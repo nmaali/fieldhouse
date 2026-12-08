@@ -17,4 +17,5 @@ export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
 export * from "./mlb/index.js";
 export * from "./nba/index.js";
 export { PlayByPlay, type PlayByPlayProps } from "./play-by-play.js";
+export { PlayerCard, type PlayerCardProps } from "./player-card.js";
 export { Standings, type StandingsProps } from "./standings.js";

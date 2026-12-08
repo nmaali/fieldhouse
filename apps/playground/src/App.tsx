@@ -1,4 +1,5 @@
 import {
+  type BoxScoreLines,
   GAME_STATUSES,
   type Game,
   type Play,
@@ -16,6 +17,7 @@ import {
   GameClockDisplay,
   LiveShotChart,
   PlayByPlay,
+  PlayerCard,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
@@ -1144,6 +1146,112 @@ const PLAYER_NAMES = new Map(
   [...mlbPlayers, ...nbaPlayers].map((p) => [p.id, p.name]),
 );
 
+/** Each live game's home side's first box-score line, as a player card. */
+interface PlayerCardCase {
+  readonly adapter: SportAdapter<unknown>;
+  readonly game: Game<unknown>;
+  readonly players: readonly Player[];
+  readonly lines: BoxScoreLines;
+  /** The key stats to show. */
+  readonly keys: readonly string[];
+}
+const PLAYER_CARD_CASES: readonly PlayerCardCase[] = [
+  {
+    adapter: mlb,
+    game: mlbGames.live,
+    players: mlbPlayers,
+    lines: mlbBoxScores.live,
+    keys: ["batting.h", "batting.hr", "batting.rbi", "batting.bb"],
+  },
+  {
+    adapter: nba,
+    game: nbaGames.live,
+    players: nbaPlayers,
+    lines: nbaBoxScores.live,
+    keys: ["box.pts", "box.reb", "box.ast", "shooting.fg_pct"],
+  },
+];
+const PLAYER_CARDS = PLAYER_CARD_CASES.flatMap(
+  ({ adapter, game, players, lines, keys }) => {
+    const line = lines.home[0];
+    const player = players.find((p) => p.id === line?.playerId);
+    return player && line
+      ? [{ adapter, game, player, stats: line.stats, keys }]
+      : [];
+  },
+);
+
+function PlayerCardDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5" style={{ width: 380 }}>
+        {PLAYER_CARDS.map(({ adapter, game, player, stats, keys }, i) => (
+          <div key={player.id} data-demo-player-card={player.id}>
+            <PlayerCard
+              adapter={adapter}
+              player={player}
+              team={game.home}
+              stats={stats}
+              statKeys={keys}
+              // Box-score stats from the live game: hidden with it.
+              gameId={game.id}
+              spoilerLabel={`${game.away.name} at ${game.home.name}`}
+              photo={
+                i === 0 ? <img src={PLACEHOLDER_PHOTO} alt="" /> : undefined
+              }
+            />
+          </div>
+        ))}
+        {SEASON_PLAYER && (
+          <PlayerCard
+            adapter={mlb}
+            player={SEASON_PLAYER}
+            team={mlbGames.live.home}
+            // Season stats: no game, so nothing to hide.
+            stats={{
+              "batting.avg": 0.287,
+              "batting.hr": 14,
+              "batting.ops": 0.812,
+            }}
+          />
+        )}
+      </Flex>
+    </Theme>
+  );
+}
+
+const SEASON_PLAYER = mlbPlayers.find(
+  (p) => p.teamId === mlbGames.live.home.id && p.position === "CF",
+);
+
+/** A plain silhouette, drawn here: Fieldhouse ships no player photos. */
+const PLACEHOLDER_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#8b8d98"/><circle cx="32" cy="24" r="12" fill="#e0e1e6"/><path d="M10 64c2-14 11-22 22-22s20 8 22 22z" fill="#e0e1e6"/></svg>',
+)}`;
+
+function PlayerCardSection() {
+  return (
+    <SportsProvider>
+      <FreshGames live={PLAYER_CARDS.map((c) => c.game.id)} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Player card</Heading>
+        <Text size="2" color="gray">
+          Live box-score stats (hidden with their game), then season stats. The
+          first photo is the app&apos;s; the rest fall back to initials.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <PlayerCardDemo appearance="light" />
+        <PlayerCardDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 function FixtureListDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
@@ -2017,6 +2125,7 @@ export function App() {
       <StandingsSection />
       <FormGuideSection />
       <FixtureListSection />
+      <PlayerCardSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
