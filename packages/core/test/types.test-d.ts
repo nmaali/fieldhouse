@@ -3,6 +3,7 @@ import type {
   BoxScoreLines,
   Game,
   GameStatus,
+  PitchEvent,
   Player,
   StatLine,
   Team,
@@ -47,6 +48,17 @@ describe("StatLine", () => {
     expectTypeOf<BoxScoreLines>().toEqualTypeOf<{
       readonly away: readonly StatLine[];
       readonly home: readonly StatLine[];
+    }>();
+  });
+});
+
+describe("PitchEvent", () => {
+  it("is one pitch as shown: its result in words, its call, and optional type and speed", () => {
+    expectTypeOf<PitchEvent>().toEqualTypeOf<{
+      readonly result: string;
+      readonly call: "ball" | "strike" | "in-play" | "hit-by-pitch";
+      readonly type?: string;
+      readonly speed?: string;
     }>();
   });
 });

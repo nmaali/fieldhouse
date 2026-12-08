@@ -48,6 +48,24 @@ export interface BoxScoreLines {
   readonly home: readonly StatLine[];
 }
 
+/**
+ * One pitch of an at-bat, as a pitch sequence shows it. The text is
+ * display-ready, so apps word and localize it ("Called strike", "94 mph").
+ */
+export interface PitchEvent {
+  /** What happened, e.g. "Ball", "Called strike", "Foul", "In play, out". */
+  readonly result: string;
+  /**
+   * What the pitch counts as: a ball, a strike (fouls included), or neither
+   * because it ended the at-bat by being put in play or hitting the batter.
+   */
+  readonly call: "ball" | "strike" | "in-play" | "hit-by-pitch";
+  /** The pitch type as shown, e.g. "Slider". */
+  readonly type?: string;
+  /** The speed as shown, with its unit, e.g. "94 mph". */
+  readonly speed?: string;
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

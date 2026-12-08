@@ -1,5 +1,6 @@
 import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
 import {
+  AtBat,
   BonusIndicator,
   BoxScore,
   CountIndicator,
@@ -11,6 +12,7 @@ import {
   league,
   mlbBoxScores,
   mlbGames,
+  mlbPitches,
   mlbPlayers,
   nbaBoxScores,
   nbaGames,
@@ -816,6 +818,71 @@ function BoxScoreSection() {
   );
 }
 
+const AT_BATS = [
+  { label: "Full count", game: mlbGames.live, pitches: mlbPitches.live },
+  {
+    label: "Extra innings",
+    game: mlbGames.extraInnings,
+    pitches: mlbPitches.extraInnings,
+  },
+] as const;
+
+function AtBatDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="5" p="5" style={{ minWidth: 280 }}>
+        {AT_BATS.map(({ label, game, pitches }) => (
+          <Flex
+            key={game.id}
+            direction="column"
+            gap="2"
+            data-game-theme={game.id}
+            data-demo-at-bat={game.id}
+          >
+            <Text size="1" color="gray">
+              {label}
+            </Text>
+            <CountIndicator
+              adapter={mlb}
+              state={game.state}
+              gameId={game.id}
+              spoilerLabel={`${game.away.name} at ${game.home.name}`}
+            />
+            <AtBat
+              adapter={mlb}
+              game={game}
+              players={mlbPlayers}
+              pitches={pitches}
+            />
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function AtBatSection() {
+  const css = useMemo(() => gameThemeCss(AT_BATS.map((a) => a.game)), []);
+  return (
+    <SportsProvider>
+      <FreshGames live={AT_BATS.map((a) => a.game.id)} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: At bat</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <AtBatDemo appearance="light" />
+        <AtBatDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 /** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
 export const ROSTER_SLOTS: readonly LineupSlot[] = [
   { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
@@ -1591,6 +1658,7 @@ export function App() {
       <BonusRunSection />
       <ClockDisplaySection />
       <BoxScoreSection />
+      <AtBatSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
