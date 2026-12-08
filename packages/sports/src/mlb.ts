@@ -4,6 +4,7 @@ import type {
   SportAdapter,
   StatDefinition,
 } from "./adapter.js";
+import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of a baseball game. */
 export interface MlbState {
@@ -34,15 +35,6 @@ export interface MlbState {
 }
 
 const REGULATION = 9;
-
-function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13;
-  const suffix = teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
-  return `${n}${suffix}`;
-}
-
-const plural = (n: number, one: string, other: string) =>
-  `${n} ${n === 1 ? one : other}`;
 
 function describeRunners({
   first,
@@ -132,6 +124,7 @@ export const mlb: SportAdapter<MlbState> = {
     extraName: "extra innings",
   },
   clock: null,
+  readClock: () => null,
 
   period: (s) => ({
     number: s.inning,
@@ -176,7 +169,12 @@ export const mlb: SportAdapter<MlbState> = {
         ],
       };
     };
-    return { away: side("away"), home: side("home"), totalLabel: "R" };
+    return {
+      away: side("away"),
+      home: side("home"),
+      columns: Array.from({ length: columns }, (_, i) => String(i + 1)),
+      totalLabel: "R",
+    };
   },
 
   situation(s) {

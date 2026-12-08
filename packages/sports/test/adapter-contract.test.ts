@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { mlb, type SportAdapter } from "../src/index.ts";
+import { mlb, nba, type SportAdapter } from "../src/index.ts";
 
 // Invariants every adapter must hold, so components can rely on them
 // without knowing the sport. Add each new adapter here.
-const adapters: readonly SportAdapter<never>[] = [mlb as SportAdapter<never>];
+const adapters: readonly SportAdapter<never>[] = [
+  mlb as SportAdapter<never>,
+  nba as SportAdapter<never>,
+];
 
 describe.each(adapters.map((a) => [a.id, a] as const))(
   "%s adapter contract",

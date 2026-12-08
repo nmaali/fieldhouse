@@ -1,10 +1,12 @@
 export type {
   ClockModel,
+  ClockReading,
   PeriodModel,
   PeriodPosition,
   Position,
   ScoreExtra,
   ScoreParts,
+  Side,
   SideScore,
   SituationItem,
   SportAdapter,
@@ -14,3 +16,4 @@ export type {
 } from "./adapter.js";
 export { formatStat } from "./format-stat.js";
 export { type MlbState, mlb } from "./mlb.js";
+export { type NbaState, nba } from "./nba.js";

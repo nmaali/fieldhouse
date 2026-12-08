@@ -34,6 +34,7 @@ describe("mlb periods", () => {
 
   it("has no game clock", () => {
     expect(mlb.clock).toBeNull();
+    expect(mlb.readClock(state())).toBeNull();
   });
 
   it("reports the current period and segment", () => {
@@ -93,6 +94,24 @@ describe("mlb formatScore", () => {
     ]);
     expect(score.home.extras.map((e) => e.value)).toEqual([3, 1]);
     expect(score.totalLabel).toBe("R");
+  });
+
+  it("labels inning columns by number, extra innings included", () => {
+    expect(mlb.formatScore(state()).columns).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+    ]);
+    const runs = Array.from({ length: 10 }, () => ({ away: 0, home: 0 }));
+    expect(mlb.formatScore(state({ inning: 10, runs })).columns.at(-1)).toBe(
+      "10",
+    );
   });
 
   it("always shows nine inning columns, leaving unplayed innings empty", () => {
