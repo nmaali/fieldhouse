@@ -14,6 +14,10 @@ This repository uses TStack: a small harness for disciplined agentic software de
 
 Fieldhouse is a public sports UI library: a Radix Themes fork with sport adapters, live-data primitives and component packs, MLB and NBA first, web then React Native. Start with `docs/context.md` and the ADRs in `docs/adr/` (0001–0008 record the founding decisions).
 
+## ui-sdk
+
+The playground (`apps/playground`) uses ui-sdk. Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+
 ## Source of Truth
 
 - GitHub Issues hold specs, tasks, and acceptance criteria.
