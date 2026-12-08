@@ -26,7 +26,7 @@ export const nbaGames: Readonly<
     state: null,
   },
 
-  /** 5:32 left in the 3rd; the home side is on a 10-2 run with the ball. */
+  /** 5:32 left in the 3rd; the home side is on a 10–2 run with the ball. */
   live: {
     id: "nba-live",
     sport: "nba",

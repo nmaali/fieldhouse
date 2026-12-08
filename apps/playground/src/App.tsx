@@ -1,5 +1,10 @@
 import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
-import { CountIndicator, Diamond } from "@fieldhouse/fan";
+import {
+  BonusIndicator,
+  CountIndicator,
+  Diamond,
+  RunCallout,
+} from "@fieldhouse/fan";
 import {
   league,
   mlbGames,
@@ -47,7 +52,13 @@ import {
   toAccentCss,
   toMatchupCss,
 } from "@fieldhouse/tokens";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { Lineup, LineupSlot } from "./spikes/lineup.js";
 import { RosterBuilderDemo } from "./spikes/roster-builder-demo.js";
 import { inventedStat } from "./stats.js";
@@ -481,6 +492,103 @@ function CountDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+/** The live NBA fixture with a new id and its state changed, for demos. */
+function liveNbaVariant(id: string, change: Partial<NbaState>): Game<NbaState> {
+  const game = nbaGames.live;
+  return { ...game, id, state: game.state && { ...game.state, ...change } };
+}
+
+/**
+ * Fan pack: bonus and run for NBA games. Live (home in the bonus, 10–2 run);
+ * both teams in the bonus with the away side on a 12–0 run; the same data
+ * gone stale; and overtime, with neither. MLB has neither, so it renders nothing.
+ */
+const BONUS_RUN_GAMES = [
+  { label: "Live", game: nbaGames.live },
+  {
+    label: "Away run",
+    game: liveNbaVariant("nba-away-run", {
+      bonus: { away: true, home: true },
+      run: { side: "away", for: 12, against: 0 },
+    }),
+  },
+  { label: "Stale", game: liveNbaVariant("nba-stale", {}) },
+  { label: "Neither", game: nbaGames.overtime },
+] as const;
+
+/** The bonus-and-run games kept fresh; "Stale" is left out on purpose. */
+const FRESH_BONUS_RUN = BONUS_RUN_GAMES.filter((g) => g.label !== "Stale").map(
+  (g) => g.game.id,
+);
+
+function FreshBonusRunData() {
+  const freshness = useFreshnessStore();
+  useEffect(() => {
+    const tick = () => {
+      for (const id of FRESH_BONUS_RUN) freshness.update(id);
+    };
+    tick();
+    const id = setInterval(tick, 5000);
+    return () => clearInterval(id);
+  }, [freshness]);
+  return null;
+}
+
+function BonusRunDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="4" p="5">
+        {BONUS_RUN_GAMES.map(({ label, game }) => (
+          <Flex
+            key={game.id}
+            direction="column"
+            gap="1"
+            data-game-theme={game.id}
+            data-demo-bonus-run={game.id}
+          >
+            <Text size="1" color="gray">
+              {label}
+            </Text>
+            {(["away", "home"] as const).map((side) => (
+              <Flex key={side} gap="2" align="center">
+                <Text size="2" weight="bold" style={{ minWidth: "3ch" }}>
+                  {game[side].code}
+                </Text>
+                <BonusIndicator adapter={nba} game={game} side={side} />
+              </Flex>
+            ))}
+            <RunCallout adapter={nba} game={game} />
+          </Flex>
+        ))}
+        <RunCallout adapter={mlb} game={mlbGames.live} />
+        <BonusIndicator adapter={mlb} game={mlbGames.live} side="home" />
+      </Flex>
+    </Theme>
+  );
+}
+
+function BonusRunSection() {
+  const css = useMemo(
+    () => gameThemeCss(BONUS_RUN_GAMES.map((g) => g.game)),
+    [],
+  );
+  return (
+    <SportsProvider>
+      <FreshBonusRunData />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Bonus and Run</Heading>
+        <HideScoresToggle />
+      </Flex>
+      <Flex wrap="wrap">
+        <BonusRunDemo appearance="light" />
+        <BonusRunDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 /** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
 export const ROSTER_SLOTS: readonly LineupSlot[] = [
   { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
@@ -674,6 +782,7 @@ function MatchCardDemo({ appearance }: { appearance: Appearance }) {
 
 /** Hides every score in this provider, to show the spoiler treatment on match cards. */
 function HideScoresToggle() {
+  const id = useId();
   const spoilers = useSpoilerStore();
   const hidden = useSyncExternalStore(
     spoilers.subscribe,
@@ -683,13 +792,13 @@ function HideScoresToggle() {
   return (
     <Flex gap="2" align="center">
       <Checkbox
-        id="hide-match-scores"
+        id={id}
         checked={hidden}
         onCheckedChange={(checked) =>
           spoilers.setMode(checked === true ? "hidden" : "revealed")
         }
       />
-      <Text as="label" size="2" htmlFor="hide-match-scores">
+      <Text as="label" size="2" htmlFor={id}>
         Hide scores
       </Text>
     </Flex>
@@ -1252,6 +1361,7 @@ export function App() {
         <CountDemo appearance="light" />
         <CountDemo appearance="dark" />
       </Flex>
+      <BonusRunSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
