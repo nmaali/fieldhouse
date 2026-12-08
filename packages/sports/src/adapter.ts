@@ -9,6 +9,8 @@ export interface SportAdapter<State> {
   readonly periods: PeriodModel;
   /** The game clock, or `null` for clockless sports such as baseball. */
   readonly clock: ClockModel | null;
+  /** The clock right now, or `null` for clockless sports. */
+  readClock(state: State): ClockReading | null;
   /** Where the game is: period number, segment and whether it is extra. */
   period(state: State): PeriodPosition;
   /** The period as text: "Top 3" (short) or "Top of the 3rd" (long). */
@@ -52,9 +54,24 @@ export interface ClockModel {
   readonly shotClockSeconds: number | null;
 }
 
+/** A clock as the latest update left it; components tick it between updates. */
+export interface ClockReading {
+  /** Game clock, in seconds (remaining when counting down). */
+  readonly seconds: number;
+  /** False during stoppages: fouls, timeouts, the end of a period. */
+  readonly running: boolean;
+  /** Shot or play clock in seconds, or `null` when it is off. */
+  readonly shotClock: number | null;
+}
+
+/** Which team an item belongs to. */
+export type Side = "home" | "away";
+
 export interface ScoreParts {
   readonly home: SideScore;
   readonly away: SideScore;
+  /** Heading for each `byPeriod` column: "1"–"9" and "10"; "1"–"4" and "OT". */
+  readonly columns: readonly string[];
   /** Column heading for the total: "R" for runs, "T" for points. */
   readonly totalLabel: string;
 }
@@ -80,6 +97,8 @@ export interface SituationItem {
   readonly value: string;
   /** Full text for screen readers, e.g. "3 balls, 2 strikes". */
   readonly description: string;
+  /** Set when the item belongs to one team, e.g. its fouls or timeouts. */
+  readonly side?: Side;
   /** Set when the item is a player; components resolve the name. */
   readonly playerId?: string;
 }
