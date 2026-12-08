@@ -272,7 +272,8 @@ describe("playground fan pack count", () => {
 
   it("shows the MLB fixtures' counts in words and marks, in both modes, and nothing for NBA", () => {
     const count = (text: string) => html.split(text).length - 1;
-    expect(count('class="fh-CountIndicator"')).toBe(4);
+    // 4 in the count demo (NBA games render none), 4 beside the at-bats.
+    expect(count('class="fh-CountIndicator"')).toBe(8);
     expect(count("data-demo-count=")).toBe(4);
     expect(html).toMatch(/\d+ balls?, \d+ strikes?, \d+ outs?/);
   });
@@ -354,5 +355,24 @@ describe("playground fan pack box score", () => {
     expect(box.indexOf("rt-LineScoreTable")).toBeLessThan(
       box.indexOf('role="grid"'),
     );
+  });
+});
+
+describe("playground fan pack at bat", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows both live MLB at-bats in both modes, with the batter and pitcher named", () => {
+    expect(count('data-demo-at-bat="')).toBe(4);
+    expect(count('class="fh-AtBat"')).toBe(4);
+    expect(count('<dt class="fh-AtBatRole">At bat</dt>')).toBe(4);
+    expect(count('<dt class="fh-AtBatRole">Pitching</dt>')).toBe(4);
+  });
+
+  it("lists each at-bat's pitches in order: seven at full count, one in extra innings", () => {
+    // Per mode: 7 + 1 pitches.
+    expect(count('class="fh-AtBatPitch"')).toBe(16);
+    expect(count(">Called strike<")).toBe(2);
+    expect(count(">Foul<")).toBe(6);
   });
 });

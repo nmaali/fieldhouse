@@ -6,9 +6,11 @@ import {
   createFreshnessStore,
   createSpoilerStore,
   type Game,
+  type PitchEvent,
   type Player,
 } from "@fieldhouse/core";
 import {
+  AtBat,
   BonusIndicator,
   BoxScore,
   CountIndicator,
@@ -19,6 +21,7 @@ import {
 import {
   mlbBoxScores,
   mlbGames,
+  mlbPitches,
   mlbPlayers,
   nbaBoxScores,
   nbaGames,
@@ -57,6 +60,7 @@ export const PACK = {
   "fh-RunCallout": { whileHidden: "nothing" },
   "fh-GameClockDisplay": { whileHidden: "shown" },
   "fh-BoxScore": { whileHidden: "reveal" },
+  "fh-AtBat": { whileHidden: "reveal" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -69,6 +73,8 @@ interface SportCase<S> {
   readonly players: readonly Player[];
   /** Box-score lines for the live and final games. */
   readonly lines: Record<"live" | "final", BoxScoreLines>;
+  /** The live game's current at-bat, for sports that have one. */
+  readonly pitches: readonly PitchEvent[];
   /**
    * The PACK components this sport's live and final fixtures show. Each draws
    * from the adapter (an optional member or its situation), so the other
@@ -124,6 +130,12 @@ function Components<S>({
         game={game}
         lines={lines}
         players={sport.players}
+      />
+      <AtBat
+        adapter={sport.adapter}
+        game={game}
+        players={sport.players}
+        pitches={sport.pitches}
       />
       <StatTable
         adapter={sport.adapter}
@@ -202,8 +214,10 @@ export const SPORTS: readonly SportRun[] = [
     final: mlbGames.final,
     players: mlbPlayers,
     lines: mlbBoxScores,
+    pitches: mlbPitches.live,
+    // The at-bat ends with the game, so the final fixture has none.
     pack: {
-      live: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore"],
+      live: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore", "fh-AtBat"],
       final: ["fh-CountIndicator", "fh-Diamond", "fh-BoxScore"],
     },
   }),
@@ -214,6 +228,7 @@ export const SPORTS: readonly SportRun[] = [
     final: nbaGames.final,
     players: nbaPlayers,
     lines: nbaBoxScores,
+    pitches: [],
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {

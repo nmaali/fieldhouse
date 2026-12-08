@@ -267,3 +267,115 @@
   text-transform: uppercase;
   color: var(--gray-11);
 }
+
+/* AtBat: batter and pitcher on their team's side (team accent on the role
+   label), then the pitches as a numbered list. Each pitch's number sits in a
+   chip in the ball or strike token's color; the result in words is the cue,
+   the color only a second one. Text holds step 11 or 12 for AA contrast. */
+.fh-AtBatShield {
+  display: block;
+}
+
+.fh-AtBat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  color: var(--gray-12);
+}
+
+.fh-AtBatNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+
+.fh-AtBatMatchup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fh-density-gap, var(--space-3));
+  margin: 0;
+}
+
+.fh-AtBatPlayer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fh-AtBatRole {
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+.fh-AtBatPlayer[data-side] .fh-AtBatRole {
+  color: var(--accent-11);
+}
+
+.fh-AtBatName {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.fh-AtBatEmpty {
+  margin: 0;
+  color: var(--gray-11);
+}
+
+.fh-AtBatPitches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fh-AtBatPitch {
+  --fh-pitch-color: var(--gray-9);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.fh-AtBatPitch[data-call="ball"] {
+  --fh-pitch-color: var(--fh-sports-baseball-ball, var(--gray-9));
+}
+.fh-AtBatPitch[data-call="strike"] {
+  --fh-pitch-color: var(--fh-sports-baseball-strike, var(--gray-9));
+}
+
+.fh-AtBatPitchNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--fh-pitch-color);
+  font-family: var(--fh-font-family-clock, var(--default-font-family));
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-12);
+}
+
+.fh-AtBatPitchResult {
+  font-weight: var(--font-weight-medium);
+}
+
+.fh-AtBatPitchDetail {
+  color: var(--gray-11);
+}
+
+/* Stale or reconnecting: pitch colors drop to gray. */
+.fh-AtBat:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-AtBatPitch {
+  --fh-pitch-color: var(--gray-8);
+}
