@@ -1,4 +1,4 @@
-import { league, mlbGames, nbaGames } from "@fieldhouse/league";
+import { league, mlbGames, nbaGames, nbaPlayers } from "@fieldhouse/league";
 import { mlb, nba } from "@fieldhouse/sports";
 import {
   Badge,
@@ -19,6 +19,8 @@ import {
   useFreshnessStore,
   useSpoilerStore,
   ValueChange,
+  VirtualTable,
+  type VirtualTableColumn,
 } from "@fieldhouse/themes";
 import {
   type AwayColor,
@@ -423,6 +425,99 @@ function ClockDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
+interface LeaderRow {
+  id: string;
+  name: string;
+  team: string;
+  pts: number;
+  reb: number;
+  ast: number;
+  fgPct: number;
+}
+
+/** Invented season averages for the league's NBA players. */
+const LEADERS: LeaderRow[] = nbaPlayers.map((player, i) => ({
+  id: player.id,
+  name: player.name,
+  team: player.teamId.toUpperCase(),
+  pts: ((i * 37) % 300) / 10,
+  reb: ((i * 13) % 120) / 10,
+  ast: ((i * 7) % 90) / 10,
+  fgPct: 0.38 + ((i * 11) % 20) / 100,
+}));
+
+const LEADER_COLUMNS: VirtualTableColumn<LeaderRow>[] = [
+  {
+    key: "name",
+    header: "Player",
+    cell: (r) => r.name,
+    sortValue: (r) => r.name,
+    defaultDirection: "ascending",
+    width: 180,
+  },
+  { key: "rank", header: "#", cell: (_r, { rank }) => rank ?? "–", width: 48 },
+  {
+    key: "team",
+    header: "Team",
+    cell: (r) => r.team,
+    sortValue: (r) => r.team,
+    defaultDirection: "ascending",
+    width: 72,
+  },
+  {
+    key: "pts",
+    header: "PTS",
+    cell: (r) => r.pts.toFixed(1),
+    sortValue: (r) => r.pts,
+    width: 72,
+  },
+  {
+    key: "reb",
+    header: "REB",
+    cell: (r) => r.reb.toFixed(1),
+    sortValue: (r) => r.reb,
+    width: 72,
+  },
+  {
+    key: "ast",
+    header: "AST",
+    cell: (r) => r.ast.toFixed(1),
+    sortValue: (r) => r.ast,
+    width: 72,
+  },
+  {
+    key: "fg",
+    header: "FG%",
+    cell: (r) => `${(r.fgPct * 100).toFixed(1)}%`,
+    sortValue: (r) => r.fgPct,
+    width: 80,
+  },
+];
+
+/** A virtualized NBA leaderboard: sort, pick columns, move with the keyboard. */
+function LeaderboardDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5" className="demo-table">
+        <VirtualTable.Root
+          rows={LEADERS}
+          rowKey={(r) => r.id}
+          columns={LEADER_COLUMNS}
+          defaultSort={{ key: "pts", direction: "descending" }}
+        >
+          <VirtualTable.ColumnPicker />
+          <VirtualTable.Grid
+            aria-label={`NBA leaders (${appearance})`}
+            height={320}
+            rowHeight={32}
+            style={{ width: 360 }}
+          />
+        </VirtualTable.Root>
+      </Flex>
+    </Theme>
+  );
+}
+
 /** Invented results for the spoiler demo. */
 export const DEMO_GAMES = [
   { id: "demo-1", away: "NGO", home: "HBG", score: [2, 3] },
@@ -572,6 +667,14 @@ export function App() {
       <Flex wrap="wrap">
         <ChangeDemo appearance="light" />
         <ChangeDemo appearance="dark" />
+      </Flex>
+
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Virtual table</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <LeaderboardDemo appearance="light" />
+        <LeaderboardDemo appearance="dark" />
       </Flex>
 
       <Flex direction="column" gap="2" p="5" pb="0">
