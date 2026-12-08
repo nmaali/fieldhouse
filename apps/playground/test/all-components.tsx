@@ -25,14 +25,18 @@ import {
   GameClockDisplay,
   GameWidget,
   LiveShotChart,
+  MatchupScore,
   PlayByPlay,
   PlayerCard,
+  ProjectionCell,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
 import {
+  type FantasyFixture,
   league,
   mlbBoxScores,
+  mlbFantasy,
   mlbForm,
   mlbGames,
   mlbPitches,
@@ -40,6 +44,7 @@ import {
   mlbPlays,
   mlbStandings,
   nbaBoxScores,
+  nbaFantasy,
   nbaForm,
   nbaGames,
   nbaPlayers,
@@ -76,7 +81,8 @@ export type Appearance = (typeof APPEARANCES)[number];
  * "shown" stays, as it carries no score or result, or (FormGuide) hides
  * each result behind its own reveal button; "cards" stays and shows one
  * reveal button for its outcome-bearing part: each game's card in a list,
- * a player card's live stats, or a game widget's scorebug.
+ * a player card's live stats, a game widget's scorebug, a fantasy
+ * matchup's score, or a projection cell's points.
  */
 export const PACK = {
   "fh-CountIndicator": { whileHidden: "reveal" },
@@ -93,6 +99,8 @@ export const PACK = {
   "fh-FixtureList": { whileHidden: "cards" },
   "fh-PlayerCard": { whileHidden: "cards" },
   "fh-GameWidget": { whileHidden: "cards" },
+  "fh-MatchupScore": { whileHidden: "cards" },
+  "fh-ProjectionCell": { whileHidden: "cards" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -116,6 +124,8 @@ interface SportCase<S> {
   readonly standings: readonly StandingsRow[];
   /** Each team's recent results, by team id. */
   readonly form: Readonly<Record<string, readonly TeamResult[]>>;
+  /** A fantasy matchup whose starters play in the fixture games. */
+  readonly fantasy: FantasyFixture;
   /** The live and final games' plays. */
   readonly plays: Record<"live" | "final", readonly Play[]>;
   /**
@@ -146,6 +156,10 @@ function Components<S>({
   const stats = sport.adapter.statCatalog.slice(0, 6);
   // The home side's first box-score line: a player card with game stats.
   const star = sport.players.find((p) => p.id === lines.home[0]?.playerId);
+  // A fantasy starter playing in this game, with points so far.
+  const projection = sport.fantasy.projections.find(
+    (p) => p.gameId === game.id && p.points !== undefined,
+  );
   return (
     <>
       <TeamCrest team={game.home} />
@@ -208,6 +222,19 @@ function Components<S>({
         />
       )}
       <GameWidget adapter={sport.adapter} game={game} announce={false} />
+      <MatchupScore
+        teams={sport.fantasy.teams}
+        // Only this game's starters: the scene keeps no other game fresh.
+        projections={sport.fantasy.projections.filter(
+          (p) => p.gameId === game.id,
+        )}
+      />
+      {projection && (
+        <ProjectionCell
+          projection={projection}
+          spoilerLabel={`${game.away.name} at ${game.home.name}`}
+        />
+      )}
       <FixtureList
         fixtures={[fixture(sport.adapter, game)]}
         timeZone="UTC"
@@ -314,6 +341,7 @@ export const SPORTS: readonly SportRun[] = [
     plays: mlbPlays,
     standings: mlbStandings,
     form: mlbForm,
+    fantasy: mlbFantasy,
     // The at-bat ends with the game, so the final fixture has none.
     pack: {
       live: [
@@ -327,6 +355,8 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FixtureList",
         "fh-PlayerCard",
         "fh-GameWidget",
+        "fh-MatchupScore",
+        "fh-ProjectionCell",
       ],
       final: [
         "fh-CountIndicator",
@@ -338,6 +368,8 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FixtureList",
         "fh-PlayerCard",
         "fh-GameWidget",
+        "fh-MatchupScore",
+        "fh-ProjectionCell",
       ],
     },
   }),
@@ -353,6 +385,7 @@ export const SPORTS: readonly SportRun[] = [
     plays: nbaPlays,
     standings: nbaStandings,
     form: nbaForm,
+    fantasy: nbaFantasy,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
@@ -368,6 +401,8 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FixtureList",
         "fh-PlayerCard",
         "fh-GameWidget",
+        "fh-MatchupScore",
+        "fh-ProjectionCell",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -379,6 +414,8 @@ export const SPORTS: readonly SportRun[] = [
         "fh-FixtureList",
         "fh-PlayerCard",
         "fh-GameWidget",
+        "fh-MatchupScore",
+        "fh-ProjectionCell",
       ],
     },
   }),

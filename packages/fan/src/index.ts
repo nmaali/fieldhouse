@@ -19,8 +19,17 @@ export {
   type GameWidgetProps,
 } from "./game-widget.js";
 export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
+export {
+  MatchupScore,
+  type MatchupScoreProps,
+  type MatchupTeam,
+} from "./matchup-score.js";
 export * from "./mlb/index.js";
 export * from "./nba/index.js";
 export { PlayByPlay, type PlayByPlayProps } from "./play-by-play.js";
 export { PlayerCard, type PlayerCardProps } from "./player-card.js";
+export {
+  ProjectionCell,
+  type ProjectionCellProps,
+} from "./projection-cell.js";
 export { Standings, type StandingsProps } from "./standings.js";

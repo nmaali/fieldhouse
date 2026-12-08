@@ -1,19 +1,9 @@
 // Spike (#68): lineup rules as plain data and functions, no DOM, no React.
 // Per #68's proposal: the adapter supplies positions, the app supplies the
 // slot setup (fantasy leagues vary), and this logic decides eligibility.
-import type { Player } from "@fieldhouse/core";
+import type { LineupSlot, Player } from "@fieldhouse/core";
 
-export interface LineupSlot {
-  readonly id: string;
-  /** Short label, e.g. "SS" or "UTIL". */
-  readonly label: string;
-  /** Full name for screen readers, e.g. "Shortstop". */
-  readonly name: string;
-  /** Position codes this slot takes; `"*"` takes any player. */
-  readonly accepts: readonly string[];
-  /** Players it holds. Starting slots hold 1. */
-  readonly capacity: number;
-}
+export type { LineupSlot };
 
 /** Lineup as player ids by slot id, the shape ui-sdk's transfer keeps. */
 export type Lineup = Record<string, string[]>;

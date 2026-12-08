@@ -1015,3 +1015,131 @@
 .fh-GameWidgetSituation[data-stale] .fh-GameWidgetPicture {
   opacity: 0.6;
 }
+
+/* ProjectionCell: points, then the projection smaller and quieter, on one
+   line. Sized from the density font size. */
+.fh-ProjectionCell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  font-variant-numeric: tabular-nums;
+}
+
+.fh-ProjectionCellPoints {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 4ch;
+  font-weight: var(--font-weight-bold);
+  color: var(--gray-12);
+}
+
+.fh-ProjectionCellPoints[data-empty] {
+  color: var(--gray-11);
+}
+
+.fh-ProjectionCellPoints:is(
+  [data-freshness="stale"],
+  [data-freshness="reconnecting"]
+) {
+  color: var(--gray-11);
+}
+
+.fh-ProjectionCellNote,
+.fh-MatchupScoreNote {
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+
+.fh-ProjectionCellProjected {
+  font-size: max(0.85em, 12px);
+  color: var(--gray-11);
+}
+
+/* MatchupScore: heading, the two teams' points side by side with the lead
+   in words, then both projections. */
+.fh-MatchupScore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-2));
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+
+.fh-MatchupScoreHeading {
+  margin: 0;
+  font-size: 1em;
+  font-weight: var(--font-weight-bold);
+}
+
+.fh-MatchupScoreContent:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+
+.fh-MatchupScoreTeams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fh-MatchupScoreTeam {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
+}
+
+.fh-MatchupScoreTeam[data-leader] {
+  box-shadow: inset 0 0 0 2px var(--gray-a9);
+}
+
+.fh-MatchupScoreName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gray-11);
+}
+
+.fh-MatchupScorePoints {
+  font-size: 1.75em;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--gray-12);
+}
+
+.fh-MatchupScoreBoard:is(
+    [data-freshness="stale"],
+    [data-freshness="reconnecting"]
+  )
+  .fh-MatchupScorePoints {
+  color: var(--gray-11);
+}
+
+.fh-MatchupScoreLead {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.fh-MatchupScoreProjected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: max(0.85em, 12px);
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-11);
+}
+
+.fh-MatchupScoreProjectedLabel {
+  font-weight: var(--font-weight-medium);
+}

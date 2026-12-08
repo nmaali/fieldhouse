@@ -17,14 +17,18 @@ import {
   GameClockDisplay,
   GameWidget,
   LiveShotChart,
+  MatchupScore,
   PlayByPlay,
   PlayerCard,
+  ProjectionCell,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
 import {
+  type FantasyFixture,
   league,
   mlbBoxScores,
+  mlbFantasy,
   mlbForm,
   mlbGames,
   mlbPitches,
@@ -32,6 +36,7 @@ import {
   mlbPlays,
   mlbStandings,
   nbaBoxScores,
+  nbaFantasy,
   nbaForm,
   nbaGames,
   nbaPlayers,
@@ -59,6 +64,7 @@ import {
   SpoilerShield,
   SportsProvider,
   StatTable,
+  Table,
   Tabs,
   TeamCrest,
   Text,
@@ -1477,6 +1483,143 @@ function TickerSection() {
   );
 }
 
+const FANTASY: readonly {
+  readonly sport: string;
+  readonly fixture: FantasyFixture;
+  readonly players: readonly Player[];
+  readonly games: readonly Game<unknown>[];
+}[] = [
+  {
+    sport: "MLB",
+    fixture: mlbFantasy,
+    players: mlbPlayers,
+    games: Object.values(mlbGames),
+  },
+  {
+    sport: "NBA",
+    fixture: nbaFantasy,
+    players: nbaPlayers,
+    games: Object.values(nbaGames),
+  },
+];
+
+/** One fantasy team's starters: slot, player and points against projection. */
+function FantasyRoster({
+  fixture,
+  team,
+  players,
+  games,
+}: {
+  fixture: FantasyFixture;
+  team: FantasyFixture["teams"][number];
+  players: readonly Player[];
+  games: readonly Game<unknown>[];
+}) {
+  const projections = new Map(fixture.projections.map((p) => [p.playerId, p]));
+  return (
+    <Table.Root size="1" variant="surface">
+      <caption className="demo-caption">{team.name}</caption>
+      <Table.Header>
+        <Table.Row>
+          <Table.ColumnHeaderCell>Slot</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell>Player</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell>Points</Table.ColumnHeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {fixture.slots.flatMap((slot) =>
+          (team.lineup[slot.id] ?? []).map((playerId) => {
+            const projection = projections.get(playerId);
+            const game = games.find((g) => g.id === projection?.gameId);
+            return (
+              <Table.Row key={playerId}>
+                <Table.Cell>
+                  <abbr title={slot.name}>{slot.label}</abbr>
+                </Table.Cell>
+                <Table.RowHeaderCell>
+                  {players.find((p) => p.id === playerId)?.name ?? playerId}
+                </Table.RowHeaderCell>
+                <Table.Cell>
+                  {projection && (
+                    <ProjectionCell
+                      projection={projection}
+                      {...(game
+                        ? {
+                            spoilerLabel: `${game.away.name} at ${game.home.name}`,
+                          }
+                        : {})}
+                    />
+                  )}
+                </Table.Cell>
+              </Table.Row>
+            );
+          }),
+        )}
+      </Table.Body>
+    </Table.Root>
+  );
+}
+
+function FantasyDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        gap="5"
+        p="5"
+        style={{ width: 520 }}
+        data-demo-fantasy={appearance}
+      >
+        {FANTASY.map(({ sport, fixture, players, games }) => (
+          <Flex key={sport} direction="column" gap="3">
+            <MatchupScore
+              teams={fixture.teams}
+              projections={fixture.projections}
+              headingLevel={4}
+            />
+            <FantasyRoster
+              fixture={fixture}
+              team={fixture.teams[0]}
+              players={players}
+              games={games}
+            />
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function FantasySection() {
+  const live = FANTASY.flatMap((f) =>
+    f.games.filter((g) => g.status === "live").map((g) => g.id),
+  );
+  const final = FANTASY.flatMap((f) =>
+    f.games.filter((g) => g.status === "final").map((g) => g.id),
+  );
+  return (
+    <SportsProvider>
+      <FreshGames live={live} final={final} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Matchup score and projections</Heading>
+        <Text size="2" color="gray">
+          A head-to-head fantasy matchup per sport, then the first team&apos;s
+          starters with points against projection. Starters come from the
+          scheduled, live and final fixture games.
+        </Text>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <FantasyDemo appearance="light" />
+        <FantasyDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 function FormGuideSection() {
   return (
     <SportsProvider>
@@ -2305,6 +2448,7 @@ export function App() {
       <PlayerCardSection />
       <GameWidgetSection />
       <TickerSection />
+      <FantasySection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

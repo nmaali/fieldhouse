@@ -3,9 +3,12 @@ import type {
   BoxScoreLines,
   Game,
   GameStatus,
+  Lineup,
+  LineupSlot,
   PitchEvent,
   Play,
   Player,
+  Projection,
   Shot,
   StandingsRow,
   StatLine,
@@ -148,5 +151,36 @@ describe("Game", () => {
 
   it("defaults to unknown state", () => {
     expectTypeOf<Game["state"]>().toEqualTypeOf<unknown>();
+  });
+});
+
+describe("LineupSlot", () => {
+  it("names a slot and the adapter positions it takes", () => {
+    expectTypeOf<LineupSlot>().toEqualTypeOf<{
+      readonly id: string;
+      readonly label: string;
+      readonly name: string;
+      readonly accepts: readonly string[];
+      readonly capacity: number;
+    }>();
+  });
+});
+
+describe("Lineup", () => {
+  it("is player ids by slot id, read-only", () => {
+    expectTypeOf<Lineup>().toEqualTypeOf<
+      Readonly<Record<string, readonly string[]>>
+    >();
+  });
+});
+
+describe("Projection", () => {
+  it("gives projected points and, once the game starts, points so far", () => {
+    expectTypeOf<Projection>().toEqualTypeOf<{
+      readonly playerId: string;
+      readonly gameId?: string;
+      readonly projected: number;
+      readonly points?: number;
+    }>();
   });
 });

@@ -1,4 +1,10 @@
 export { mlbBoxScores, nbaBoxScores } from "./box-scores.js";
+export {
+  type FantasyFixture,
+  type FantasyTeam,
+  mlbFantasy,
+  nbaFantasy,
+} from "./fantasy.js";
 export { mlbForm, nbaForm } from "./form.js";
 export { mlbGames } from "./mlb-games.js";
 export { nbaGames } from "./nba-games.js";
