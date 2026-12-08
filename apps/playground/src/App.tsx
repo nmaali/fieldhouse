@@ -10,6 +10,7 @@ import {
   BoxScore,
   CountIndicator,
   Diamond,
+  FormGuide,
   GameClockDisplay,
   LiveShotChart,
   PlayByPlay,
@@ -19,12 +20,14 @@ import {
 import {
   league,
   mlbBoxScores,
+  mlbForm,
   mlbGames,
   mlbPitches,
   mlbPlayers,
   mlbPlays,
   mlbStandings,
   nbaBoxScores,
+  nbaForm,
   nbaGames,
   nbaPlayers,
   nbaPlays,
@@ -1094,6 +1097,58 @@ function StandingsDemo({
   );
 }
 
+/** The MLB live game's teams, then the NBA's. */
+const FORM_TEAMS = [
+  { team: mlbGames.live.away, results: mlbForm },
+  { team: mlbGames.live.home, results: mlbForm },
+  { team: nbaGames.live.away, results: nbaForm },
+  { team: nbaGames.live.home, results: nbaForm },
+] as const;
+
+function FormGuideDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="3" p="5" style={{ minWidth: 260 }}>
+        {FORM_TEAMS.map(({ team, results }) => (
+          <Flex
+            key={team.id}
+            align="center"
+            justify="between"
+            gap="4"
+            data-demo-form-guide={team.id}
+          >
+            <Text size="2" weight="medium">
+              {team.city} {team.name}
+            </Text>
+            <FormGuide
+              team={team}
+              results={results[team.id] ?? []}
+              teams={league}
+            />
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function FormGuideSection() {
+  return (
+    <SportsProvider>
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Form guide</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <HideScoresToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <FormGuideDemo appearance="light" />
+        <FormGuideDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 function StandingsSection() {
   const [pick, setPick] = useState<string>("mlb");
   return (
@@ -1900,6 +1955,7 @@ export function App() {
       <ShotChartSection />
       <PlayByPlaySection />
       <StandingsSection />
+      <FormGuideSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>

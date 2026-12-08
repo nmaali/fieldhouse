@@ -10,6 +10,7 @@ import type {
   StandingsRow,
   StatLine,
   Team,
+  TeamResult,
 } from "../src/index.ts";
 
 describe("Team", () => {
@@ -105,6 +106,19 @@ describe("StandingsRow", () => {
       readonly ties?: number;
       readonly group?: string;
       readonly streak?: string;
+    }>();
+  });
+});
+
+describe("TeamResult", () => {
+  it("is one finished game from a team's side: its game, outcome and optional opponent, venue, score and date", () => {
+    expectTypeOf<TeamResult>().toEqualTypeOf<{
+      readonly gameId: string;
+      readonly outcome: "win" | "loss" | "draw";
+      readonly opponentId?: string;
+      readonly at?: "home" | "away";
+      readonly score?: { readonly for: number; readonly against: number };
+      readonly date?: string;
     }>();
   });
 });

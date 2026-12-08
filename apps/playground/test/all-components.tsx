@@ -11,6 +11,7 @@ import {
   type Player,
   type Shot,
   type StandingsRow,
+  type TeamResult,
 } from "@fieldhouse/core";
 import {
   AtBat,
@@ -18,6 +19,7 @@ import {
   BoxScore,
   CountIndicator,
   Diamond,
+  FormGuide,
   GameClockDisplay,
   LiveShotChart,
   PlayByPlay,
@@ -27,12 +29,14 @@ import {
 import {
   league,
   mlbBoxScores,
+  mlbForm,
   mlbGames,
   mlbPitches,
   mlbPlayers,
   mlbPlays,
   mlbStandings,
   nbaBoxScores,
+  nbaForm,
   nbaGames,
   nbaPlayers,
   nbaPlays,
@@ -63,7 +67,8 @@ export type Appearance = (typeof APPEARANCES)[number];
  * Fan pack components by the class each renders, and what each does while
  * its game is hidden: "reveal" shows a reveal button; "nothing" renders
  * nothing, since a button appearing would itself give its state away;
- * "shown" stays, as it carries no score or result.
+ * "shown" stays, as it carries no score or result, or (FormGuide) hides
+ * each result behind its own reveal button.
  */
 export const PACK = {
   "fh-CountIndicator": { whileHidden: "reveal" },
@@ -76,6 +81,7 @@ export const PACK = {
   "fh-LiveShotChart": { whileHidden: "reveal" },
   "fh-PlayByPlay": { whileHidden: "reveal" },
   "fh-Standings": { whileHidden: "reveal" },
+  "fh-FormGuide": { whileHidden: "shown" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -97,6 +103,8 @@ interface SportCase<S> {
   readonly shots?: Record<"live" | "final", readonly Shot[]>;
   /** The league's standings, counting the live game while it's on. */
   readonly standings: readonly StandingsRow[];
+  /** Each team's recent results, by team id. */
+  readonly form: Readonly<Record<string, readonly TeamResult[]>>;
   /** The live and final games' plays. */
   readonly plays: Record<"live" | "final", readonly Play[]>;
   /**
@@ -166,6 +174,11 @@ function Components<S>({
         pitches={sport.pitches}
       />
       <PlayByPlay game={game} plays={plays} announce={false} />
+      <FormGuide
+        team={game.home}
+        results={sport.form[game.home.id] ?? []}
+        teams={league}
+      />
       <Standings
         teams={league}
         rows={sport.standings}
@@ -261,6 +274,7 @@ export const SPORTS: readonly SportRun[] = [
     pitches: mlbPitches.live,
     plays: mlbPlays,
     standings: mlbStandings,
+    form: mlbForm,
     // The at-bat ends with the game, so the final fixture has none.
     pack: {
       live: [
@@ -270,6 +284,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-AtBat",
         "fh-PlayByPlay",
         "fh-Standings",
+        "fh-FormGuide",
       ],
       final: [
         "fh-CountIndicator",
@@ -277,6 +292,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-BoxScore",
         "fh-PlayByPlay",
         "fh-Standings",
+        "fh-FormGuide",
       ],
     },
   }),
@@ -291,6 +307,7 @@ export const SPORTS: readonly SportRun[] = [
     shots: nbaShots,
     plays: nbaPlays,
     standings: nbaStandings,
+    form: nbaForm,
     // Bonus and run end with the game, so the final fixture shows neither.
     // The clock shows at the final buzzer too ("0.0").
     pack: {
@@ -302,6 +319,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-LiveShotChart",
         "fh-PlayByPlay",
         "fh-Standings",
+        "fh-FormGuide",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -309,6 +327,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-LiveShotChart",
         "fh-PlayByPlay",
         "fh-Standings",
+        "fh-FormGuide",
       ],
     },
   }),
