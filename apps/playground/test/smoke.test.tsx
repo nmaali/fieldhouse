@@ -141,3 +141,22 @@ describe("playground virtual table", () => {
     expect(html.split('aria-sort="descending"').length - 1).toBe(2);
   });
 });
+
+describe("playground team crests", () => {
+  const html = renderToString(<App />);
+
+  it("shows every team's code as a named crest on its own palette, in both modes", () => {
+    for (const team of league) {
+      const name = `aria-label="${team.city} ${team.name}"`;
+      expect(html.split(name).length - 1).toBeGreaterThanOrEqual(2);
+      expect(html).toContain(`--crest-${team.code.toLowerCase()}-9:`);
+    }
+  });
+
+  it("shows an app-supplied logo with the team name as its alt text", () => {
+    const [first] = league;
+    expect(html.split(`alt="${first?.city} ${first?.name}"`).length - 1).toBe(
+      4,
+    );
+  });
+});
