@@ -48,6 +48,8 @@ import {
   toMatchupCss,
 } from "@fieldhouse/tokens";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { Lineup, LineupSlot } from "./spikes/lineup.js";
+import { RosterBuilderDemo } from "./spikes/roster-builder-demo.js";
 import { inventedStat } from "./stats.js";
 
 type Appearance = "light" | "dark";
@@ -471,6 +473,68 @@ function CountDemo({ appearance }: { appearance: Appearance }) {
         <CountIndicator adapter={nba} state={nbaGames.live.state} />
       </Flex>
     </Theme>
+  );
+}
+
+/** Spike (#68): an MLB fantasy lineup. The app supplies the slot setup. */
+export const ROSTER_SLOTS: readonly LineupSlot[] = [
+  { id: "c", label: "C", name: "Catcher", accepts: ["C"], capacity: 1 },
+  { id: "1b", label: "1B", name: "First base", accepts: ["1B"], capacity: 1 },
+  { id: "2b", label: "2B", name: "Second base", accepts: ["2B"], capacity: 1 },
+  { id: "3b", label: "3B", name: "Third base", accepts: ["3B"], capacity: 1 },
+  { id: "ss", label: "SS", name: "Shortstop", accepts: ["SS"], capacity: 1 },
+  {
+    id: "of",
+    label: "OF",
+    name: "Outfield",
+    accepts: ["LF", "CF", "RF"],
+    capacity: 3,
+  },
+  {
+    id: "util",
+    label: "UTIL",
+    name: "Utility",
+    accepts: ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"],
+    capacity: 1,
+  },
+  { id: "p", label: "P", name: "Pitchers", accepts: ["P"], capacity: 2 },
+  { id: "bn", label: "BN", name: "Bench", accepts: ["*"], capacity: 5 },
+];
+
+const ROSTER_TEAM = mlbPlayers.filter(
+  (p) => p.teamId === mlbPlayers[0]?.teamId,
+);
+
+function initialLineup(): Lineup {
+  const ids = (position: string) =>
+    ROSTER_TEAM.filter((p) => p.position === position).map((p) => p.id);
+  const pitchers = ids("P");
+  return {
+    c: ids("C"),
+    "1b": ids("1B"),
+    "2b": ids("2B"),
+    "3b": [],
+    ss: ids("SS"),
+    of: [...ids("LF"), ...ids("CF"), ...ids("RF")],
+    util: ids("DH"),
+    p: pitchers.slice(0, 2),
+    bn: [...ids("3B"), ...pitchers.slice(2)],
+  };
+}
+
+const positionName = (code: string) =>
+  mlb.positions.find((p) => p.code === code)?.name;
+
+/** Spike (#68): RosterBuilder on ui-sdk's transfer behavior. */
+function RosterSpike({ appearance }: { appearance: Appearance }) {
+  return (
+    <RosterBuilderDemo
+      appearance={appearance}
+      players={ROSTER_TEAM}
+      slots={ROSTER_SLOTS}
+      initial={initialLineup()}
+      positionName={positionName}
+    />
   );
 }
 
@@ -1182,6 +1246,13 @@ export function App() {
       <Flex wrap="wrap">
         <CountDemo appearance="light" />
         <CountDemo appearance="dark" />
+      </Flex>
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <RosterSpike appearance="light" />
+        <RosterSpike appearance="dark" />
       </Flex>
     </Theme>
   );

@@ -26,6 +26,7 @@
   "devDependencies": {
     "@types/react": "19.2.10",
     "@types/react-dom": "19.2.3",
+    "jsdom": "^31.0.1",
     "vite": "^8.4.1"
   }
 }
