@@ -30,6 +30,7 @@ import {
   PlayerCard,
   PlayerListRow,
   ProjectionCell,
+  RosterBuilder,
   RunCallout,
   Standings,
 } from "@fieldhouse/fan";
@@ -103,6 +104,7 @@ export const PACK = {
   "fh-MatchupScore": { whileHidden: "cards" },
   "fh-ProjectionCell": { whileHidden: "cards" },
   "fh-PlayerListRow": { whileHidden: "cards" },
+  "fh-RosterBuilder": { whileHidden: "shown" },
 } as const;
 export type PackClass = keyof typeof PACK;
 export const PACK_CLASSES = Object.keys(PACK) as PackClass[];
@@ -249,6 +251,13 @@ function Components<S>({
           />
         </ul>
       )}
+      <RosterBuilder
+        adapter={sport.adapter}
+        slots={sport.fantasy.slots}
+        players={sport.players}
+        defaultLineup={sport.fantasy.teams[0].lineup}
+        label={`${sport.fantasy.teams[0].name} lineup`}
+      />
       {projection && (
         <ProjectionCell
           projection={projection}
@@ -378,6 +387,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-MatchupScore",
         "fh-ProjectionCell",
         "fh-PlayerListRow",
+        "fh-RosterBuilder",
       ],
       final: [
         "fh-CountIndicator",
@@ -392,6 +402,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-MatchupScore",
         "fh-ProjectionCell",
         "fh-PlayerListRow",
+        "fh-RosterBuilder",
       ],
     },
   }),
@@ -426,6 +437,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-MatchupScore",
         "fh-ProjectionCell",
         "fh-PlayerListRow",
+        "fh-RosterBuilder",
       ],
       final: [
         "fh-GameClockDisplay",
@@ -440,6 +452,7 @@ export const SPORTS: readonly SportRun[] = [
         "fh-MatchupScore",
         "fh-ProjectionCell",
         "fh-PlayerListRow",
+        "fh-RosterBuilder",
       ],
     },
   }),

@@ -1184,3 +1184,110 @@
 .fh-PlayerListRowNoProjection {
   color: var(--gray-11);
 }
+
+/* RosterBuilder: the slots in a grid, each a list of players. Rows, type and
+   gaps follow the density tokens; small text stays at 12px or more. While a
+   player is carried, slots that take them are outlined, dashed, and the slot
+   they're over is outlined solid. */
+.fh-RosterBuilder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+.fh-RosterBuilderHelp {
+  margin: 0;
+  color: var(--gray-11);
+  font-size: max(0.85em, 12px);
+}
+.fh-RosterBuilderSlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--fh-density-gap, var(--space-2));
+}
+.fh-RosterBuilderSlot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--gray-a6);
+  border-radius: var(--radius-3);
+}
+.fh-RosterBuilderSlotLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--gray-11);
+  font-size: max(0.85em, 12px);
+  font-variant-numeric: tabular-nums;
+}
+/* The list and its "Empty" note share one cell, so the note sits in it. */
+.fh-RosterBuilderWell {
+  display: grid;
+}
+.fh-RosterBuilderWell > * {
+  grid-area: 1 / 1;
+}
+.fh-RosterBuilderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--fh-density-row-height, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-2);
+}
+.fh-RosterBuilderList:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+.fh-RosterBuilderList[data-accepts] {
+  outline: 2px dashed var(--accent-a8);
+  outline-offset: 2px;
+}
+.fh-RosterBuilderList[data-over] {
+  outline: 2px solid var(--accent-9);
+  outline-offset: 2px;
+}
+.fh-RosterBuilderEmpty {
+  align-self: center;
+  padding-inline: var(--fh-density-cell-padding-x, var(--space-2));
+  color: var(--gray-11);
+  font-size: max(0.85em, 12px);
+  pointer-events: none;
+}
+.fh-RosterBuilderPlayer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--fh-density-row-height, 36px);
+  padding-inline: var(--fh-density-cell-padding-x, var(--space-2));
+  border-radius: var(--radius-2);
+  background: var(--gray-a3);
+  color: var(--gray-12);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.fh-RosterBuilderPlayer:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 1px;
+}
+.fh-RosterBuilderPlayer[data-moving] {
+  background: var(--accent-a5);
+  box-shadow: inset 0 0 0 2px var(--accent-9);
+}
+.fh-RosterBuilderPlayer[data-dragging] {
+  opacity: 0.5;
+}
+.fh-RosterBuilderName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fh-RosterBuilderPosition {
+  color: var(--gray-11);
+  font-variant-numeric: tabular-nums;
+}

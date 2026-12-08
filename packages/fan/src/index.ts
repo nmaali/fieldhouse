@@ -40,4 +40,8 @@ export {
   ProjectionCell,
   type ProjectionCellProps,
 } from "./projection-cell.js";
+export {
+  RosterBuilder,
+  type RosterBuilderProps,
+} from "./roster-builder.js";
 export { Standings, type StandingsProps } from "./standings.js";

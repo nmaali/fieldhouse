@@ -44,7 +44,9 @@
   "dependencies": {
     "@fieldhouse/core": "workspace:*",
     "@fieldhouse/sports": "workspace:*",
-    "@fieldhouse/themes": "workspace:*"
+    "@fieldhouse/themes": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24"
   },
   "peerDependencies": {
     "react": "^19.0.0",

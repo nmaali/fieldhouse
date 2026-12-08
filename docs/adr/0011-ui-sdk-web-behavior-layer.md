@@ -76,7 +76,7 @@ The spike is in `apps/playground/src/spikes/` with tests in `apps/playground/tes
 
 - **`@fieldhouse/fan` depends on `@ui-sdk/core` and `@ui-sdk/react`** (approved with this ADR). They're added when the first component uses them. Apps that install the pack get them too.
 - **Still open:** whether the first public release (#73) ships with a beta dependency, or holds ui-sdk-based components back until ui-sdk is stable. Decide in #73.
-- **Still open:** RosterBuilder's role model (gap 1). Decide in #68.
+- **Decided in #68 (2026-12-08):** RosterBuilder's role model (gap 1) is a listbox per slot, each with its own Tab stop. A message names who a swap sends back (gap 3), and Left or Right says when no slot that way takes the player (gap 2). The swap target stays the first player who fits (gap 4). The spike's code was removed with it; it's in the history at 9756add.
 - **`VirtualTable`** could move to `createVirtualizer` and `createGridFocus`, but only in its own PR, if a pack needs variable row heights.
 - **#71 (accessibility CI)** can use `checkPattern` now, without a new dependency. It complements axe; it doesn't replace it.
 - **Two announcers** on a page. The rule above keeps their jobs apart, and the manual VoiceOver pass (#72) must check they don't talk over each other.

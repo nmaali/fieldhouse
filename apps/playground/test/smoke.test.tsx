@@ -558,3 +558,22 @@ describe("playground player list row", () => {
     expect(count('aria-label="Add ')).toBe(2 * mlbFantasy.freeAgents.length);
   });
 });
+
+describe("playground roster builder", () => {
+  const html = renderToString(<App />);
+  const roster = html.slice(html.indexOf('data-demo-roster="light"'));
+  const count = (text: string) => roster.split(text).length - 1;
+
+  it("shows each sport's first team with a bench, in both modes, MLB with third base open", () => {
+    expect(count("data-demo-roster=")).toBe(2);
+    expect(count('class="fh-RosterBuilder"')).toBe(4);
+    for (const f of [mlbFantasy, nbaFantasy]) {
+      expect(count(`aria-label="${f.teams[0].name} lineup"`)).toBe(2);
+    }
+    // A listbox per slot, the bench included, each with its own Tab stop.
+    const slots = mlbFantasy.slots.length + nbaFantasy.slots.length + 2;
+    expect(count('role="listbox"')).toBe(2 * slots);
+    expect(count('aria-label="Third base, empty"')).toBe(2);
+    expect(count('aria-label="Bench, 5 of 6"')).toBe(2);
+  });
+});
