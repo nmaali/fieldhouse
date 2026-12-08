@@ -1,38 +1,71 @@
-[![Radix Themes Logo](https://radix-ui.com/social/themes.png)](https://radix-ui.com/themes)
+# @fieldhouse/themes
 
-# Radix Themes
+The web renderer for [Fieldhouse](https://github.com/nmaali/fieldhouse). It's a fork of [Radix Themes](https://www.radix-ui.com/themes) 3.3.0, with sports components and team colors added. The Radix Themes components work as they do upstream, so see the [Radix Themes docs](https://www.radix-ui.com/themes/docs) for those.
 
-**An open-source component library optimized for fast development, easy maintenance, and accessibility.**
+## Install
 
----
+```sh
+pnpm add @fieldhouse/themes @fieldhouse/tokens
+```
 
-## Documentation
+## Set up
 
-For full documentation, visit [radix-ui.com/themes/docs](https://radix-ui.com/themes/docs).
+```tsx
+import "@fieldhouse/themes/styles.css";
+import "@fieldhouse/tokens/tokens.css";
+import { SportsProvider, Theme } from "@fieldhouse/themes";
+import type { ReactNode } from "react";
 
-## Releases
+export function App({ children }: { children: ReactNode }) {
+  return (
+    <Theme>
+      <SportsProvider>{children}</SportsProvider>
+    </Theme>
+  );
+}
+```
 
-For changelog, visit [radix-ui.com/themes/docs/overview/releases](https://radix-ui.com/themes/docs/overview/releases).
+`SportsProvider` holds the spoiler and freshness stores, the way `Theme` holds theming. Pass your own stores from `@fieldhouse/core` to drive them from your data feed, or let the provider create them.
 
-## Authors
+## What Fieldhouse adds
 
-- Benoît Grélard ([@benoitgrelard](https://twitter.com/benoitgrelard))
-- Vlad Moroz ([@vladyslavmoroz](https://twitter.com/vladyslavmoroz))
-- Andy Hook ([@Andy_Hook](https://twitter.com/Andy_Hook))
-- Lucas Motta ([@elmotta](https://twitter.com/elmotta))
+| Export | What it is |
+| --- | --- |
+| `SportsProvider`, `useSpoiler`, `useFreshness`, `useAnnounce` | The spoiler and freshness stores, and live announcements |
+| `Scorebug`, `MatchCard`, `LineScore`, `Ticker` | Games at a glance |
+| `LiveBadge`, `PeriodIndicator`, `GameClock`, `SituationList` | Game state, period, clock and the sport's live situation |
+| `ValueChange`, `LiveRegion` | Score changes, shown and announced |
+| `SpoilerShield` | Hides an outcome behind one reveal button |
+| `StatTable`, `VirtualTable` | Sortable stat tables, including very long ones |
+| `TeamCrest` | The team's logo, if the app supplies one; otherwise its code on its color |
 
----
+Each component takes the sport as an adapter from `@fieldhouse/sports`. None has sport rules of its own.
 
-## Community
+## Team colors
 
-See our [contribution guidelines](../../.github/CONTRIBUTING.md) for information on local development and creating a pull request.
+The `team`, `home` and `away` accent colors take their palettes from `@fieldhouse/tokens`, which generates them at runtime from a team's brand colors:
 
-- [Github Discussions](https://github.com/radix-ui/themes/discussions) - Ask questions and get answers from other community members.
-- [Discord](https://discord.com/invite/7Xb99uG) - To get involved with the Radix community, ask questions and share tips.
-- [Twitter](https://twitter.com/radix_ui) - To receive updates, announcements, blog posts, and general Radix tips.
+```tsx
+import { Theme } from "@fieldhouse/themes";
+import { createTeamTheme, toAccentCss } from "@fieldhouse/tokens";
+import type { ReactNode } from "react";
+
+const css = toAccentCss("team", createTeamTheme("#1f6f8b"));
+
+export function TeamPage({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <style>{css}</style>
+      <Theme accentColor="team">{children}</Theme>
+    </>
+  );
+}
+```
+
+## Differences from Radix Themes
+
+[`DIVERGED.md`](https://github.com/nmaali/fieldhouse/blob/main/packages/themes/DIVERGED.md) lists every file that differs from upstream, and why.
 
 ## License
 
-Licensed under the MIT License, Copyright © 2023-present [WorkOS](https://workos.com).
-
-See [LICENSE](./LICENSE) for more information.
+MIT. Radix Themes is Copyright (c) 2023 WorkOS. Fieldhouse's changes and additions are Copyright (c) 2026 Fieldhouse contributors. See [LICENSE](./LICENSE).
