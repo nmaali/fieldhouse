@@ -210,8 +210,9 @@ describe("playground line score", () => {
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA line scores as tables, in both modes", () => {
-    expect(count('class="rt-LineScoreTable"')).toBe(8);
-    expect(count("Line score, ")).toBe(8);
+    // 8 in the line score demo, plus the box score's own (one per mode).
+    expect(count('class="rt-LineScoreTable"')).toBe(10);
+    expect(count("Line score, ")).toBe(10);
   });
 
   it("adds columns for extra innings and overtime", () => {
@@ -330,5 +331,28 @@ describe("playground fan pack game clock display", () => {
         ),
       );
     }
+  });
+});
+
+describe("playground fan pack box score", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("shows the live MLB box score first, in both modes: line score, then batting and pitching per team", () => {
+    expect(count('data-demo-box-score="mlb-live"')).toBe(2);
+    expect(count('class="fh-BoxScore"')).toBe(2);
+    const box = html.slice(html.indexOf('data-demo-box-score="mlb-live"'));
+    const labels = [...box.matchAll(/role="grid"[^>]*aria-label="([^"]+)"/g)]
+      .slice(0, 4)
+      .map((m) => m[1]);
+    expect(labels).toEqual([
+      expect.stringMatching(/ batting$/),
+      expect.stringMatching(/ pitching$/),
+      expect.stringMatching(/ batting$/),
+      expect.stringMatching(/ pitching$/),
+    ]);
+    expect(box.indexOf("rt-LineScoreTable")).toBeLessThan(
+      box.indexOf('role="grid"'),
+    );
   });
 });

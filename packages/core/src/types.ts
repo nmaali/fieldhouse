@@ -29,6 +29,25 @@ export interface Player {
   readonly position: string;
 }
 
+/**
+ * One player's stats for one game: a box-score line. Keys come from the
+ * sport adapter's stat catalog (e.g. "batting.h"); a stat the player has no
+ * value for is left out, not zero.
+ */
+export interface StatLine {
+  readonly playerId: string;
+  readonly stats: Readonly<Record<string, number>>;
+}
+
+/**
+ * A game's box score: each side's stat lines in display order (batting
+ * order then pitchers, or starters then bench).
+ */
+export interface BoxScoreLines {
+  readonly away: readonly StatLine[];
+  readonly home: readonly StatLine[];
+}
+
 /** Every game status, in the order the semantic tokens list them. */
 export const GAME_STATUSES = [
   "scheduled",

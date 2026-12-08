@@ -1,22 +1,16 @@
-import type { Freshness } from "@fieldhouse/core";
 import {
   GameClock,
   type GameClockRootProps,
   useFreshness,
 } from "@fieldhouse/themes";
 import type { ReactElement } from "react";
+import { freshnessNote } from "./game-frame.js";
 
 /** `GameClock.Root`'s props: the game, its adapter and state, and clock timing. */
 export type GameClockDisplayProps<State> = Omit<
   GameClockRootProps<State>,
   "children" | "asChild"
 >;
-
-/** Freshness that freezes the clock because its data can't be trusted. */
-const NOTES: Partial<Record<Freshness, string>> = {
-  stale: "Stale",
-  reconnecting: "Reconnecting",
-};
 
 /**
  * The game clock and, while it is on, the shot clock: the phase 2
@@ -33,7 +27,7 @@ export function GameClockDisplay<State>({
   className,
   ...props
 }: GameClockDisplayProps<State>): ReactElement {
-  const note = NOTES[useFreshness(gameId)];
+  const note = freshnessNote(useFreshness(gameId));
   const reading = state === null ? null : adapter.readClock(state);
   return (
     <GameClock.Root

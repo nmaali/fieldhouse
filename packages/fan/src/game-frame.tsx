@@ -12,6 +12,18 @@ export function isStale(freshness: Freshness | undefined): boolean {
   return freshness !== undefined && STALE.has(freshness);
 }
 
+const NOTES: Partial<Record<Freshness, string>> = {
+  stale: "Stale",
+  reconnecting: "Reconnecting",
+};
+
+/** A visible word for data that can't be trusted right now, if any. */
+export function freshnessNote(
+  freshness: Freshness | undefined,
+): string | undefined {
+  return freshness === undefined ? undefined : NOTES[freshness];
+}
+
 export interface GameFrameProps {
   gameId: string | undefined;
   /** The matchup, for the reveal button's name while hidden. */

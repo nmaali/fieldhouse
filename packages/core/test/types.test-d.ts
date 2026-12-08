@@ -1,5 +1,12 @@
 import { describe, expectTypeOf, it } from "vitest";
-import type { Game, GameStatus, Player, Team } from "../src/index.ts";
+import type {
+  BoxScoreLines,
+  Game,
+  GameStatus,
+  Player,
+  StatLine,
+  Team,
+} from "../src/index.ts";
 
 describe("Team", () => {
   it("carries identity, display names and brand colors", () => {
@@ -24,6 +31,22 @@ describe("Player", () => {
       readonly name: string;
       readonly number?: string;
       readonly position: string;
+    }>();
+  });
+});
+
+describe("StatLine", () => {
+  it("is a player's stats by catalog key, for one game", () => {
+    expectTypeOf<StatLine>().toEqualTypeOf<{
+      readonly playerId: string;
+      readonly stats: Readonly<Record<string, number>>;
+    }>();
+  });
+
+  it("makes up a box score, one list per side", () => {
+    expectTypeOf<BoxScoreLines>().toEqualTypeOf<{
+      readonly away: readonly StatLine[];
+      readonly home: readonly StatLine[];
     }>();
   });
 });

@@ -226,3 +226,44 @@
   letter-spacing: var(--letter-spacing-2);
   color: var(--gray-11);
 }
+
+/* BoxScore: the line score, then each team's tables under its name. The
+   team's color is a stripe (data-side, the team theme); the name is the
+   text cue. Spacing and type follow the density tokens. */
+.fh-BoxScore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-3));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+  color: var(--gray-12);
+}
+
+.fh-BoxScoreTeam {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--accent-9);
+}
+
+.fh-BoxScoreTeamName {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.fh-BoxScorePosition {
+  font-size: 0.85em;
+  color: var(--gray-11);
+}
+
+/* Stale or reconnecting: the note says so in words. */
+.fh-BoxScoreNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}

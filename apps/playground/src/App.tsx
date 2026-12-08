@@ -1,6 +1,7 @@
 import { GAME_STATUSES, type Game, type Player } from "@fieldhouse/core";
 import {
   BonusIndicator,
+  BoxScore,
   CountIndicator,
   Diamond,
   GameClockDisplay,
@@ -8,8 +9,10 @@ import {
 } from "@fieldhouse/fan";
 import {
   league,
+  mlbBoxScores,
   mlbGames,
   mlbPlayers,
+  nbaBoxScores,
   nbaGames,
   nbaPlayers,
 } from "@fieldhouse/league";
@@ -681,6 +684,133 @@ function ClockDisplaySection() {
       <Flex wrap="wrap">
         <ClockDisplayDemo appearance="light" />
         <ClockDisplayDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
+/** The live NBA box score with its data gone stale (never updated). */
+const STALE_NBA_BOX = liveNbaVariant("nba-box-stale", {});
+
+/** Fan pack: box scores for the live and final fixtures, and stale data. */
+const BOX_SCORES = [
+  {
+    id: "mlb-live",
+    label: "MLB live",
+    game: mlbGames.live,
+    box: () => (
+      <BoxScore
+        adapter={mlb}
+        game={mlbGames.live}
+        lines={mlbBoxScores.live}
+        players={mlbPlayers}
+      />
+    ),
+  },
+  {
+    id: "mlb-final",
+    label: "MLB final",
+    game: mlbGames.final,
+    box: () => (
+      <BoxScore
+        adapter={mlb}
+        game={mlbGames.final}
+        lines={mlbBoxScores.final}
+        players={mlbPlayers}
+      />
+    ),
+  },
+  {
+    id: "nba-live",
+    label: "NBA live",
+    game: nbaGames.live,
+    box: () => (
+      <BoxScore
+        adapter={nba}
+        game={nbaGames.live}
+        lines={nbaBoxScores.live}
+        players={nbaPlayers}
+      />
+    ),
+  },
+  {
+    id: "nba-final",
+    label: "NBA final",
+    game: nbaGames.final,
+    box: () => (
+      <BoxScore
+        adapter={nba}
+        game={nbaGames.final}
+        lines={nbaBoxScores.final}
+        players={nbaPlayers}
+      />
+    ),
+  },
+  {
+    id: "nba-stale",
+    label: "NBA stale",
+    game: STALE_NBA_BOX,
+    box: () => (
+      <BoxScore
+        adapter={nba}
+        game={STALE_NBA_BOX}
+        lines={nbaBoxScores.live}
+        players={nbaPlayers}
+      />
+    ),
+  },
+] as const;
+
+function BoxScoreDemo({
+  appearance,
+  pick,
+}: {
+  appearance: Appearance;
+  pick: string;
+}) {
+  const entry = BOX_SCORES.find((b) => b.id === pick) ?? BOX_SCORES[0];
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex
+        direction="column"
+        p="5"
+        data-game-theme={entry.game.id}
+        data-demo-box-score={entry.id}
+        style={{ width: "min(720px, 100vw)" }}
+      >
+        {entry.box()}
+      </Flex>
+    </Theme>
+  );
+}
+
+function BoxScoreSection() {
+  const [pick, setPick] = useState<string>(BOX_SCORES[0].id);
+  const css = useMemo(() => gameThemeCss(BOX_SCORES.map((b) => b.game)), []);
+  return (
+    <SportsProvider>
+      <FreshGames
+        live={[mlbGames.live.id, nbaGames.live.id]}
+        final={[mlbGames.final.id, nbaGames.final.id]}
+      />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">Fan pack: Box score</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <SegmentedControl.Root size="1" value={pick} onValueChange={setPick}>
+            {BOX_SCORES.map((b) => (
+              <SegmentedControl.Item key={b.id} value={b.id}>
+                {b.label}
+              </SegmentedControl.Item>
+            ))}
+          </SegmentedControl.Root>
+          <HideScoresToggle />
+        </Flex>
+      </Flex>
+      <Flex wrap="wrap">
+        <BoxScoreDemo appearance="light" pick={pick} />
+        <BoxScoreDemo appearance="dark" pick={pick} />
       </Flex>
     </SportsProvider>
   );
@@ -1460,6 +1590,7 @@ export function App() {
       </Flex>
       <BonusRunSection />
       <ClockDisplaySection />
+      <BoxScoreSection />
       <Flex direction="column" gap="2" p="5" pb="0">
         <Heading size="5">Spike: RosterBuilder on ui-sdk (#68)</Heading>
       </Flex>
