@@ -1,5 +1,14 @@
 # @fieldhouse/fan
 
+## 0.1.1
+
+### Patch Changes
+
+- f268a22: `RosterBuilder` no longer repeats itself when a player is picked up from a slot named after their position: "Picked up Cass Reed, Catcher." instead of "Picked up Cass Reed, Catcher, from Catcher." From any other slot, the slot is still named.
+- Updated dependencies [f268a22]
+  - @fieldhouse/core@0.2.0
+  - @fieldhouse/themes@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

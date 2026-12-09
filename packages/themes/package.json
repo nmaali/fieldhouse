@@ -1,6 +1,6 @@
 {
   "name": "@fieldhouse/themes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fieldhouse's web renderer: a fork of Radix Themes with sports components and team colors.",
   "type": "commonjs",
   "main": "./dist/cjs/index.js",
