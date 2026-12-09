@@ -1,6 +1,6 @@
 {
   "name": "@fieldhouse/sports",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Sport adapters: pure-TypeScript game models (periods, clock, score, situation, positions, surface, stats) that components render from.",
   "type": "module",
   "license": "MIT",

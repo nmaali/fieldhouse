@@ -1,6 +1,6 @@
 {
   "name": "@fieldhouse/tokens",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Fieldhouse design tokens: tokens.css, a typed theme object and runtime OKLCH team colors.",
   "type": "module",
   "license": "MIT",
