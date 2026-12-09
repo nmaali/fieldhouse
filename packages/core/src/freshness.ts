@@ -39,6 +39,8 @@ export interface FreshnessStore {
    */
   update(gameId: string): boolean;
   /** The app's transport state, shared by every game. */
+  connection(): Connection;
+  /** Set the transport state, e.g. to `reconnecting` when the feed drops. */
   setConnection(connection: Connection): void;
   markFinal(gameId: string): void;
   suspend(gameId: string): void;
@@ -116,6 +118,7 @@ export function createFreshnessStore({
       emit();
       return true;
     },
+    connection: () => connection,
     setConnection(next) {
       if (next === connection) return;
       connection = next;

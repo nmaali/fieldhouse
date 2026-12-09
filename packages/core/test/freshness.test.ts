@@ -76,6 +76,13 @@ describe("freshness store", () => {
     expect(store.get("g1")).toBe("live");
   });
 
+  it("reports the transport's connection", () => {
+    const store = createFreshnessStore({ staleAfter: 10_000 });
+    expect(store.connection()).toBe("connected");
+    store.setConnection("reconnecting");
+    expect(store.connection()).toBe("reconnecting");
+  });
+
   it("locks a final game against later updates", () => {
     const store = createFreshnessStore({ staleAfter: 10_000 });
     store.update("g1");

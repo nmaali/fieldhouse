@@ -103,7 +103,10 @@ export function RosterBuilder<State>({
     const slot = named(m.list);
     if (m.type === "grab") {
       const elsewhere = slots.some((s) => s.id !== m.list && fits(m.key, s.id));
-      return `Picked up ${name}, ${positionOf(m.key)}, from ${slot}.${
+      const position = positionOf(m.key);
+      // "Catcher, from Catcher" says the same thing twice.
+      const from = position === slot ? "" : `, from ${slot}`;
+      return `Picked up ${name}, ${position}${from}.${
         elsewhere ? "" : ` No other slot can take ${name}.`
       }`;
     }

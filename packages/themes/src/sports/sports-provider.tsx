@@ -20,6 +20,9 @@ const DEFAULT_STALE_AFTER = 30_000;
 /** Minimum time between normal live announcements. */
 const DEFAULT_ANNOUNCE_THROTTLE = 3_000;
 
+/** Said once each time the feed drops. */
+const CONNECTION_LOST = 'Live updates paused. Reconnecting.';
+
 /** Freshness states in which nothing about a game is announced. */
 const SILENT_FRESHNESS: ReadonlySet<Freshness> = new Set<Freshness>([
   'stale',
@@ -89,6 +92,18 @@ function SportsProvider({
     [spoilers, freshness, announceThrottle],
   );
   React.useEffect(() => () => announcer.dispose(), [announcer]);
+
+  // While the feed is down every live game is silent, so say once that it
+  // dropped; the badges say "Reconnecting" for anyone who looks.
+  React.useEffect(() => {
+    let last = freshness.connection();
+    return freshness.subscribe(() => {
+      const now = freshness.connection();
+      if (now === last) return;
+      last = now;
+      if (now === 'reconnecting') announcer.announceStatus(CONNECTION_LOST);
+    });
+  }, [freshness, announcer]);
 
   const value = React.useMemo(
     () => ({ spoilers, freshness, announcer }),
