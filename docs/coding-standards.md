@@ -56,14 +56,16 @@ TypeScript, Vitest, Biome, Turborepo, `@types/node` (tests and tooling only), Vi
 
 ## Releasing
 
-Packages publish to npm under the `@fieldhouse` scope with [Changesets](https://github.com/changesets/changesets). Every `@fieldhouse/*` package is still `private` at `0.0.0`, so nothing publishes yet.
+Packages publish to npm under the `@fieldhouse` scope with [Changesets](https://github.com/changesets/changesets). All six `@fieldhouse/*` packages are public; the first release was 0.1.0. Releases are published by hand, not by CI.
 
 1. A pull request that changes a published package adds a changeset: `pnpm changeset`, then commit the generated file in `.changeset/`.
 2. CI (`.github/workflows/ci.yml`) runs build, lint, test and typecheck on every pull request and on `main`.
-3. On `main`, the release workflow (`.github/workflows/release.yml`) opens or updates a "Version packages" pull request that bumps versions and writes changelogs.
-4. Merging that pull request publishes the new versions with `pnpm release`. Publishing uses npm trusted publishing (OIDC): no npm token is stored in GitHub, and npm adds provenance because the repo is public.
+3. On `main`, the release workflow (`.github/workflows/release.yml`) opens or updates a "Version packages" pull request that bumps versions and writes changelogs. It never publishes.
+4. CI doesn't run on that pull request by itself, because the release workflow opened it, and `main` requires CI to pass. To start CI, close and reopen the pull request, then merge it once the check passes.
+5. Publish by hand from a machine logged in to npm as an owner of the `@fieldhouse` org: `git switch main && git pull`, then `pnpm release`, which builds, runs `pnpm check:pack`, and runs `changeset publish`. It publishes only versions that aren't on npm yet, in dependency order, rewriting `workspace:` versions, and asks for the 2FA code.
+6. Push the release tags it creates: `git push origin --tags`.
 
-First release of a package: remove `"private": true`, publish it once by hand (`pnpm build`, then `pnpm publish --access public` from the package folder, which also rewrites `workspace:` versions), then on npmjs.com open the package's Settings → Trusted publishing and add GitHub Actions with owner `nmaali`, repository `fieldhouse` and workflow `release.yml`. npm only offers that setting for a package that already exists. After that, releases go through CI only.
+A new package is released the same way: remove `"private": true` and add a changeset. Always publish through `pnpm release`, never `npm publish`, which would ship `workspace:*` versions that can't be installed.
 
 ## Project Rules
 
