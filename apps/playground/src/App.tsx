@@ -112,7 +112,7 @@ export const DEFAULT_MATCHUP = ["GHS", "GVH"] as const;
 const teams = new Map(league.map((team) => [team.code, team]));
 const themes = new Map<string, TeamTheme>();
 
-function themeFor(code: string): TeamTheme {
+export function themeFor(code: string): TeamTheme {
   let theme = themes.get(code);
   if (!theme) {
     theme = createTeamTheme(teams.get(code)?.colors ?? "#808080");
@@ -511,7 +511,7 @@ function LineScoreDemo({ appearance }: { appearance: Appearance }) {
  * Fan pack: the count and the bases for the MLB fixtures. NBA has neither, so
  * both render nothing.
  */
-function CountDemo({ appearance }: { appearance: Appearance }) {
+export function CountDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -819,7 +819,7 @@ function BoxScoreDemo({
   );
 }
 
-function BoxScoreSection() {
+export function BoxScoreSection() {
   const [pick, setPick] = useState<string>(BOX_SCORES[0].id);
   const css = useMemo(() => gameThemeCss(BOX_SCORES.map((b) => b.game)), []);
   return (
@@ -894,7 +894,7 @@ function AtBatDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-function AtBatSection() {
+export function AtBatSection() {
   const css = useMemo(() => gameThemeCss(AT_BATS.map((a) => a.game)), []);
   return (
     <SportsProvider>
@@ -949,7 +949,7 @@ function ShotChartDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-function ShotChartSection() {
+export function ShotChartSection() {
   const css = useMemo(() => gameThemeCss(SHOT_CHARTS.map((c) => c.game)), []);
   return (
     <SportsProvider>
@@ -1025,7 +1025,7 @@ function PlayByPlayDemo({
   );
 }
 
-function PlayByPlaySection() {
+export function PlayByPlaySection() {
   const css = useMemo(() => gameThemeCss(PLAY_FEEDS.map((f) => f.game)), []);
   const [shown, setShown] = useState(0);
   const live = PLAY_FEEDS.filter((f) => f.game.status !== "final");
@@ -1242,7 +1242,7 @@ const PLACEHOLDER_PHOTO = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#8b8d98"/><circle cx="32" cy="24" r="12" fill="#e0e1e6"/><path d="M10 64c2-14 11-22 22-22s20 8 22 22z" fill="#e0e1e6"/></svg>',
 )}`;
 
-function PlayerCardSection() {
+export function PlayerCardSection() {
   return (
     <SportsProvider>
       <FreshGames live={PLAYER_CARDS.map((c) => c.game.id)} />
@@ -1282,7 +1282,7 @@ function FixtureListDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-function FixtureListSection() {
+export function FixtureListSection() {
   const css = useMemo(() => gameThemeCss(FIXTURES.map((f) => f.game)), []);
   const live = FIXTURES.filter(
     (f) => f.game.status !== "final" && f.game.status !== "scheduled",
@@ -1381,7 +1381,7 @@ function GameWidgetDensities() {
   );
 }
 
-function GameWidgetSection() {
+export function GameWidgetSection() {
   const css = useMemo(() => gameThemeCss(GAME_WIDGETS.map((w) => w.game)), []);
   const live = GAME_WIDGETS.filter((w) => w.game.status === "live").map(
     (w) => w.game.id,
@@ -1455,7 +1455,7 @@ function TickerDemo({
   );
 }
 
-function TickerSection() {
+export function TickerSection() {
   const css = useMemo(() => gameThemeCss(TICKER_GAMES.map((t) => t.game)), []);
   const live = TICKER_GAMES.filter(
     (t) => t.game.status !== "final" && t.game.status !== "scheduled",
@@ -1716,7 +1716,7 @@ function FreeAgentDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-function FreeAgentSection() {
+export function FreeAgentSection() {
   const live = FANTASY.flatMap((f) =>
     f.games.filter((g) => g.status === "live").map((g) => g.id),
   );
@@ -1745,7 +1745,7 @@ function FreeAgentSection() {
   );
 }
 
-function FantasySection() {
+export function FantasySection() {
   const live = FANTASY.flatMap((f) =>
     f.games.filter((g) => g.status === "live").map((g) => g.id),
   );
@@ -1775,7 +1775,7 @@ function FantasySection() {
   );
 }
 
-function FormGuideSection() {
+export function FormGuideSection() {
   return (
     <SportsProvider>
       <Flex direction="column" gap="2" p="5" pb="0">
@@ -1792,7 +1792,7 @@ function FormGuideSection() {
   );
 }
 
-function StandingsSection() {
+export function StandingsSection() {
   const [pick, setPick] = useState<string>("mlb");
   return (
     <SportsProvider>
@@ -1933,7 +1933,7 @@ function RosterLiveScore() {
   );
 }
 
-function RosterBuilderSection() {
+export function RosterBuilderSection() {
   return (
     <>
       <Flex direction="column" gap="2" p="5" pb="0">
@@ -2023,7 +2023,7 @@ function ScorebugDemo({
   );
 }
 
-function ScorebugSection() {
+export function ScorebugSection() {
   const [extra, setExtra] = useState(0);
   const css = useMemo(() => gameThemeCss(SCOREBUG_GAMES), []);
   return (
@@ -2146,7 +2146,7 @@ const NBA_BOX_ROWS = rosterFor(nbaPlayers, nbaGames.live);
 const PLAYER_HEADER = { label: "Player", cell: (p: Player) => p.name };
 
 /** StatTable: MLB and NBA box scores for the live games, and an NBA leaderboard. */
-function StatTableDemo({ appearance }: { appearance: Appearance }) {
+export function StatTableDemo({ appearance }: { appearance: Appearance }) {
   const matchup = (game: Game<unknown>) =>
     `${game.away.name} at ${game.home.name}`;
   return (
@@ -2213,7 +2213,7 @@ function StatTableDemo({ appearance }: { appearance: Appearance }) {
 const CLOCK_GAMES = [nbaGames.live, nbaGames.overtime] as const;
 
 /** Marks the demo games' data fresh, as an app does when updates arrive. */
-function FreshClockData() {
+export function FreshClockData() {
   const freshness = useFreshnessStore();
   useEffect(() => {
     const tick = () => {
@@ -2339,7 +2339,7 @@ const LEADER_COLUMNS: VirtualTableColumn<LeaderRow>[] = [
 ];
 
 /** A virtualized NBA leaderboard: sort, pick columns, move with the keyboard. */
-function LeaderboardDemo({ appearance }: { appearance: Appearance }) {
+export function LeaderboardDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5" className="demo-table">
@@ -2386,7 +2386,7 @@ function useSpoilerPrefs() {
   return useSyncExternalStore(store.subscribe, store.getPrefs, store.getPrefs);
 }
 
-function SpoilerControls() {
+export function SpoilerControls() {
   const store = useSpoilerStore();
   const prefs = useSpoilerPrefs();
   return (
@@ -2426,7 +2426,7 @@ function SpoilerControls() {
   );
 }
 
-function SpoilerGames({ appearance }: { appearance: Appearance }) {
+export function SpoilerGames({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -2457,7 +2457,7 @@ function SpoilerGames({ appearance }: { appearance: Appearance }) {
 const crestAccent = (code: string) => `crest-${code.toLowerCase()}`;
 
 /** Every team's crest palette; crests inherit the accent they sit in. */
-function crestCss(): string {
+export function crestCss(): string {
   return league
     .map((team) => toAccentCss(crestAccent(team.code), themeFor(team.code)))
     .join("");

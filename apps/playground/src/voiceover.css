@@ -1,0 +1,4 @@
+/* The VoiceOver pass page: one light copy of each demo. */
+.vo-page .radix-themes.dark {
+  display: none;
+}
