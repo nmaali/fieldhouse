@@ -7,6 +7,13 @@ export {
 } from "./fantasy.js";
 export { mlbForm, nbaForm } from "./form.js";
 export { mlbGames } from "./mlb-games.js";
+export {
+  footballGames,
+  hockeyGames,
+  soccerGames,
+  tennisMatches,
+  tennisPlayers,
+} from "./more-games.js";
 export { nbaGames } from "./nba-games.js";
 export { mlbPitches } from "./pitches.js";
 export { mlbPlayers, nbaPlayers } from "./players.js";

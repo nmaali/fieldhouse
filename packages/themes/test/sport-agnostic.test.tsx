@@ -37,6 +37,9 @@ describe('sport-agnostic components (phase 2 gate)', () => {
     expect(sportRules(`const label = adapter.id === x ? 'a' : 'b';`)).toEqual(['sport branching']);
     expect(sportRules(`<span>{outs} outs</span>`)).toEqual(['sport word "outs"']);
     expect(sportRules(`const n = innings.length;`)).toEqual(['sport word "innings"']);
+    expect(sportRules(`if (adapter === x) return 'hockey';`)).toEqual(['sport id']);
+    expect(sportRules(`<span>{n} yards</span>`)).toEqual(['sport word "yards"']);
+    expect(sportRules(`const label = 'Tiebreak';`)).toEqual(['sport word "Tiebreak"']);
     expect(sportRules(`// "1st inning" comes from the adapter\nconst x = 1;`)).toEqual([]);
     expect(sportRules(`/* extra innings, overtime */ const y = 2;`)).toEqual([]);
     // Sport-named components may use their sport's words, never ids or branching.

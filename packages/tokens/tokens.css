@@ -35,6 +35,14 @@
   --fh-sports-basketball-bonus: #a66000;
   --fh-sports-basketball-foul-out: #ce2c31;
   --fh-sports-basketball-possession: #0972cc;
+  --fh-sports-football-possession: #0972cc;
+  --fh-sports-football-red-zone: #ce2c31;
+  --fh-sports-soccer-yellow-card: #a66000;
+  --fh-sports-soccer-red-card: #ce2c31;
+  --fh-sports-hockey-power-play: #a66000;
+  --fh-sports-hockey-empty-net: #ce2c31;
+  --fh-sports-tennis-serve: #0972cc;
+  --fh-sports-tennis-break-point: #a66000;
 }
 .dark, .dark-theme {
   --fh-sports-state-scheduled: #b0b4ba;
@@ -56,6 +64,14 @@
   --fh-sports-basketball-bonus: #ffca16;
   --fh-sports-basketball-foul-out: #ff9592;
   --fh-sports-basketball-possession: #70b8ff;
+  --fh-sports-football-possession: #70b8ff;
+  --fh-sports-football-red-zone: #ff9592;
+  --fh-sports-soccer-yellow-card: #ffca16;
+  --fh-sports-soccer-red-card: #ff9592;
+  --fh-sports-hockey-power-play: #ffca16;
+  --fh-sports-hockey-empty-net: #ff9592;
+  --fh-sports-tennis-serve: #70b8ff;
+  --fh-sports-tennis-break-point: #ffca16;
 }
 :root, [data-density='default'] {
   --fh-density-row-height: 36px;

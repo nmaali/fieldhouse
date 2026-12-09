@@ -17,6 +17,15 @@ export type {
   StatFormat,
   SurfaceGeometry,
 } from "./adapter.js";
+export { type FootballState, football } from "./football.js";
 export { formatStat } from "./format-stat.js";
+export { type HockeyState, hockey } from "./hockey.js";
 export { type MlbState, mlb } from "./mlb.js";
 export { type NbaState, nba } from "./nba.js";
+export { type SoccerState, soccer } from "./soccer.js";
+export {
+  createTennis,
+  type TennisOptions,
+  type TennisState,
+  tennis,
+} from "./tennis.js";

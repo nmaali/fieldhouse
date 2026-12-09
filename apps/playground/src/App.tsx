@@ -11,8 +11,10 @@ import {
   AtBat,
   BonusIndicator,
   BoxScore,
+  CardTally,
   CountIndicator,
   Diamond,
+  DownAndDistance,
   FixtureList,
   FormGuide,
   fixture,
@@ -24,14 +26,18 @@ import {
   PlayerCard,
   PlayerListRow,
   PlayerSummary,
+  PowerPlayIndicator,
   ProjectionCell,
   projectionColumn,
   RosterBuilder,
   RunCallout,
+  ServeIndicator,
   Standings,
 } from "@fieldhouse/fan";
 import {
   type FantasyFixture,
+  footballGames,
+  hockeyGames,
   league,
   mlbBoxScores,
   mlbFantasy,
@@ -49,8 +55,20 @@ import {
   nbaPlays,
   nbaShots,
   nbaStandings,
+  soccerGames,
+  tennisMatches,
+  tennisPlayers,
 } from "@fieldhouse/league";
-import { mlb, type NbaState, nba, type SportAdapter } from "@fieldhouse/sports";
+import {
+  football,
+  hockey,
+  mlb,
+  type NbaState,
+  nba,
+  type SportAdapter,
+  soccer,
+  tennis,
+} from "@fieldhouse/sports";
 import {
   Badge,
   Button,
@@ -93,6 +111,7 @@ import {
   toMatchupCss,
 } from "@fieldhouse/tokens";
 import {
+  type ReactNode,
   useEffect,
   useId,
   useMemo,
@@ -109,7 +128,9 @@ export const DEFAULT_TEAM = "HBG";
 /** Glenhaven Stags vs Greenvale Hollies: two greens, so away falls back. */
 export const DEFAULT_MATCHUP = ["GHS", "GVH"] as const;
 
-const teams = new Map(league.map((team) => [team.code, team]));
+const teams = new Map(
+  [...league, ...tennisPlayers].map((team) => [team.code, team]),
+);
 const themes = new Map<string, TeamTheme>();
 
 export function themeFor(code: string): TeamTheme {
@@ -299,6 +320,10 @@ export const SPORTS_COLOR_GROUPS = {
   change: ["up", "down", "flat"],
   baseball: ["ball", "strike", "out", "runner-on"],
   basketball: ["bonus", "foul-out", "possession"],
+  football: ["possession", "red-zone"],
+  soccer: ["yellow-card", "red-card"],
+  hockey: ["power-play", "empty-net"],
+  tennis: ["serve", "break-point"],
 } as const;
 
 /** A dot (fill) and a label (text) in each semantic color. */
@@ -2503,6 +2528,130 @@ function CrestDemo({ appearance }: { appearance: Appearance }) {
 }
 
 /** Smoke page: the fork's components themed by fictional-league teams. */
+/**
+ * Football, soccer, hockey and tennis: each sport's live and final fixture
+ * in the core Scorebug and LineScore, with its sport-named fan component.
+ * Every component reads the sport from its adapter.
+ */
+const MORE_SPORTS = [
+  {
+    name: "Football",
+    games: [footballGames.live, footballGames.final],
+    extra: (game: (typeof footballGames)["live"]) => (
+      <DownAndDistance adapter={football} game={game} />
+    ),
+    adapter: football,
+  },
+  {
+    name: "Soccer",
+    games: [soccerGames.live, soccerGames.final],
+    extra: (game: (typeof soccerGames)["live"]) => (
+      <Flex gap="3">
+        <CardTally adapter={soccer} game={game} side="away" />
+        <CardTally adapter={soccer} game={game} side="home" />
+      </Flex>
+    ),
+    adapter: soccer,
+  },
+  {
+    name: "Hockey",
+    games: [hockeyGames.live, hockeyGames.final],
+    extra: (game: (typeof hockeyGames)["live"]) => (
+      <PowerPlayIndicator adapter={hockey} game={game} />
+    ),
+    adapter: hockey,
+  },
+  {
+    name: "Tennis",
+    games: [tennisMatches.live, tennisMatches.final],
+    extra: (game: (typeof tennisMatches)["live"]) => (
+      <Flex gap="3">
+        <ServeIndicator adapter={tennis} game={game} side="away" />
+        <ServeIndicator adapter={tennis} game={game} side="home" />
+      </Flex>
+    ),
+    adapter: tennis,
+  },
+] as const;
+
+const MORE_SPORTS_GAMES: readonly Game<unknown>[] = MORE_SPORTS.flatMap(
+  (sport) => sport.games as readonly Game<unknown>[],
+);
+const MORE_SPORTS_LIVE = MORE_SPORTS_GAMES.filter(
+  (g) => g.status !== "final",
+).map((g) => g.id);
+const MORE_SPORTS_FINAL = MORE_SPORTS_GAMES.filter(
+  (g) => g.status === "final",
+).map((g) => g.id);
+
+function MoreSportsGame<S>({
+  adapter,
+  game,
+  extra,
+}: {
+  adapter: SportAdapter<S>;
+  game: Game<S>;
+  extra: (game: Game<S>) => ReactNode;
+}) {
+  return (
+    <Flex
+      direction="column"
+      gap="2"
+      data-game-theme={game.id}
+      data-demo-more-sports={game.id}
+    >
+      <Scorebug adapter={adapter} game={game} announce={false} />
+      <Flex>{extra(game)}</Flex>
+      <LineScore adapter={adapter} game={game} />
+    </Flex>
+  );
+}
+
+function MoreSportsDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="5" p="5" style={{ overflowX: "auto" }}>
+        {MORE_SPORTS.map((sport) => (
+          <Flex key={sport.name} direction="column" gap="3">
+            <Heading as="h3" size="3">
+              {sport.name}
+            </Heading>
+            {sport.games.map((game) => (
+              <MoreSportsGame
+                key={game.id}
+                adapter={sport.adapter as SportAdapter<unknown>}
+                game={game as Game<unknown>}
+                extra={sport.extra as (game: Game<unknown>) => ReactNode}
+              />
+            ))}
+          </Flex>
+        ))}
+      </Flex>
+    </Theme>
+  );
+}
+
+function MoreSportsSection() {
+  const css = useMemo(() => gameThemeCss(MORE_SPORTS_GAMES), []);
+  return (
+    <SportsProvider>
+      <FreshGames live={MORE_SPORTS_LIVE} final={MORE_SPORTS_FINAL} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0">
+        <Heading size="5">
+          More sports: football, soccer, hockey, tennis
+        </Heading>
+        <HideScoresToggle />
+      </Flex>
+      <Flex wrap="wrap">
+        <MoreSportsDemo appearance="light" />
+        <MoreSportsDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
 export function App() {
   const [team, setTeam] = useState<string>(DEFAULT_TEAM);
   const [home, setHome] = useState<string>(DEFAULT_MATCHUP[0]);
@@ -2679,6 +2828,7 @@ export function App() {
       <FantasySection />
       <FreeAgentSection />
       <RosterBuilderSection />
+      <MoreSportsSection />
     </Theme>
   );
 }

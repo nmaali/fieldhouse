@@ -19,6 +19,10 @@ const GROUPS = {
   change: ["up", "down", "flat"],
   baseball: ["ball", "strike", "out", "runner-on"],
   basketball: ["bonus", "foul-out", "possession"],
+  football: ["possession", "red-zone"],
+  soccer: ["yellow-card", "red-card"],
+  hockey: ["power-play", "empty-net"],
+  tennis: ["serve", "break-point"],
 } as const;
 
 type Mode = keyof typeof BACKGROUNDS;
@@ -64,6 +68,7 @@ describe("semantic sports tokens", () => {
     ["state", "live", "final"],
     ["baseball", "ball", "strike"],
     ["baseball", "strike", "out"],
+    ["soccer", "yellow-card", "red-card"],
   ] as const)("never gives %s.%s and %s.%s the same color", (group, a, b) => {
     for (const mode of ["light", "dark"] as const) {
       expect(color(mode, group, a)).not.toBe(color(mode, group, b));

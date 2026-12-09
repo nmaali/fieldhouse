@@ -104,6 +104,22 @@ export const theme = {
         "bonus": "#a66000",
         "foul-out": "#ce2c31",
         "possession": "#0972cc"
+      },
+      "football": {
+        "possession": "#0972cc",
+        "red-zone": "#ce2c31"
+      },
+      "soccer": {
+        "yellow-card": "#a66000",
+        "red-card": "#ce2c31"
+      },
+      "hockey": {
+        "power-play": "#a66000",
+        "empty-net": "#ce2c31"
+      },
+      "tennis": {
+        "serve": "#0972cc",
+        "break-point": "#a66000"
       }
     },
     "dark": {
@@ -135,6 +151,22 @@ export const theme = {
         "bonus": "#ffca16",
         "foul-out": "#ff9592",
         "possession": "#70b8ff"
+      },
+      "football": {
+        "possession": "#70b8ff",
+        "red-zone": "#ff9592"
+      },
+      "soccer": {
+        "yellow-card": "#ffca16",
+        "red-card": "#ff9592"
+      },
+      "hockey": {
+        "power-play": "#ffca16",
+        "empty-net": "#ff9592"
+      },
+      "tennis": {
+        "serve": "#70b8ff",
+        "break-point": "#ffca16"
       }
     }
   },

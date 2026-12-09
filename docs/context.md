@@ -12,22 +12,22 @@ The full planning spec lives at https://claude.ai/artifact/H46LxEktxwG9oyBY4rPCr
 
 ## Product Summary
 
-A public UI library for anyone building a sports app, built as a fork of **Radix Themes**. It ships sports-aware design tokens, live-data primitives and ready-made components, starting with **MLB and NBA**. Web ships first; the token and logic layers are platform-neutral so a **React Native** renderer can follow.
+A public UI library for anyone building a sports app, built as a fork of **Radix Themes**. It ships sports-aware design tokens, live-data primitives and ready-made components, starting with **MLB and NBA**, then American football, soccer, hockey and tennis (ADR 0012). Web ships first; the token and logic layers are platform-neutral so a **React Native** renderer can follow.
 
 ## Domain Language
 
 | Term | Meaning | Notes |
 |---|---|---|
 | Adapter | A per-sport, pure-TypeScript description of a game model: periods, clock, score format, situation, positions, surface, stat catalog. | Components never hard-code a sport; they read the adapter. ADR 0004. |
-| Situation | The sport-specific live context beyond the score. | MLB: balls, strikes, outs, runners on base, batter vs pitcher. NBA: bonus, fouls, timeouts, possession, current run. |
-| Period | The unit a game is divided into. | MLB: innings, each with a top and bottom half. NBA: quarters plus overtimes. |
-| Surface | The playing-field geometry a component draws on. | Diamond (MLB), court (NBA). |
+| Situation | The sport-specific live context beyond the score. | MLB: balls, strikes, outs, runners on base, batter vs pitcher. NBA: bonus, fouls, timeouts, possession, current run. Football: possession, down and distance, ball spot, red zone, timeouts. Soccer: added time, cards. Hockey: power play, strength, pulled goalie. Tennis: server, point calls, deuce, break point, tiebreak. |
+| Period | The unit a game is divided into. | MLB: innings, each with a top and bottom half. NBA and football: quarters plus overtimes. Soccer: halves, extra time, penalties. Hockey: periods, overtime, shootout. Tennis: sets. |
+| Surface | The playing-field geometry a component draws on. | Diamond (MLB), court (NBA), gridiron (football), pitch (soccer), rink (hockey), tennis court. |
 | Pack | An optional package of components for one audience. | Fan + fantasy, analyst, markets. Each installs separately. ADR 0006. |
 | Core | Packages every app needs: tokens, core stores, sport adapters, base components. | Platform-neutral except the web renderer. |
 | Renderer | The platform layer that draws components. | `@fieldhouse/themes` (web, Radix Themes fork) now; `@fieldhouse/native` later. |
 | Component contract | A component's props as TypeScript types in the core, implemented by each renderer. | Keeps web and native APIs identical. |
 | Team theme | A 12-step color ramp generated at runtime from a team's brand color(s). | OKLCH, contrast-clamped. ADR 0005. |
-| Side | `home` or `away` scoping inside a matchup. | `data-side`, `--home-*` / `--away-*` tokens; inside a side, Radix's `--accent-*` tokens follow that team. |
+| Side | `home` or `away` scoping inside a matchup. In tennis, the two players or pairs. | `data-side`, `--home-*` / `--away-*` tokens; inside a side, Radix's `--accent-*` tokens follow that team. |
 | Clash | Home and away colors too close to tell apart, for typical vision or red-green color-vision deficiency. | Away then switches to its secondary color, then to a neutral. ADR 0005. |
 | Spoiler mode | Whether outcome-bearing values are hidden. | `revealed`, `hidden`, `per-game`. A core concept, ADR 0007. |
 | Freshness | The state of a live value. | `live`, `stale`, `reconnecting`, `final`, `suspended`. A core concept, ADR 0007. |
