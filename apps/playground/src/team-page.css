@@ -1,0 +1,77 @@
+/* Layout for the team profile test page; components bring their own styles. */
+.team-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-panel-solid);
+  border-bottom: 1px solid var(--gray-a5);
+}
+
+.team-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+.team-live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.team-hero {
+  padding: var(--space-5);
+  border-radius: var(--radius-4);
+  background: linear-gradient(90deg, var(--accent-a4), transparent 70%);
+  border-inline-start: 6px solid var(--accent-9);
+}
+
+.team-record {
+  font-variant-numeric: tabular-nums;
+}
+
+.team-columns {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .team-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.team-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.team-results li {
+  display: grid;
+  grid-template-columns: 4.5em 1fr auto;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--gray-a4);
+}
+.team-result-score {
+  font-variant-numeric: tabular-nums;
+}
+.team-results [data-outcome="win"] .team-result-score {
+  color: var(--fh-sports-outcome-win, var(--green-11));
+}
+.team-results [data-outcome="loss"] .team-result-score {
+  color: var(--fh-sports-outcome-loss, var(--red-11));
+}
+
+/* Gap: Ticker.Viewport clips with overflow: hidden but isn't positioned, so
+   the items' VisuallyHidden text (position: absolute) escapes the clip and
+   widens the whole page. Positioning the viewport contains it. */
+.team-ticker .rt-TickerViewport {
+  position: relative;
+}
