@@ -1,4 +1,9 @@
-import type { Game, PitchEvent, Player } from "@fieldhouse/core";
+import {
+  formatMatchup,
+  type Game,
+  type PitchEvent,
+  type Player,
+} from "@fieldhouse/core";
 import type { Side, SituationItem, SportAdapter } from "@fieldhouse/sports";
 import { VisuallyHidden } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
@@ -60,7 +65,7 @@ export function AtBat<State>({
   const batter = matchup("batter");
   if (batter === null) return null;
   const pitcher = matchup("pitcher");
-  const label = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const label = formatMatchup(game);
 
   return (
     <GameFrame

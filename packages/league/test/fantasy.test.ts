@@ -2,17 +2,29 @@ import type { Game } from "@fieldhouse/core";
 import { describe, expect, it } from "vitest";
 import {
   type FantasyFixture,
+  footballFantasy,
+  footballGames,
+  footballPlayers,
+  hockeyFantasy,
+  hockeyGames,
+  hockeyPlayers,
   mlbFantasy,
   mlbGames,
   mlbPlayers,
   nbaFantasy,
   nbaGames,
   nbaPlayers,
+  soccerFantasy,
+  soccerGames,
+  soccerPlayers,
 } from "../src/index.ts";
 
 const cases = [
   ["MLB", mlbFantasy, Object.values(mlbGames), mlbPlayers],
   ["NBA", nbaFantasy, Object.values(nbaGames), nbaPlayers],
+  ["Football", footballFantasy, Object.values(footballGames), footballPlayers],
+  ["Soccer", soccerFantasy, Object.values(soccerGames), soccerPlayers],
+  ["Hockey", hockeyFantasy, Object.values(hockeyGames), hockeyPlayers],
 ] as const;
 
 describe.each(cases)(

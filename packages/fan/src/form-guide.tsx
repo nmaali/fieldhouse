@@ -29,6 +29,17 @@ const WORD: Record<TeamResult["outcome"], string> = {
   draw: "Draw",
 };
 
+/**
+ * "OTL" for a loss past regulation, which earns a point in some tables;
+ * otherwise the outcome's letter.
+ */
+const letterOf = (result: TeamResult) =>
+  result.extra && result.outcome === "loss" ? "OTL" : LETTER[result.outcome];
+const wordOf = (result: TeamResult) =>
+  result.extra
+    ? `${WORD[result.outcome]} after regulation`
+    : WORD[result.outcome];
+
 function Result({
   result,
   opponent,
@@ -84,12 +95,13 @@ function Result({
       tabIndex={-1}
       className="fh-FormGuideResult"
       data-outcome={result.outcome}
+      data-extra={result.extra ? "" : undefined}
     >
       <span aria-hidden="true" className="fh-FormGuideLetter">
-        {LETTER[result.outcome]}
+        {letterOf(result)}
       </span>
       <VisuallyHidden>
-        {[WORD[result.outcome], score, game].filter(Boolean).join(", ")}
+        {[wordOf(result), score, game].filter(Boolean).join(", ")}
       </VisuallyHidden>
     </li>
   );

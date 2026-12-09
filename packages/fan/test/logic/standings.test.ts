@@ -97,6 +97,37 @@ describe("rankStandings by points", () => {
     );
     expect(ranked.every((s) => s.gamesBack === null)).toBe(true);
   });
+
+  it("gives overtime losses their own points, counted as games played", () => {
+    const ranked = rankStandings(
+      [row("a", 10, 6, { otLosses: 4 }), row("b", 11, 9)],
+      { by: "points", points: { win: 2, tie: 0, loss: 0, otLoss: 1 } },
+    );
+    expect(ranked.map((s) => [s.row.teamId, s.points, s.played])).toEqual([
+      ["a", 24, 20],
+      ["b", 22, 20],
+    ]);
+  });
+
+  it("scores overtime losses as losses when the rule gives them no points", () => {
+    const [ranked] = rankStandings([row("a", 1, 0, { otLosses: 2 })], rule);
+    expect(ranked?.points).toBe(3);
+  });
+});
+
+describe("rankStandings with overtime losses by winning percentage", () => {
+  it("counts them as losses for percentage and games back", () => {
+    const ranked = rankStandings([
+      row("a", 12, 6),
+      row("b", 12, 4, { otLosses: 2 }),
+    ]);
+    expect(
+      ranked.map((s) => [s.row.teamId, s.winPercentage, s.gamesBack]),
+    ).toEqual([
+      ["a", 12 / 18, 0],
+      ["b", 12 / 18, 0],
+    ]);
+  });
 });
 
 describe("groupStandings", () => {

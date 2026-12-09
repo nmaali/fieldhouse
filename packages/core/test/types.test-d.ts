@@ -27,6 +27,8 @@ describe("Team", () => {
         readonly primary: string;
         readonly secondary?: string;
       };
+      readonly kind?: "team" | "individual" | "pair";
+      readonly members?: readonly string[];
     }>();
   });
 });
@@ -101,12 +103,15 @@ describe("Shot", () => {
 });
 
 describe("StandingsRow", () => {
-  it("is a team's record, with optional ties, group and streak", () => {
+  it("is a team's record, with optional ties, overtime losses, goals, group and streak", () => {
     expectTypeOf<StandingsRow>().toEqualTypeOf<{
       readonly teamId: string;
       readonly wins: number;
       readonly losses: number;
       readonly ties?: number;
+      readonly otLosses?: number;
+      readonly goalsFor?: number;
+      readonly goalsAgainst?: number;
       readonly group?: string;
       readonly streak?: string;
     }>();
@@ -114,10 +119,11 @@ describe("StandingsRow", () => {
 });
 
 describe("TeamResult", () => {
-  it("is one finished game from a team's side: its game, outcome and optional opponent, venue, score and date", () => {
+  it("is one finished game from a team's side: its game, outcome and optional extra, opponent, venue, score and date", () => {
     expectTypeOf<TeamResult>().toEqualTypeOf<{
       readonly gameId: string;
       readonly outcome: "win" | "loss" | "draw";
+      readonly extra?: boolean;
       readonly opponentId?: string;
       readonly at?: "home" | "away";
       readonly score?: { readonly for: number; readonly against: number };
@@ -139,6 +145,12 @@ describe("Game", () => {
     expectTypeOf<Game<Inning>["sport"]>().toEqualTypeOf<string>();
     expectTypeOf<Game<Inning>["home"]>().toEqualTypeOf<Team>();
     expectTypeOf<Game<Inning>["away"]>().toEqualTypeOf<Team>();
+  });
+
+  it("may be at a neutral venue", () => {
+    expectTypeOf<Game<Inning>["neutral"]>().toEqualTypeOf<
+      boolean | undefined
+    >();
   });
 
   it("stores its start time as an ISO string so games serialize", () => {

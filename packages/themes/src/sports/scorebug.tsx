@@ -3,7 +3,7 @@
 import * as React from 'react';
 import classNames from 'classnames';
 
-import type { Game } from '@fieldhouse/core';
+import { formatMatchup, type Game } from '@fieldhouse/core';
 import type { Side, SportAdapter } from '@fieldhouse/sports';
 
 import { VisuallyHidden } from '../components/visually-hidden.js';
@@ -47,7 +47,7 @@ function ScorebugImpl<State>(
   const situation = game.state === null ? [] : adapter.situation(game.state);
   useScoreAnnouncements(game, score, announce);
 
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const shared = situation.filter((item) => item.side === undefined);
 
   return (

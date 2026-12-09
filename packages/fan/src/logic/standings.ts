@@ -14,6 +14,8 @@ export type StandingsRule =
         readonly win: number;
         readonly tie: number;
         readonly loss: number;
+        /** Points for an overtime or shootout loss; defaults to `loss`. */
+        readonly otLoss?: number;
       };
     };
 
@@ -25,7 +27,7 @@ export interface Standing {
   /** Whether another row in the group shares this rank. */
   readonly tied: boolean;
   readonly played: number;
-  /** Wins plus half the ties, over games played; 0 before any. */
+  /** Wins plus half the ties, over games played (overtime losses count as losses); 0 before any. */
   readonly winPercentage: number;
   /**
    * Games behind the group leader, by the win-percentage rule; 0 for the
@@ -46,7 +48,10 @@ export interface StandingsGroup {
 export const WIN_PERCENTAGE: StandingsRule = { by: "win-percentage" };
 
 const tiesOf = (row: StandingsRow) => row.ties ?? 0;
-const playedOf = (row: StandingsRow) => row.wins + row.losses + tiesOf(row);
+/** Every loss, overtime losses included. */
+const allLossesOf = (row: StandingsRow) => row.losses + (row.otLosses ?? 0);
+const playedOf = (row: StandingsRow) =>
+  row.wins + allLossesOf(row) + tiesOf(row);
 
 function winPercentage(row: StandingsRow): number {
   const played = playedOf(row);
@@ -55,8 +60,13 @@ function winPercentage(row: StandingsRow): number {
 
 function pointsOf(row: StandingsRow, rule: StandingsRule): number | null {
   if (rule.by !== "points") return null;
-  const { win, tie, loss } = rule.points;
-  return row.wins * win + tiesOf(row) * tie + row.losses * loss;
+  const { win, tie, loss, otLoss = loss } = rule.points;
+  return (
+    row.wins * win +
+    tiesOf(row) * tie +
+    row.losses * loss +
+    (row.otLosses ?? 0) * otLoss
+  );
 }
 
 /**
@@ -91,7 +101,10 @@ export function rankStandings(
         ? null
         : Math.max(
             0,
-            (leader.wins - row.wins + (row.losses - leader.losses)) / 2,
+            (leader.wins -
+              row.wins +
+              (allLossesOf(row) - allLossesOf(leader))) /
+              2,
           );
     return {
       row,

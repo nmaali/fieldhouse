@@ -1,4 +1,10 @@
-import type { BoxScoreLines, Game, Player, StatLine } from "@fieldhouse/core";
+import {
+  type BoxScoreLines,
+  formatMatchup,
+  type Game,
+  type Player,
+  type StatLine,
+} from "@fieldhouse/core";
 import type { Side, SportAdapter, StatDefinition } from "@fieldhouse/sports";
 import { LineScore, StatTable } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
@@ -83,7 +89,7 @@ export function BoxScore<State>({
   ...props
 }: BoxScoreProps<State>): ReactElement | null {
   if (game.state === null) return null;
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const byId = new Map(players.map((player) => [player.id, player]));
   const playerCell = (line: StatLine) => {
     const player = byId.get(line.playerId);

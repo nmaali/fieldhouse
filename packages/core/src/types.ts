@@ -6,16 +6,37 @@
  * Everything here is plain JSON so it can cross a server boundary.
  */
 
-/** A team. */
+/**
+ * What a side of a game is: a team, one player (singles tennis), or a pair
+ * (doubles). See {@link Team.kind}.
+ */
+export type EntrantKind = "team" | "individual" | "pair";
+
+/**
+ * A team, or in sports without teams, the player or pair on one side of a
+ * game (ADR 0012, ADR 0013).
+ */
 export interface Team {
   /** Stable id, unique within the app's data. */
   readonly id: string;
   /** Short display code, e.g. "HBG". */
   readonly code: string;
+  /**
+   * The team's place, e.g. "Harbor". For an individual, the given name, so
+   * `city` is not always a place: check `kind`.
+   */
   readonly city: string;
+  /** The team's name; for an individual, the family name. */
   readonly name: string;
   /** Brand colors as CSS color strings; input to `createTeamTheme`. */
   readonly colors: { readonly primary: string; readonly secondary?: string };
+  /**
+   * What this side is. Absent means `"team"`. An `"individual"` or `"pair"`
+   * has no home ground, so matchups read "vs", not "at".
+   */
+  readonly kind?: EntrantKind;
+  /** Player ids of an individual or pair, in display order. */
+  readonly members?: readonly string[];
 }
 
 /** A player on a team. */
@@ -117,9 +138,19 @@ export interface Play {
 export interface StandingsRow {
   readonly teamId: string;
   readonly wins: number;
+  /** Losses; in sports that count them apart, not those in `otLosses`. */
   readonly losses: number;
   /** Ties or draws, for sports that have them. */
   readonly ties?: number;
+  /**
+   * Losses in overtime or a shootout, for sports that count them apart
+   * (they earn a point in hockey). Counted as games played.
+   */
+  readonly otLosses?: number;
+  /** Goals or points scored, for tables that show them. */
+  readonly goalsFor?: number;
+  /** Goals or points conceded, for tables that show them. */
+  readonly goalsAgainst?: number;
   /** The division, conference or group it is ranked within, e.g. "East". */
   readonly group?: string;
   /** The current streak as shown, e.g. "W3". */
@@ -133,6 +164,11 @@ export interface StandingsRow {
 export interface TeamResult {
   readonly gameId: string;
   readonly outcome: "win" | "loss" | "draw";
+  /**
+   * Decided past regulation (the adapter's `extraName`: overtime, extra
+   * time, a shootout). A loss there earns a point in some tables.
+   */
+  readonly extra?: boolean;
   /** The other team's id. */
   readonly opponentId?: string;
   /** Where the team played. */
@@ -174,6 +210,11 @@ export interface Game<State = unknown> {
   readonly sport: string;
   readonly home: Team;
   readonly away: Team;
+  /**
+   * Played at a neutral venue: neither side is at home, so matchups read
+   * "vs", not "at". Home and away then only order the scoreboard.
+   */
+  readonly neutral?: boolean;
   /** Scheduled start as an ISO 8601 string. */
   readonly startsAt: string;
   readonly status: GameStatus;

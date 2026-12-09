@@ -779,6 +779,9 @@
   justify-content: center;
   min-width: 1.75em;
   height: 1.75em;
+  /* Room for "OTL"; single letters stay square. */
+  padding-inline: 0.25em;
+  box-sizing: border-box;
   border-radius: var(--radius-2);
   background: var(--fh-result-color);
   font-weight: var(--font-weight-bold);

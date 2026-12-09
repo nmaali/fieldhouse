@@ -213,19 +213,25 @@ const player = (
   family: string,
   primary: string,
   secondary?: string,
-): Team => ({
-  id: `tennis-${code.toLowerCase()}`,
-  code,
-  city: given,
-  name: family,
-  colors: secondary === undefined ? { primary } : { primary, secondary },
-});
+): Team => {
+  const id = `tennis-${code.toLowerCase()}`;
+  return {
+    id,
+    code,
+    city: given,
+    name: family,
+    colors: secondary === undefined ? { primary } : { primary, secondary },
+    kind: "individual",
+    members: [`${id}-player`],
+  };
+};
 
 /**
  * Invented tennis players. Tennis has players, not teams, so each is a
- * `Team` with the given name as `city` and the family name as `name`;
- * components then name them "Mira Talloway". Never use real players
- * (ADR 0008).
+ * `Team` of kind "individual" with the given name as `city` and the family
+ * name as `name`; components then name them "Mira Talloway" and matchups
+ * read "vs". Each one's member is a player in `tennisPlayerRecords`. Never
+ * use real players (ADR 0008, ADR 0013).
  */
 export const tennisPlayers: readonly Team[] = [
   player("TAL", "Mira", "Talloway", "#2f6f4e"),

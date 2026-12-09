@@ -1,4 +1,9 @@
-import type { Game, Player, Shot } from "@fieldhouse/core";
+import {
+  formatMatchup,
+  type Game,
+  type Player,
+  type Shot,
+} from "@fieldhouse/core";
 import type { Side, SportAdapter } from "@fieldhouse/sports";
 import { Table, VisuallyHidden } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
@@ -56,7 +61,7 @@ export function LiveShotChart<State>({
 }: LiveShotChartProps<State>): ReactElement | null {
   if (game.state === null) return null;
   const { surface } = adapter;
-  const label = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const label = formatMatchup(game);
   const byId = new Map(players.map((player) => [player.id, player]));
   const sideOf = (shot: Shot): Side | undefined =>
     shot.teamId === game.home.id

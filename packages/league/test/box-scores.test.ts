@@ -1,13 +1,25 @@
 import type { BoxScoreLines, Game, StatLine } from "@fieldhouse/core";
-import { mlb, nba } from "@fieldhouse/sports";
+import { football, hockey, mlb, nba, soccer, tennis } from "@fieldhouse/sports";
 import { describe, expect, it } from "vitest";
 import {
+  footballBoxScores,
+  footballGames,
+  footballPlayers,
+  hockeyBoxScores,
+  hockeyGames,
+  hockeyPlayers,
   mlbBoxScores,
   mlbGames,
   mlbPlayers,
   nbaBoxScores,
   nbaGames,
   nbaPlayers,
+  soccerBoxScores,
+  soccerGames,
+  soccerPlayers,
+  tennisBoxScores,
+  tennisMatches,
+  tennisPlayerRecords,
 } from "../src/index.ts";
 
 const SIDES = ["away", "home"] as const;
@@ -18,6 +30,22 @@ const other = (side: "away" | "home") => (side === "away" ? "home" : "away");
 describe.each([
   ["MLB", mlb.statCatalog, mlbBoxScores, mlbGames, mlbPlayers],
   ["NBA", nba.statCatalog, nbaBoxScores, nbaGames, nbaPlayers],
+  [
+    "Football",
+    football.statCatalog,
+    footballBoxScores,
+    footballGames,
+    footballPlayers,
+  ],
+  ["Soccer", soccer.statCatalog, soccerBoxScores, soccerGames, soccerPlayers],
+  ["Hockey", hockey.statCatalog, hockeyBoxScores, hockeyGames, hockeyPlayers],
+  [
+    "Tennis",
+    tennis.statCatalog,
+    tennisBoxScores,
+    tennisMatches,
+    tennisPlayerRecords,
+  ],
 ] as const)("%s box scores", (_name, catalog, boxScores, games, players) => {
   const keys = new Set(catalog.map((stat) => stat.key));
   const cases = (["live", "final"] as const).flatMap((which) =>
@@ -27,7 +55,7 @@ describe.each([
   it.each(cases)(
     "%s %s: every line is a player on that side's team, once, with catalog stats",
     (which, side) => {
-      const game: Game = games[which];
+      const game: Game<unknown> = games[which];
       const lines: BoxScoreLines = boxScores[which];
       const ids = lines[side].map((line) => line.playerId);
       expect(new Set(ids).size).toBe(ids.length);

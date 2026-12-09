@@ -1,7 +1,7 @@
 import * as React from 'react';
 import classNames from 'classnames';
 
-import type { Game } from '@fieldhouse/core';
+import { formatMatchup, type Game } from '@fieldhouse/core';
 import type { Side, SportAdapter } from '@fieldhouse/sports';
 
 import { VisuallyHidden } from '../components/visually-hidden.js';
@@ -40,7 +40,7 @@ function LineScoreImpl<State>(
 ) {
   if (game.state === null) return null;
   const score = adapter.formatScore(game.state);
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const extras = score.away.extras;
 
   return (

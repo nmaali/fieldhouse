@@ -32,7 +32,8 @@ export interface FantasyFixture {
   readonly freeAgents: readonly Projection[];
 }
 
-const slot = (
+/** A lineup slot whose label is its id. */
+export const slot = (
   id: string,
   name: string,
   accepts: readonly string[],
@@ -56,7 +57,7 @@ const tenth = (n: number) => Math.round(n * 10) / 10;
  * points come from scheduled, live and final games alike. Each slot takes
  * the next unused player at the position it asks for.
  */
-function fantasy(
+export function fantasy(
   games: readonly Game<unknown>[],
   players: readonly Player[],
   slots: readonly LineupSlot[],

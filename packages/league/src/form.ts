@@ -5,10 +5,23 @@ import { mlbStandings, nbaStandings } from "./standings.js";
 // last five games oldest first. Each team's run of results ends on its
 // standings streak, and opponents come from its own group.
 
-/** Each team's last five outcomes, oldest first: W or L. */
+/**
+ * Each team's last five outcomes, oldest first: W, L, D (a draw or tie) or
+ * O (a loss in overtime or a shootout).
+ */
 type Forms = Readonly<Record<string, string>>;
 
-function results(
+const OUTCOMES: Readonly<
+  Record<string, Pick<TeamResult, "outcome" | "extra">>
+> = {
+  W: { outcome: "win" },
+  L: { outcome: "loss" },
+  D: { outcome: "draw" },
+  O: { outcome: "loss", extra: true },
+};
+
+/** Recent results for every standings team, from its form letters. */
+export function results(
   sport: string,
   standings: readonly StandingsRow[],
   forms: Forms,
@@ -22,15 +35,19 @@ function results(
         .map((r) => r.teamId);
       const list = [...form].map((letter, i): TeamResult => {
         const [winner, loser] = score(i);
-        const won = letter === "W";
+        const result = OUTCOMES[letter];
+        if (!result) throw new Error(`Unknown form letter "${letter}"`);
         return {
           gameId: `${sport}-${row.teamId}-recent-${i + 1}`,
-          outcome: won ? "win" : "loss",
+          ...result,
           opponentId: rivals[i % rivals.length] ?? row.teamId,
           at: i % 2 === 0 ? "home" : "away",
-          score: won
-            ? { for: winner, against: loser }
-            : { for: loser, against: winner },
+          score:
+            result.outcome === "win"
+              ? { for: winner, against: loser }
+              : result.outcome === "draw"
+                ? { for: loser, against: loser }
+                : { for: loser, against: winner },
           date: `Day ${i + 1}`,
         };
       });

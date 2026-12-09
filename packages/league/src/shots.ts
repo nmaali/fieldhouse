@@ -86,3 +86,48 @@ export const nbaShots: Readonly<Record<"live" | "final", readonly Shot[]>> = {
     ["away", 2, 25.5, -15, false, 3, "Jump shot", "4th 0:04"],
   ]),
 };
+
+/**
+ * One shot at a goal by a roster player (1-based slot), `distance` surface
+ * units from the goal it attacks at `angle` degrees off the line through
+ * both goals (positive is down).
+ */
+export type GoalShotRow = readonly [
+  side: "away" | "home",
+  slot: number,
+  distance: number,
+  angle: number,
+  made: boolean,
+  kind: string,
+  time: string,
+];
+
+/**
+ * Shots at goal for a sport whose surface has a goal at each end: the away
+ * side attacks `goals.away` (the left one), the home side `goals.home`.
+ */
+export function goalShots(
+  game: Game,
+  sport: string,
+  goals: {
+    readonly away: { readonly x: number; readonly y: number };
+    readonly home: { readonly x: number; readonly y: number };
+  },
+  rows: readonly GoalShotRow[],
+): Shot[] {
+  return rows.map(([side, slot, distance, angle, made, kind, time], i) => {
+    const rad = (angle * Math.PI) / 180;
+    const along = distance * Math.cos(rad);
+    const goal = goals[side];
+    return {
+      id: `${game.id}-shot-${String(i + 1).padStart(2, "0")}`,
+      playerId: `${game[side].id}-${sport}-${String(slot).padStart(2, "0")}`,
+      teamId: game[side].id,
+      x: round(side === "away" ? goal.x + along : goal.x - along),
+      y: round(goal.y + distance * Math.sin(rad)),
+      made,
+      kind,
+      time,
+    };
+  });
+}

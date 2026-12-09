@@ -1,4 +1,4 @@
-import type { Game } from "@fieldhouse/core";
+import { formatMatchup, type Game } from "@fieldhouse/core";
 import type { SportAdapter } from "@fieldhouse/sports";
 import {
   Scorebug,
@@ -92,7 +92,7 @@ export function GameWidget<State>({
   className,
   ...props
 }: GameWidgetProps<State>): ReactElement {
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const freshness = useFreshness(game.id);
   return (
     <article

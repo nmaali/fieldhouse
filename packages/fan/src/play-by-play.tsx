@@ -1,4 +1,4 @@
-import type { Game, Play } from "@fieldhouse/core";
+import { formatMatchup, type Game, type Play } from "@fieldhouse/core";
 import { useAnnounce, VisuallyHidden } from "@fieldhouse/themes";
 import {
   type ComponentPropsWithoutRef,
@@ -74,7 +74,7 @@ export function PlayByPlay({
   ...props
 }: PlayByPlayProps): ReactElement {
   usePlayAnnouncements(game, plays, announce);
-  const label = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const label = formatMatchup(game);
 
   return (
     <GameFrame

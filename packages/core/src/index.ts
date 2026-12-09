@@ -23,6 +23,7 @@ export {
   type GameClock,
   type GameClockOptions,
 } from "./game-clock.js";
+export { entrantName, formatMatchup, hasHost } from "./matchup.js";
 export {
   type ScoreAnnouncement,
   type ScoreSnapshot,
@@ -53,6 +54,7 @@ export {
 export { runtimeTimers, type Timers } from "./timers.js";
 export {
   type BoxScoreLines,
+  type EntrantKind,
   GAME_STATUSES,
   type Game,
   type GameStatus,
