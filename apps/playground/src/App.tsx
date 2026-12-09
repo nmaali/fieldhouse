@@ -102,7 +102,7 @@ import {
 import { inventedStat } from "./stats.js";
 import { TickerGame } from "./ticker-game.js";
 
-type Appearance = "light" | "dark";
+export type Appearance = "light" | "dark";
 
 /** Harborview Gulls. */
 export const DEFAULT_TEAM = "HBG";
@@ -121,18 +121,18 @@ export function themeFor(code: string): TeamTheme {
   return theme;
 }
 
-function teamName(code: string): string {
+export function teamName(code: string): string {
   const team = teams.get(code);
   return team ? `${team.city} ${team.name}` : code;
 }
 
-const FALLBACK_NOTE: Record<AwayColor, string> = {
+export const FALLBACK_NOTE: Record<AwayColor, string> = {
   primary: "Away wears its primary: no clash.",
   secondary: "Away wears its secondary: the primaries clash.",
   neutral: "Away wears its neutral: both of its colors clash with home.",
 };
 
-function TeamSelect({
+export function TeamSelect({
   label,
   value,
   onChange,
@@ -161,7 +161,7 @@ function TeamSelect({
 }
 
 /** One of each component under test, in the team accent. */
-function Showcase({ appearance }: { appearance: Appearance }) {
+export function Showcase({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="team">
       <Flex direction="column" gap="4" p="5">
@@ -230,7 +230,7 @@ function Side({ side, code }: { side: "home" | "away"; code: string }) {
   );
 }
 
-function MatchupCard({
+export function MatchupCard({
   appearance,
   home,
   away,
@@ -252,7 +252,7 @@ function MatchupCard({
 }
 
 /** Score and clock in the sports type roles (tokens from @fieldhouse/tokens). */
-function SportsType({ appearance }: { appearance: Appearance }) {
+export function SportsType({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="2" p="5">
@@ -302,7 +302,7 @@ export const SPORTS_COLOR_GROUPS = {
 } as const;
 
 /** A dot (fill) and a label (text) in each semantic color. */
-function SportsColors({ appearance }: { appearance: Appearance }) {
+export function SportsColors({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -353,7 +353,7 @@ const cell = {
 } as const;
 
 /** A small standings table laid out entirely from density tokens. */
-function DensityTable({
+export function DensityTable({
   appearance,
   density,
 }: {
@@ -394,7 +394,7 @@ function isDensity(value: string): value is Density {
 }
 
 /** A score that marks each change, with buttons to change it. */
-function ChangeDemo({ appearance }: { appearance: Appearance }) {
+export function ChangeDemo({ appearance }: { appearance: Appearance }) {
   const [away, setAway] = useState(2);
   const [home, setHome] = useState(3);
   return (
@@ -459,7 +459,7 @@ function GameStateRow<S>({ label, adapter, game }: StateRow<S>) {
 }
 
 /** LiveBadge for every state, and live fixtures with their periods. */
-function GameStateDemo({ appearance }: { appearance: Appearance }) {
+export function GameStateDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -494,7 +494,7 @@ function GameStateDemo({ appearance }: { appearance: Appearance }) {
 }
 
 /** LineScore for MLB and NBA fixtures, extra innings and overtime included. */
-function LineScoreDemo({ appearance }: { appearance: Appearance }) {
+export function LineScoreDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="4" p="5" style={{ overflowX: "auto" }}>
@@ -564,7 +564,7 @@ const FRESH_BONUS_RUN = BONUS_RUN_GAMES.filter((g) => g.label !== "Stale").map(
  * Marks the `live` games' data fresh every few seconds and the `final` ones
  * final, as an app does when updates arrive. Games left out go stale.
  */
-function FreshGames({
+export function FreshGames({
   live,
   final = [],
 }: {
@@ -584,7 +584,7 @@ function FreshGames({
   return null;
 }
 
-function BonusRunDemo({ appearance }: { appearance: Appearance }) {
+export function BonusRunDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="4" p="5">
@@ -653,7 +653,7 @@ const CLOCK_DISPLAY_GAMES = [
 const CLOCK_DISPLAY_LIVE = [nbaGames.live.id, nbaGames.overtime.id];
 const CLOCK_DISPLAY_FINAL = [nbaGames.final.id];
 
-function ClockDisplayDemo({ appearance }: { appearance: Appearance }) {
+export function ClockDisplayDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -685,7 +685,7 @@ function ClockDisplayDemo({ appearance }: { appearance: Appearance }) {
 }
 
 /** Drops the demo's connection, so every live clock freezes and says so. */
-function ConnectionToggle() {
+export function ConnectionToggle() {
   const id = useId();
   const freshness = useFreshnessStore();
   const [lost, setLost] = useState(false);
@@ -728,7 +728,7 @@ function ClockDisplaySection() {
 const STALE_NBA_BOX = liveNbaVariant("nba-box-stale", {});
 
 /** Fan pack: box scores for the live and final fixtures, and stale data. */
-const BOX_SCORES = [
+export const BOX_SCORES = [
   {
     id: "mlb-live",
     label: "MLB live",
@@ -796,7 +796,7 @@ const BOX_SCORES = [
   },
 ] as const;
 
-function BoxScoreDemo({
+export function BoxScoreDemo({
   appearance,
   pick,
 }: {
@@ -860,7 +860,7 @@ const AT_BATS = [
   },
 ] as const;
 
-function AtBatDemo({ appearance }: { appearance: Appearance }) {
+export function AtBatDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="5" p="5" style={{ minWidth: 280 }}>
@@ -921,7 +921,7 @@ const SHOT_CHARTS = [
   { label: "Final", game: nbaGames.final, shots: nbaShots.final },
 ] as const;
 
-function ShotChartDemo({ appearance }: { appearance: Appearance }) {
+export function ShotChartDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="5" p="5" style={{ width: 480 }}>
@@ -987,7 +987,7 @@ function lastImportant(plays: readonly Play[]): number {
  * Each live feed holds back its plays from the last important one on, so
  * "Next play" adds them and the live region announces the important one.
  */
-function PlayByPlayDemo({
+export function PlayByPlayDemo({
   appearance,
   shown,
 }: {
@@ -1070,7 +1070,7 @@ export function PlayByPlaySection() {
   );
 }
 
-const STANDINGS = [
+export const STANDINGS = [
   {
     id: "mlb",
     label: "MLB-style",
@@ -1085,7 +1085,7 @@ const STANDINGS = [
   },
 ] as const;
 
-function StandingsDemo({
+export function StandingsDemo({
   appearance,
   pick,
 }: {
@@ -1122,7 +1122,7 @@ const FORM_TEAMS = [
   { team: nbaGames.live.home, results: nbaForm },
 ] as const;
 
-function FormGuideDemo({ appearance }: { appearance: Appearance }) {
+export function FormGuideDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5" style={{ minWidth: 260 }}>
@@ -1194,7 +1194,7 @@ const PLAYER_CARDS = PLAYER_CARD_CASES.flatMap(
   },
 );
 
-function PlayerCardDemo({ appearance }: { appearance: Appearance }) {
+export function PlayerCardDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5" style={{ width: 380 }}>
@@ -1265,7 +1265,7 @@ export function PlayerCardSection() {
   );
 }
 
-function FixtureListDemo({ appearance }: { appearance: Appearance }) {
+export function FixtureListDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex p="5" style={{ width: 600 }} data-demo-fixture-list={appearance}>
@@ -1321,7 +1321,7 @@ const GAME_WIDGETS = [
   fixture(nba, nbaGames.final),
 ];
 
-function GameWidgetDemo({ appearance }: { appearance: Appearance }) {
+export function GameWidgetDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex
@@ -1420,7 +1420,7 @@ const TICKER_GAMES = [
   ...Object.values(nbaGames).map((game) => fixture(nba, game)),
 ];
 
-function TickerDemo({
+export function TickerDemo({
   appearance,
   density,
 }: {
@@ -1564,7 +1564,7 @@ function FantasyRoster({
   );
 }
 
-function FantasyDemo({ appearance }: { appearance: Appearance }) {
+export function FantasyDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex
@@ -1699,7 +1699,7 @@ function FreeAgentTable() {
   );
 }
 
-function FreeAgentDemo({ appearance }: { appearance: Appearance }) {
+export function FreeAgentDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex
@@ -1869,7 +1869,7 @@ const ROSTERS = [
   },
 ];
 
-function RosterBuilderDemo({ appearance }: { appearance: Appearance }) {
+export function RosterBuilderDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex
@@ -1989,7 +1989,7 @@ const SCOREBUG_GAMES = [
 ];
 
 /** Scorebugs for every live and final fixture; the button scores for the live NBA home team. */
-function ScorebugDemo({
+export function ScorebugDemo({
   appearance,
   extra,
   announce,
@@ -2059,7 +2059,7 @@ const MATCH_CARD_GAMES = [
 ];
 
 /** MatchCard's scheduled, live and final variants for both sports. */
-function MatchCardDemo({ appearance }: { appearance: Appearance }) {
+export function MatchCardDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex gap="3" p="5" wrap="wrap" align="start">
@@ -2084,7 +2084,7 @@ function MatchCardDemo({ appearance }: { appearance: Appearance }) {
 }
 
 /** Hides every score in this provider, to show the spoiler treatment on match cards. */
-function HideScoresToggle() {
+export function HideScoresToggle() {
   const id = useId();
   const spoilers = useSpoilerStore();
   const hidden = useSyncExternalStore(
@@ -2227,7 +2227,7 @@ export function FreshClockData() {
 }
 
 /** NBA game and shot clocks from the league fixtures; MLB has none. */
-function ClockDemo({ appearance }: { appearance: Appearance }) {
+export function ClockDemo({ appearance }: { appearance: Appearance }) {
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="3" p="5">
@@ -2469,7 +2469,7 @@ const DEMO_LOGO = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 /** TeamCrest: monograms on each team's color, a logo, and a broken logo. */
-function CrestDemo({ appearance }: { appearance: Appearance }) {
+export function CrestDemo({ appearance }: { appearance: Appearance }) {
   const [first] = league;
   return (
     <Theme appearance={appearance} accentColor="gray">
@@ -2682,3 +2682,32 @@ export function App() {
     </Theme>
   );
 }
+
+// --- For the component gallery (gallery.html) ---------------------------------
+
+const GALLERY_GAMES: readonly Game<unknown>[] = [
+  ...Object.values(mlbGames),
+  ...Object.values(nbaGames),
+  ...BONUS_RUN_GAMES.map((g) => g.game),
+  STALE_NBA_BOX,
+];
+
+/** Every demo game's own home and away colors, scoped to its wrapper. */
+export function galleryGameCss(): string {
+  return gameThemeCss(GALLERY_GAMES);
+}
+
+/**
+ * Games the gallery keeps fresh, and games it marks final. The stale
+ * variants are left out on purpose, so they read stale as on this page.
+ */
+export const GALLERY_LIVE = [
+  ...GALLERY_GAMES.filter(
+    (g) => g.status !== "final" && g.status !== "scheduled",
+  )
+    .map((g) => g.id)
+    .filter((id) => id !== "nba-stale" && id !== STALE_NBA_BOX.id),
+];
+export const GALLERY_FINAL = GALLERY_GAMES.filter(
+  (g) => g.status === "final",
+).map((g) => g.id);
