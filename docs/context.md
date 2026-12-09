@@ -8,7 +8,7 @@ Durable product and domain context for the sports UI kit. Read this before chang
 
 The full planning spec lives at https://claude.ai/artifact/H46LxEktxwG9oyBY4rPCr5. This file holds the parts that should stay true across implementations.
 
-> Name: **Fieldhouse**: the building where the equipment lives; teams come in and take the gear they need. npm scope `@fieldhouse` (the npm org still needs to be claimed).
+> Name: **Fieldhouse**: the building where the equipment lives; teams come in and take the gear they need. npm scope `@fieldhouse`, an npm org we own.
 
 ## Product Summary
 
