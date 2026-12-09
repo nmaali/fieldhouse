@@ -1,5 +1,9 @@
 name: Release
 
+# Opens or updates the "Version packages" pull request. Publishing to npm
+# is done by hand after that pull request merges; see "Releases" in
+# docs/coding-standards.md.
+
 on:
   push:
     branches: [main]
@@ -10,9 +14,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # push version commits and tags
+      contents: write # push the version commit
       pull-requests: write # open the "Version packages" pull request
-      id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -21,13 +24,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@latest
       - run: pnpm install --frozen-lockfile
       - uses: changesets/action@v2
         with:
           version-script: pnpm changeset version
-          publish-script: pnpm release
           commit-message: "Version packages"
           pr-title: "Version packages"
