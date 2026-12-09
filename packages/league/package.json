@@ -1,6 +1,6 @@
 {
   "name": "@fieldhouse/league",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The fictional league: invented teams used as fixtures and demos across Fieldhouse.",
   "type": "module",
   "license": "MIT",

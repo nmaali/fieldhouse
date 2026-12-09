@@ -1,5 +1,12 @@
 # @fieldhouse/league
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [f268a22]
+  - @fieldhouse/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
