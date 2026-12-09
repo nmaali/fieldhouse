@@ -71,6 +71,23 @@ describe("FormGuide", () => {
     expect(letter?.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("writes a loss past regulation as OTL, and says so in words", () => {
+    show(
+      <FormGuide
+        team={owls}
+        results={[
+          { gameId: "g1", outcome: "loss", extra: true },
+          { gameId: "g2", outcome: "win", extra: true },
+        ]}
+      />,
+    );
+    expect(items().map((li) => li.textContent)).toEqual([
+      "OTLLoss after regulation",
+      "WWin after regulation",
+    ]);
+    expect(items()[0]?.hasAttribute("data-extra")).toBe(true);
+  });
+
   it("marks each outcome for the outcome tokens", () => {
     show(<FormGuide team={owls} results={results} teams={teams} />);
     expect(items().map((li) => li.getAttribute("data-outcome"))).toEqual([

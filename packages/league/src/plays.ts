@@ -1,4 +1,4 @@
-import type { Game, Play } from "@fieldhouse/core";
+import type { Game, Play, Player } from "@fieldhouse/core";
 import { mlbGames } from "./mlb-games.js";
 import { nbaGames } from "./nba-games.js";
 import { mlbPlayers, nbaPlayers } from "./players.js";
@@ -10,8 +10,8 @@ import { mlbPlayers, nbaPlayers } from "./players.js";
 type Side = "away" | "home";
 
 /** A roster player's surname, by 1-based roster slot (see `players.ts`). */
-function surname(
-  players: typeof mlbPlayers,
+export function surname(
+  players: readonly Player[],
   sport: string,
   game: Game,
   side: Side,
@@ -24,7 +24,7 @@ function surname(
 }
 
 /** time, side, text, and the score after (scoring plays), then important. */
-type Row = readonly [
+export type Row = readonly [
   time: string,
   side: Side | null,
   text: string,
@@ -32,7 +32,8 @@ type Row = readonly [
   important?: boolean,
 ];
 
-function plays(game: Game, rows: readonly Row[]): Play[] {
+/** Plays for a game from compact rows, ids in order. */
+export function plays(game: Game, rows: readonly Row[]): Play[] {
   return rows.map(([time, side, text, score, important], i) => ({
     id: `${game.id}-play-${String(i + 1).padStart(2, "0")}`,
     text,

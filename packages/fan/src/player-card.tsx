@@ -1,4 +1,4 @@
-import type { Player, Team } from "@fieldhouse/core";
+import { entrantName, type Player, type Team } from "@fieldhouse/core";
 import { formatStat, type SportAdapter } from "@fieldhouse/sports";
 import { TeamCrest, VisuallyHidden } from "@fieldhouse/themes";
 import {
@@ -88,17 +88,21 @@ export function PlayerCard<State>({
       ),
     });
   }
-  meta.push({
-    key: "position",
-    node: <span className="fh-PlayerCardPosition">{position}</span>,
-  });
-  if (team) {
+  // Sports without positions (tennis) leave it empty.
+  if (position) {
+    meta.push({
+      key: "position",
+      node: <span className="fh-PlayerCardPosition">{position}</span>,
+    });
+  }
+  // A player who is their own side (tennis) has no team to name.
+  if (team && (team.kind ?? "team") === "team") {
     meta.push({
       key: "team",
       node: (
         <span className="fh-PlayerCardTeam">
           <TeamCrest team={team} size="1" decorative />
-          {`${team.city} ${team.name}`}
+          {entrantName(team)}
         </span>
       ),
     });
@@ -129,22 +133,24 @@ export function PlayerCard<State>({
         <Heading id={nameId} className="fh-PlayerCardName">
           {player.name}
         </Heading>
-        <p className="fh-PlayerCardMeta">
-          {meta.map(({ key, node }, i) =>
-            i === 0 ? (
-              <Fragment key={key}>{node}</Fragment>
-            ) : (
-              // The dot leads the part it introduces, so they wrap together.
-              <span key={key} className="fh-PlayerCardMetaPart">
-                <span className="fh-PlayerCardSeparator">
-                  <span aria-hidden="true">·</span>
-                  <VisuallyHidden>, </VisuallyHidden>
+        {meta.length > 0 && (
+          <p className="fh-PlayerCardMeta">
+            {meta.map(({ key, node }, i) =>
+              i === 0 ? (
+                <Fragment key={key}>{node}</Fragment>
+              ) : (
+                // The dot leads the part it introduces, so they wrap together.
+                <span key={key} className="fh-PlayerCardMetaPart">
+                  <span className="fh-PlayerCardSeparator">
+                    <span aria-hidden="true">·</span>
+                    <VisuallyHidden>, </VisuallyHidden>
+                  </span>
+                  {node}
                 </span>
-                {node}
-              </span>
-            ),
-          )}
-        </p>
+              ),
+            )}
+          </p>
+        )}
         {shown.length > 0 && (
           <GameFrame
             gameId={gameId}

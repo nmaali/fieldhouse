@@ -1,4 +1,4 @@
-import type { Game } from "@fieldhouse/core";
+import { formatMatchup, type Game } from "@fieldhouse/core";
 import type { SportAdapter } from "@fieldhouse/sports";
 import {
   LiveBadge,
@@ -21,7 +21,7 @@ export function TickerGame<S>({
   game: Game<S>;
 }): ReactElement {
   const score = game.state === null ? null : adapter.formatScore(game.state);
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const team = (side: "away" | "home") => (
     <span className="demo-ticker-team" data-side={side}>
       <span aria-hidden="true">{game[side].code}</span>

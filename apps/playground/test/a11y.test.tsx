@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Automated accessibility check: axe over every core and fan pack component
-// (all-components.tsx) for MLB and NBA, live, stale, final and spoiler-hidden,
+// (all-components.tsx) for all six sports, live, stale, final and spoiler-hidden,
 // light and dark, and hidden games once revealed. Fails on any violation, and
 // on anything axe leaves undecided that jsdom could have settled (axe.ts).
 import { act, cleanup, render, screen } from "@testing-library/react";

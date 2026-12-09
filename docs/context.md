@@ -28,6 +28,8 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Component contract | A component's props as TypeScript types in the core, implemented by each renderer. | Keeps web and native APIs identical. |
 | Team theme | A 12-step color ramp generated at runtime from a team's brand color(s). | OKLCH, contrast-clamped. ADR 0005. |
 | Side | `home` or `away` scoping inside a matchup. In tennis, the two players or pairs. | `data-side`, `--home-*` / `--away-*` tokens; inside a side, Radix's `--accent-*` tokens follow that team. |
+| Entrant | Whatever takes one side of a game: a team, an individual (singles tennis) or a pair (doubles). | A core `Team` with `kind`; an individual's or pair's players are its `members`. Only teams host, so other matchups read "vs". ADR 0013. |
+| Neutral venue | A game where neither side is at home, such as a cup final. | `Game.neutral`; home and away then only order the scoreboard, and matchups read "vs". ADR 0013. |
 | Clash | Home and away colors too close to tell apart, for typical vision or red-green color-vision deficiency. | Away then switches to its secondary color, then to a neutral. ADR 0005. |
 | Spoiler mode | Whether outcome-bearing values are hidden. | `revealed`, `hidden`, `per-game`. A core concept, ADR 0007. |
 | Freshness | The state of a live value. | `live`, `stale`, `reconnecting`, `final`, `suspended`. A core concept, ADR 0007. |

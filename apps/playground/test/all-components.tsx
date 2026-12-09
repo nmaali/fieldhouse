@@ -1,24 +1,28 @@
-// Every core and fan pack component for one fixture game, shared by the
-// phase gate (renders, themes, spoilers) and the accessibility check (axe).
-// Phase 3 adds the fan pack's components here as they land.
+// Every core and fan pack component for one fixture game, for all six sports,
+// shared by the phase gate (renders, themes, spoilers) and the accessibility
+// check (axe). Phase 3 adds the fan pack's components here as they land.
 import {
   type BoxScoreLines,
   createFreshnessStore,
   createSpoilerStore,
+  formatMatchup,
   type Game,
   type PitchEvent,
   type Play,
   type Player,
   type Shot,
   type StandingsRow,
+  type Team,
   type TeamResult,
 } from "@fieldhouse/core";
 import {
   AtBat,
   BonusIndicator,
   BoxScore,
+  CardTally,
   CountIndicator,
   Diamond,
+  DownAndDistance,
   FixtureList,
   FormGuide,
   fixture,
@@ -29,13 +33,32 @@ import {
   PlayByPlay,
   PlayerCard,
   PlayerListRow,
+  PowerPlayIndicator,
   ProjectionCell,
   RosterBuilder,
   RunCallout,
+  ServeIndicator,
   Standings,
 } from "@fieldhouse/fan";
+import type { StandingsRule } from "@fieldhouse/fan/logic";
 import {
   type FantasyFixture,
+  footballBoxScores,
+  footballFantasy,
+  footballForm,
+  footballGames,
+  footballPlayers,
+  footballPlays,
+  footballStandings,
+  hockeyBoxScores,
+  hockeyFantasy,
+  hockeyForm,
+  hockeyGames,
+  hockeyPlayers,
+  hockeyPlays,
+  hockeyShots,
+  hockeyStandings,
+  hockeyStandingsRule,
   league,
   mlbBoxScores,
   mlbFantasy,
@@ -53,8 +76,31 @@ import {
   nbaPlays,
   nbaShots,
   nbaStandings,
+  soccerBoxScores,
+  soccerFantasy,
+  soccerForm,
+  soccerGames,
+  soccerPlayers,
+  soccerPlays,
+  soccerShots,
+  soccerStandings,
+  soccerStandingsRule,
+  tennisBoxScores,
+  tennisForm,
+  tennisMatches,
+  tennisPlayerRecords,
+  tennisPlayers,
+  tennisPlays,
 } from "@fieldhouse/league";
-import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
+import {
+  football,
+  hockey,
+  mlb,
+  nba,
+  type SportAdapter,
+  soccer,
+  tennis,
+} from "@fieldhouse/sports";
 import {
   LineScore,
   LiveBadge,
@@ -91,6 +137,10 @@ export const PACK = {
   "fh-Diamond": { whileHidden: "reveal" },
   "fh-BonusIndicator": { whileHidden: "nothing" },
   "fh-RunCallout": { whileHidden: "nothing" },
+  "fh-DownAndDistance": { whileHidden: "nothing" },
+  "fh-CardTally": { whileHidden: "nothing" },
+  "fh-PowerPlayIndicator": { whileHidden: "nothing" },
+  "fh-ServeIndicator": { whileHidden: "nothing" },
   "fh-GameClockDisplay": { whileHidden: "shown" },
   "fh-BoxScore": { whileHidden: "reveal" },
   "fh-AtBat": { whileHidden: "reveal" },
@@ -114,6 +164,8 @@ interface SportCase<S> {
   readonly adapter: SportAdapter<S>;
   readonly live: Game<S>;
   readonly final: Game<S>;
+  /** The sides games are played between: league teams, or tennis players. */
+  readonly teams: readonly Team[];
   readonly players: readonly Player[];
   /** Box-score lines for the live and final games. */
   readonly lines: Record<"live" | "final", BoxScoreLines>;
@@ -124,12 +176,19 @@ interface SportCase<S> {
    * without them gets no chart: whether to show one is the app's choice.
    */
   readonly shots?: Record<"live" | "final", readonly Shot[]>;
-  /** The league's standings, counting the live game while it's on. */
-  readonly standings: readonly StandingsRow[];
+  /**
+   * The league's standings, counting the live game while it's on, and how
+   * they're ranked. A sport without a league table (tennis) has none.
+   */
+  readonly standings?: readonly StandingsRow[];
+  readonly rule?: StandingsRule;
   /** Each team's recent results, by team id. */
   readonly form: Readonly<Record<string, readonly TeamResult[]>>;
-  /** A fantasy matchup whose starters play in the fixture games. */
-  readonly fantasy: FantasyFixture;
+  /**
+   * A fantasy matchup whose starters play in the fixture games. A sport
+   * without lineups (tennis) has none.
+   */
+  readonly fantasy?: FantasyFixture;
   /** The live and final games' plays. */
   readonly plays: Record<"live" | "final", readonly Play[]>;
   /**
@@ -161,7 +220,8 @@ function Components<S>({
   // The home side's first box-score line: a player card with game stats.
   const star = sport.players.find((p) => p.id === lines.home[0]?.playerId);
   // A fantasy starter playing in this game, with points so far.
-  const projection = sport.fantasy.projections.find(
+  const { fantasy } = sport;
+  const projection = fantasy?.projections.find(
     (p) => p.gameId === game.id && p.points !== undefined,
   );
   return (
@@ -186,17 +246,23 @@ function Components<S>({
         adapter={sport.adapter}
         state={game.state}
         gameId={game.id}
-        spoilerLabel={`${game.away.name} at ${game.home.name}`}
+        spoilerLabel={formatMatchup(game, "short")}
       />
       <Diamond
         adapter={sport.adapter}
         state={game.state}
         gameId={game.id}
-        spoilerLabel={`${game.away.name} at ${game.home.name}`}
+        spoilerLabel={formatMatchup(game, "short")}
       />
       <BonusIndicator adapter={sport.adapter} game={game} side="away" />
       <BonusIndicator adapter={sport.adapter} game={game} side="home" />
       <RunCallout adapter={sport.adapter} game={game} />
+      <DownAndDistance adapter={sport.adapter} game={game} />
+      <PowerPlayIndicator adapter={sport.adapter} game={game} />
+      <CardTally adapter={sport.adapter} game={game} side="away" />
+      <CardTally adapter={sport.adapter} game={game} side="home" />
+      <ServeIndicator adapter={sport.adapter} game={game} side="away" />
+      <ServeIndicator adapter={sport.adapter} game={game} side="home" />
       <GameClockDisplay
         adapter={sport.adapter}
         state={game.state}
@@ -222,17 +288,17 @@ function Components<S>({
           team={game.home}
           stats={lines.home[0]?.stats ?? {}}
           gameId={game.id}
-          spoilerLabel={`${game.away.name} at ${game.home.name}`}
+          spoilerLabel={formatMatchup(game, "short")}
         />
       )}
       <GameWidget adapter={sport.adapter} game={game} announce={false} />
-      <MatchupScore
-        teams={sport.fantasy.teams}
-        // Only this game's starters: the scene keeps no other game fresh.
-        projections={sport.fantasy.projections.filter(
-          (p) => p.gameId === game.id,
-        )}
-      />
+      {fantasy && (
+        <MatchupScore
+          teams={fantasy.teams}
+          // Only this game's starters: the scene keeps no other game fresh.
+          projections={fantasy.projections.filter((p) => p.gameId === game.id)}
+        />
+      )}
       {projection && (
         <ul>
           <PlayerListRow
@@ -246,22 +312,24 @@ function Components<S>({
               }
             }
             projection={projection}
-            spoilerLabel={`${game.away.name} at ${game.home.name}`}
+            spoilerLabel={formatMatchup(game, "short")}
             action={<button type="button">Add</button>}
           />
         </ul>
       )}
-      <RosterBuilder
-        adapter={sport.adapter}
-        slots={sport.fantasy.slots}
-        players={sport.players}
-        defaultLineup={sport.fantasy.teams[0].lineup}
-        label={`${sport.fantasy.teams[0].name} lineup`}
-      />
+      {fantasy && (
+        <RosterBuilder
+          adapter={sport.adapter}
+          slots={fantasy.slots}
+          players={sport.players}
+          defaultLineup={fantasy.teams[0].lineup}
+          label={`${fantasy.teams[0].name} lineup`}
+        />
+      )}
       {projection && (
         <ProjectionCell
           projection={projection}
-          spoilerLabel={`${game.away.name} at ${game.home.name}`}
+          spoilerLabel={formatMatchup(game, "short")}
         />
       )}
       <FixtureList
@@ -272,13 +340,16 @@ function Components<S>({
       <FormGuide
         team={game.home}
         results={sport.form[game.home.id] ?? []}
-        teams={league}
+        teams={sport.teams}
       />
-      <Standings
-        teams={league}
-        rows={sport.standings}
-        liveGames={game.status === "final" ? [] : [game.id]}
-      />
+      {sport.standings && (
+        <Standings
+          teams={sport.teams}
+          rows={sport.standings}
+          {...(sport.rule ? { rule: sport.rule } : {})}
+          liveGames={game.status === "final" ? [] : [game.id]}
+        />
+      )}
       {shots && (
         <LiveShotChart
           adapter={sport.adapter}
@@ -298,7 +369,7 @@ function Components<S>({
         }}
         stats={stats.map((s) => s.key)}
         gameId={game.id}
-        spoilerLabel={`${game.away.name} at ${game.home.name}`}
+        spoilerLabel={formatMatchup(game, "short")}
         aria-label="Box score"
       />
     </>
@@ -358,12 +429,28 @@ function sportRun<S>(sport: SportCase<S>): SportRun {
   };
 }
 
+/** The pack components every team sport with full fixtures shows, live or final. */
+const TEAM_SPORT_PACK: readonly PackClass[] = [
+  "fh-BoxScore",
+  "fh-PlayByPlay",
+  "fh-Standings",
+  "fh-FormGuide",
+  "fh-FixtureList",
+  "fh-PlayerCard",
+  "fh-GameWidget",
+  "fh-MatchupScore",
+  "fh-ProjectionCell",
+  "fh-PlayerListRow",
+  "fh-RosterBuilder",
+];
+
 export const SPORTS: readonly SportRun[] = [
   sportRun({
     name: "MLB",
     adapter: mlb,
     live: mlbGames.live,
     final: mlbGames.final,
+    teams: league,
     players: mlbPlayers,
     lines: mlbBoxScores,
     pitches: mlbPitches.live,
@@ -411,6 +498,7 @@ export const SPORTS: readonly SportRun[] = [
     adapter: nba,
     live: nbaGames.live,
     final: nbaGames.final,
+    teams: league,
     players: nbaPlayers,
     lines: nbaBoxScores,
     pitches: [],
@@ -453,6 +541,107 @@ export const SPORTS: readonly SportRun[] = [
         "fh-ProjectionCell",
         "fh-PlayerListRow",
         "fh-RosterBuilder",
+      ],
+    },
+  }),
+  sportRun({
+    name: "Football",
+    adapter: football,
+    live: footballGames.live,
+    final: footballGames.final,
+    teams: league,
+    players: footballPlayers,
+    lines: footballBoxScores,
+    pitches: [],
+    plays: footballPlays,
+    standings: footballStandings,
+    form: footballForm,
+    fantasy: footballFantasy,
+    // Down and distance ends with the game; the clock shows at the end too.
+    pack: {
+      live: ["fh-DownAndDistance", "fh-GameClockDisplay", ...TEAM_SPORT_PACK],
+      final: ["fh-GameClockDisplay", ...TEAM_SPORT_PACK],
+    },
+  }),
+  sportRun({
+    name: "Soccer",
+    adapter: soccer,
+    live: soccerGames.live,
+    final: soccerGames.final,
+    teams: league,
+    players: soccerPlayers,
+    lines: soccerBoxScores,
+    pitches: [],
+    shots: soccerShots,
+    plays: soccerPlays,
+    standings: soccerStandings,
+    rule: soccerStandingsRule,
+    form: soccerForm,
+    fantasy: soccerFantasy,
+    pack: {
+      live: [
+        "fh-CardTally",
+        "fh-GameClockDisplay",
+        "fh-LiveShotChart",
+        ...TEAM_SPORT_PACK,
+      ],
+      final: ["fh-GameClockDisplay", "fh-LiveShotChart", ...TEAM_SPORT_PACK],
+    },
+  }),
+  sportRun({
+    name: "Hockey",
+    adapter: hockey,
+    live: hockeyGames.live,
+    final: hockeyGames.final,
+    teams: league,
+    players: hockeyPlayers,
+    lines: hockeyBoxScores,
+    pitches: [],
+    shots: hockeyShots,
+    plays: hockeyPlays,
+    standings: hockeyStandings,
+    rule: hockeyStandingsRule,
+    form: hockeyForm,
+    fantasy: hockeyFantasy,
+    pack: {
+      live: [
+        "fh-PowerPlayIndicator",
+        "fh-GameClockDisplay",
+        "fh-LiveShotChart",
+        ...TEAM_SPORT_PACK,
+      ],
+      final: ["fh-GameClockDisplay", "fh-LiveShotChart", ...TEAM_SPORT_PACK],
+    },
+  }),
+  sportRun({
+    name: "Tennis",
+    adapter: tennis,
+    live: tennisMatches.live,
+    final: tennisMatches.final,
+    teams: tennisPlayers,
+    players: tennisPlayerRecords,
+    lines: tennisBoxScores,
+    pitches: [],
+    plays: tennisPlays,
+    form: tennisForm,
+    // No clock, no league table and no fantasy lineups.
+    pack: {
+      live: [
+        "fh-ServeIndicator",
+        "fh-BoxScore",
+        "fh-PlayByPlay",
+        "fh-FormGuide",
+        "fh-FixtureList",
+        "fh-PlayerCard",
+        "fh-GameWidget",
+      ],
+      final: [
+        "fh-BoxScore",
+        "fh-PlayByPlay",
+        "fh-FormGuide",
+        "fh-FixtureList",
+        "fh-PlayerCard",
+        "fh-GameWidget",
       ],
     },
   }),

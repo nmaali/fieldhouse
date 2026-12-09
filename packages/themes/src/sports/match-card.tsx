@@ -3,7 +3,7 @@
 import * as React from 'react';
 import classNames from 'classnames';
 
-import type { Game, GameStatus } from '@fieldhouse/core';
+import { formatMatchup, type Game, type GameStatus } from '@fieldhouse/core';
 import type { Side, SportAdapter } from '@fieldhouse/sports';
 
 import { VisuallyHidden } from '../components/visually-hidden.js';
@@ -79,7 +79,7 @@ function MatchCardImpl<State>(
   useScoreAnnouncements(game, score, announce);
 
   const shared = situation.filter((item) => item.side === undefined);
-  const matchup = `${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`;
+  const matchup = formatMatchup(game);
   const showScore = score !== null && !hidden;
   const winner: Side | null =
     variant === 'final' && score && score.away.total !== score.home.total

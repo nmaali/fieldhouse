@@ -143,6 +143,53 @@ describe("Standings", () => {
     ]);
   });
 
+  it("shows overtime losses and goals for, against and difference when the rows carry them", () => {
+    render(
+      <Standings
+        teams={teams}
+        label="Table"
+        rule={{
+          by: "points",
+          points: { win: 2, tie: 0, loss: 0, otLoss: 1 },
+        }}
+        rows={[
+          {
+            teamId: "owl",
+            wins: 10,
+            losses: 6,
+            otLosses: 4,
+            goalsFor: 60,
+            goalsAgainst: 52,
+          },
+          {
+            teamId: "gul",
+            wins: 11,
+            losses: 9,
+            otLosses: 0,
+            goalsFor: 50,
+            goalsAgainst: 55,
+          },
+        ]}
+      />,
+    );
+    expect(cells(table("Table"))).toEqual([
+      [
+        "#, Rank",
+        "Team",
+        "W, Wins",
+        "L, Losses",
+        "OTL, Losses after regulation",
+        "Pct, Winning percentage",
+        "GF, Goals for",
+        "GA, Goals against",
+        "GD, Goal difference",
+        "Pts, Points",
+      ],
+      ["1", "Northfield Owls", "10", "6", "4", ".500", "60", "52", "+8", "24"],
+      ["2", "Harbor Gulls", "11", "9", "0", ".550", "50", "55", "-5", "22"],
+    ]);
+  });
+
   it("falls back to the team id for a team the app didn't pass", () => {
     render(
       <Standings teams={[]} rows={[{ teamId: "who", wins: 1, losses: 0 }]} />,

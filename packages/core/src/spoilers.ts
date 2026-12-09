@@ -1,3 +1,4 @@
+import { formatMatchup } from "./matchup.js";
 import type { Game } from "./types.js";
 
 /**
@@ -110,7 +111,7 @@ export function createSpoilerStore(
   };
 }
 
-type GameTeams = Pick<Game, "id" | "home" | "away">;
+type GameTeams = Pick<Game, "id" | "home" | "away" | "neutral">;
 
 /** Something that happened in a game, worth a push notification. */
 export type NotificationEvent =
@@ -137,7 +138,7 @@ export function formatNotification(
   prefs: SpoilerPrefs,
 ): NotificationText {
   const { home, away } = event.game;
-  const matchup = `${away.name} at ${home.name}`;
+  const matchup = formatMatchup(event.game, "short");
   if (event.type === "start") {
     return { title: matchup, body: `${matchup} has started.` };
   }

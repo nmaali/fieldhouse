@@ -1,7 +1,22 @@
 import type { Player } from "@fieldhouse/core";
-import { mlb, nba, type SportAdapter } from "@fieldhouse/sports";
+import {
+  football,
+  hockey,
+  mlb,
+  nba,
+  type SportAdapter,
+  soccer,
+} from "@fieldhouse/sports";
 import { describe, expect, it } from "vitest";
-import { league, mlbGames, mlbPlayers, nbaPlayers } from "../src/index.ts";
+import {
+  footballPlayers,
+  hockeyPlayers,
+  league,
+  mlbGames,
+  mlbPlayers,
+  nbaPlayers,
+  soccerPlayers,
+} from "../src/index.ts";
 
 // Real MLB and NBA players, past and present. An invented player's full
 // name must not match any of these (ADR 0008).
@@ -139,6 +154,9 @@ const rosters: readonly (readonly [
 ])[] = [
   ["mlb", mlbPlayers, mlb as SportAdapter<never>],
   ["nba", nbaPlayers, nba as SportAdapter<never>],
+  ["football", footballPlayers, football as SportAdapter<never>],
+  ["soccer", soccerPlayers, soccer as SportAdapter<never>],
+  ["hockey", hockeyPlayers, hockey as SportAdapter<never>],
 ];
 
 describe.each(rosters)("%s players", (_sport, players, adapter) => {

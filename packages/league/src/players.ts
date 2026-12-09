@@ -130,7 +130,8 @@ function random(seed: number): () => number {
   };
 }
 
-function buildRoster(
+/** Invented players for every league team, one per position, seeded. */
+export function buildRoster(
   sport: string,
   seed: number,
   positions: readonly string[],
@@ -170,7 +171,8 @@ function buildRoster(
   });
 }
 
-const range = (from: number, to: number) =>
+/** Jersey numbers from `from` to `to`, as strings. */
+export const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 
 /**

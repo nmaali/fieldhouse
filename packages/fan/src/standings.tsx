@@ -58,11 +58,22 @@ interface Sort {
 
 const RANK: Sort = { key: "rank", direction: "ascending" };
 
+const goalDifference = (s: Standing) =>
+  (s.row.goalsFor ?? 0) - (s.row.goalsAgainst ?? 0);
+
+/** "+3", "0", "-2". */
+const formatGoalDifference = (value: number) =>
+  value > 0 ? `+${value}` : String(value);
+
 function columns(
   rule: StandingsRule,
   teamName: (teamId: string) => string,
-  hasTies: boolean,
-  hasStreaks: boolean,
+  has: {
+    readonly ties: boolean;
+    readonly otLosses: boolean;
+    readonly goals: boolean;
+    readonly streaks: boolean;
+  },
 ): Column[] {
   const list: (Column | false)[] = [
     {
@@ -106,7 +117,15 @@ function columns(
       defaultDirection: "ascending",
       cell: (s) => s.row.losses,
     },
-    hasTies && {
+    has.otLosses && {
+      key: "otl",
+      abbreviation: "OTL",
+      label: "Losses after regulation",
+      sortValue: (s) => s.row.otLosses ?? 0,
+      defaultDirection: "ascending",
+      cell: (s) => s.row.otLosses ?? 0,
+    },
+    has.ties && {
       key: "ties",
       abbreviation: "T",
       label: "Ties",
@@ -121,6 +140,30 @@ function columns(
       sortValue: (s) => s.winPercentage,
       defaultDirection: "descending",
       cell: (s) => formatWinPercentage(s.winPercentage),
+    },
+    has.goals && {
+      key: "gf",
+      abbreviation: "GF",
+      label: "Goals for",
+      sortValue: (s) => s.row.goalsFor ?? 0,
+      defaultDirection: "descending",
+      cell: (s) => s.row.goalsFor ?? 0,
+    },
+    has.goals && {
+      key: "ga",
+      abbreviation: "GA",
+      label: "Goals against",
+      sortValue: (s) => s.row.goalsAgainst ?? 0,
+      defaultDirection: "ascending",
+      cell: (s) => s.row.goalsAgainst ?? 0,
+    },
+    has.goals && {
+      key: "gd",
+      abbreviation: "GD",
+      label: "Goal difference",
+      sortValue: goalDifference,
+      defaultDirection: "descending",
+      cell: (s) => formatGoalDifference(goalDifference(s)),
     },
     rule.by === "points"
       ? {
@@ -147,7 +190,7 @@ function columns(
               formatGamesBack(s.gamesBack ?? 0)
             ),
         },
-    hasStreaks && {
+    has.streaks && {
       key: "streak",
       abbreviation: "Strk",
       label: "Streak",
@@ -239,8 +282,9 @@ function GroupTable({
  * ranked by the pack's standings logic, by winning percentage with games
  * back or by points. Every column sorts from its header, with `aria-sort`
  * saying which; rows level on the measure share a rank, marked "T" and
- * read as tied. With `liveGames` it follows those games' spoiler and
- * freshness settings.
+ * read as tied. Optional columns appear when the rows carry them: ties,
+ * losses after regulation (OTL), and goals for, against and their difference.
+ * With `liveGames` it follows those games' spoiler and freshness settings.
  */
 export function Standings({
   teams,
@@ -256,12 +300,14 @@ export function Standings({
     const team = byId.get(teamId);
     return team ? `${team.city} ${team.name}` : teamId;
   };
-  const cols = columns(
-    rule,
-    teamName,
-    rows.some((row) => (row.ties ?? 0) > 0),
-    rows.some((row) => row.streak !== undefined),
-  );
+  const cols = columns(rule, teamName, {
+    ties: rows.some((row) => (row.ties ?? 0) > 0),
+    otLosses: rows.some((row) => row.otLosses !== undefined),
+    goals: rows.some(
+      (row) => row.goalsFor !== undefined && row.goalsAgainst !== undefined,
+    ),
+    streaks: rows.some((row) => row.streak !== undefined),
+  });
   const groups = groupStandings(rows, rule);
 
   const render = (freshness: Freshness | undefined) => {

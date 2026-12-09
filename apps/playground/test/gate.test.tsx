@@ -1,4 +1,4 @@
-// Phase 2 gate: every core component renders MLB and NBA fixtures in live,
+// Phase 2 gate: every core component renders each sport's fixtures in live,
 // stale, final and spoiler-hidden states, light and dark, every density.
 // Phase 3 adds the fan pack's components as they land (all-components.tsx).
 import { DENSITIES } from "@fieldhouse/tokens";

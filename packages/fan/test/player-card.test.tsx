@@ -4,7 +4,7 @@ import {
   type Player,
   type Team,
 } from "@fieldhouse/core";
-import { mlb, nba } from "@fieldhouse/sports";
+import { mlb, nba, tennis } from "@fieldhouse/sports";
 import { SportsProvider } from "@fieldhouse/themes";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
@@ -87,6 +87,34 @@ describe("PlayerCard", () => {
     expect(card().querySelector(".fh-PlayerCardPosition")?.textContent).toBe(
       "XX",
     );
+  });
+
+  it("leaves out an empty position, and the team of a player who is their own side", () => {
+    const talloway: Team = {
+      id: "tal",
+      code: "TAL",
+      city: "Mira",
+      name: "Talloway",
+      colors: { primary: "#2f6f4e" },
+      kind: "individual",
+      members: ["tal-p"],
+    };
+    render(
+      <PlayerCard
+        adapter={tennis}
+        player={{
+          id: "tal-p",
+          teamId: "tal",
+          name: "Mira Talloway",
+          position: "",
+        }}
+        team={talloway}
+      />,
+    );
+    const article = screen.getByRole("article", { name: "Mira Talloway" });
+    expect(article.querySelector(".fh-PlayerCardPosition")).toBeNull();
+    expect(article.querySelector(".fh-PlayerCardTeam")).toBeNull();
+    expect(article.querySelector(".fh-PlayerCardMeta")).toBeNull();
   });
 
   it("shows stats with catalog labels and formats, in catalog order, skipping keys not in it", () => {
