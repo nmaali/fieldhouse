@@ -23,6 +23,7 @@ Build wiring, the team colors from issue #9, and the hooks that load Fieldhouse'
 | File | Change | Why |
 | --- | --- | --- |
 | `package.json` | `name` is `@fieldhouse/themes`, `version` is `0.0.0` until its first release, plus a Fieldhouse `description` | It is our package now, published to npm under the `@fieldhouse` org. |
+| `changelog.md` → `RADIX_CHANGELOG.md` | Radix's changelog is kept under a new name | Changesets writes our own `CHANGELOG.md`; on case-insensitive file systems (macOS) the two names collide. |
 | `package.json` | `homepage`, `repository` and `bugs` point at `nmaali/fieldhouse` | Issues and source links for `@fieldhouse/themes` belong to this repo. Upstream's MIT notice stays in `LICENSE`. |
 | `package.json` | Added a `typecheck` script (`tsc --noEmit`) | Lets the root `pnpm typecheck` cover the fork. Upstream's `lint` already runs the same check. |
 | `README.md` | Replaced with Fieldhouse's: install, set up, what Fieldhouse adds, team colors, and credit to Radix Themes and WorkOS | It is the package's npm page now. It links to the Radix Themes docs for the upstream components. |
