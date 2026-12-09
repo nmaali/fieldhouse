@@ -81,6 +81,14 @@ describe("createAnnouncer", () => {
     expect(polite(a)).toBe("Owls 1, Gulls 0.");
   });
 
+  it("announces the feed's status right away, politely, even when every game is silent", () => {
+    const a = createAnnouncer({ throttle: 2000, isSilent: () => true });
+    a.announce("g1", "Owls 1, Gulls 0.");
+    a.announceStatus("Live updates paused. Reconnecting.");
+    expect(polite(a)).toBe("Live updates paused. Reconnecting.");
+    expect(assertive(a)).toBeNull();
+  });
+
   it("stops its timer on dispose", () => {
     const a = createAnnouncer({ throttle: 2000 });
     a.announce("g1", "One.");

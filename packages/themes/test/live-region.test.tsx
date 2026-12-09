@@ -87,7 +87,8 @@ describe('LiveRegion', () => {
     });
     expect(freshness.get('g1')).toBe(state);
     act(() => announce('g1', 'Owls 1, Gulls 0.'));
-    expect(region('polite')).toBe('');
+    // A dropped connection says so once (SportsProvider); the score stays quiet.
+    expect(region('polite')).not.toContain('Owls');
   });
 
   it('is the only place in the fork that sets aria-live', () => {

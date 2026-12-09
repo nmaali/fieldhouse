@@ -28,6 +28,11 @@ export interface AnnouncerOptions {
 export interface Announcer {
   /** Queue text about a game. */
   announce(gameId: string, text: string, priority?: AnnouncementPriority): void;
+  /**
+   * Announce the feed's status, such as a dropped connection: politely and
+   * right away. It's about no game, so no game's silence holds it back.
+   */
+  announceStatus(text: string): void;
   get(): Announcements;
   subscribe(listener: () => void): () => void;
   /** Stop the pending timer, dropping queued updates. */
@@ -88,6 +93,9 @@ export function createAnnouncer({
       const wait = lastPolite + throttle - timers.now();
       if (wait <= 0) flush();
       else timer = timers.setTimeout(flush, wait);
+    },
+    announceStatus(text) {
+      say("polite", text);
     },
     get: () => state,
     subscribe(listener) {

@@ -153,6 +153,13 @@ describe("RosterBuilder", () => {
     expect(option(/Bo Vance/).tabIndex).toBe(-1);
   });
 
+  it("doesn't repeat the slot when it's named after the player's position", async () => {
+    setup();
+    option(/Cass Reed/).focus();
+    await press(" ");
+    await heard("Picked up Cass Reed, Catcher.");
+  });
+
   it("moves a player into an open slot that takes them, skipping slots that don't", async () => {
     const { onLineupChange } = setup();
     option(/Bo Vance/).focus();

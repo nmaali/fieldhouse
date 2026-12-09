@@ -78,6 +78,26 @@ describe('SportsProvider', () => {
     expect(result.current.hidden).toBe(true);
   });
 
+  it('announces a dropped connection once per drop', () => {
+    const freshness = createFreshnessStore({ staleAfter: 1000 });
+    const { container } = render(<SportsProvider freshness={freshness} />);
+    // A new node per announcement, so the node says whether it was said again.
+    const said = () => container.querySelector('[aria-live="polite"] > span');
+    expect(said()).toBeNull();
+
+    act(() => freshness.setConnection('reconnecting'));
+    const first = said();
+    expect(first?.textContent).toBe('Live updates paused. Reconnecting.');
+    act(() => freshness.update('g1'));
+    expect(said()).toBe(first);
+
+    act(() => freshness.setConnection('connected'));
+    expect(said()).toBe(first);
+    act(() => freshness.setConnection('reconnecting'));
+    expect(said()).not.toBe(first);
+    expect(said()?.textContent).toBe('Live updates paused. Reconnecting.');
+  });
+
   it('throws a clear error outside a provider', () => {
     expect(() => renderHook(() => useSpoiler('g1'))).toThrow(
       /must be used within a SportsProvider/,
