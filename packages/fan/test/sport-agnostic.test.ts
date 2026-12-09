@@ -24,7 +24,9 @@ describe("fan pack sport rules", () => {
   });
 
   it.each(files)("%s renders from the adapter, not sport rules", (file) => {
-    const sportNamed = /^(mlb|nba)$/.test(file.split(sep)[0] ?? "");
+    const sportNamed = /^(mlb|nba|football|soccer|hockey|tennis)$/.test(
+      file.split(sep)[0] ?? "",
+    );
     const source = readFileSync(join(SRC, file), "utf8");
     expect(sportRules(source, { sportNamed })).toEqual([]);
   });

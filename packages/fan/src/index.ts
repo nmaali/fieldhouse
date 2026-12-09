@@ -8,6 +8,7 @@ export {
   type FixtureListProps,
   fixture,
 } from "./fixture-list.js";
+export * from "./football/index.js";
 export { FormGuide, type FormGuideProps } from "./form-guide.js";
 export {
   GameClockDisplay,
@@ -18,6 +19,7 @@ export {
   type GameWidgetDensity,
   type GameWidgetProps,
 } from "./game-widget.js";
+export * from "./hockey/index.js";
 export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
 export {
   MatchupScore,
@@ -44,4 +46,6 @@ export {
   RosterBuilder,
   type RosterBuilderProps,
 } from "./roster-builder.js";
+export * from "./soccer/index.js";
 export { Standings, type StandingsProps } from "./standings.js";
+export * from "./tennis/index.js";

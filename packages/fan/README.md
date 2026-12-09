@@ -1,6 +1,6 @@
 # @fieldhouse/fan
 
-The fan and fantasy pack for [Fieldhouse](https://github.com/nmaali/fieldhouse): game, league and fantasy components for sports apps. Each component reads the sport from an adapter, so one component draws an MLB game or an NBA game. Each one also follows the app's spoiler and freshness settings.
+The fan and fantasy pack for [Fieldhouse](https://github.com/nmaali/fieldhouse): game, league and fantasy components for sports apps. Each component reads the sport from an adapter, so one component draws a baseball, basketball, football, soccer, hockey or tennis game. Each one also follows the app's spoiler and freshness settings.
 
 ## Install
 
@@ -55,6 +55,10 @@ export function Sidebar({ game }: { game: Game<MlbState> }) {
 | `LiveShotChart` | Shots on the adapter's playing surface |
 | `Diamond`, `AtBat` | Baseball: runners on base; batter against pitcher, with the pitch sequence |
 | `BonusIndicator`, `RunCallout` | Basketball: the bonus; the current scoring run |
+| `DownAndDistance` | American football: down and distance for the team with the ball, and the red zone |
+| `CardTally` | Soccer: a team's red and yellow cards |
+| `PowerPlayIndicator` | Hockey: the power play, with the time left as of the latest update |
+| `ServeIndicator` | Tennis: who is serving, and break point |
 | `MatchupScore`, `ProjectionCell` | Fantasy: a head-to-head matchup; points against projection |
 | `PlayerListRow`, `PlayerSummary`, `projectionColumn` | Fantasy: waiver and free-agent lists |
 | `RosterBuilder` | Fantasy: placing players into lineup slots, by keyboard or pointer |

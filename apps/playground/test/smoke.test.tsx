@@ -226,7 +226,8 @@ describe("playground game state", () => {
 });
 
 describe("playground line score", () => {
-  const html = renderToString(<App />);
+  // The more-sports section, last on the page, has its own line scores.
+  const html = before("data-demo-more-sports=");
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA line scores as tables, in both modes", () => {
@@ -575,5 +576,35 @@ describe("playground roster builder", () => {
     expect(count('role="listbox"')).toBe(2 * slots);
     expect(count('aria-label="Third base, empty"')).toBe(2);
     expect(count('aria-label="Bench, 5 of 6"')).toBe(2);
+  });
+});
+
+describe("playground more sports", () => {
+  const page = renderToString(<App />);
+  const html = page.slice(page.indexOf("data-demo-more-sports="));
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("renders a scorebug and line score for each new sport's live and final game, in both modes", () => {
+    expect(count('class="rt-Scorebug"')).toBe(16);
+    expect(count('class="rt-LineScoreTable"')).toBe(16);
+  });
+
+  it("shows each sport's own fan component for its live game", () => {
+    for (const marker of [
+      'class="fh-DownAndDistance"',
+      'class="fh-PowerPlayIndicator"',
+      'class="fh-ServeIndicator"',
+    ]) {
+      expect(count(marker), marker).toBe(2);
+    }
+    // Both teams have cards in the live soccer match.
+    expect(count('class="fh-CardTally"')).toBe(4);
+    expect(count("3rd &amp; 7")).toBeGreaterThanOrEqual(2);
+    expect(count("Penalty shootout")).toBe(0);
+    expect(count("Shootout")).toBeGreaterThanOrEqual(2);
+  });
+
+  it("names tennis players, not teams", () => {
+    expect(count("Mira Talloway")).toBeGreaterThanOrEqual(2);
   });
 });
