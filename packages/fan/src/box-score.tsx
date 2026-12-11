@@ -6,7 +6,13 @@ import {
   type StatLine,
 } from "@fieldhouse/core";
 import type { Side, SportAdapter, StatDefinition } from "@fieldhouse/sports";
-import { LineScore, StatTable } from "@fieldhouse/themes";
+import {
+  LineScore,
+  StatTable,
+  TeamCrest,
+  type VirtualTableColumn,
+  VisuallyHidden,
+} from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
 import { PlayerAvatar } from "./player-avatar.js";
@@ -21,6 +27,8 @@ export interface BoxScoreProps<State>
   lines: BoxScoreLines;
   /** The players, to name each line and show its position. */
   players: readonly Player[];
+  /** Logo URLs the app supplies, per side; without one the crest shows the team code. */
+  logos?: Partial<Record<Side, string>>;
   /** Row height in px for the stat tables. Defaults to 36. */
   rowHeight?: number;
 }
@@ -85,6 +93,7 @@ export function BoxScore<State>({
   game,
   lines,
   players,
+  logos,
   rowHeight = 36,
   className,
   ...props
@@ -99,12 +108,26 @@ export function BoxScore<State>({
         {player && <PlayerAvatar player={player} />}
         <span className="fh-BoxScorePlayerName">
           {player?.name ?? line.playerId}
-          {player && (
-            <span className="fh-BoxScorePosition">{` ${player.position}`}</span>
-          )}
         </span>
       </span>
     );
+  };
+  // Its own pinned column, so a long name never cuts it off.
+  const positionColumn: VirtualTableColumn<StatLine> = {
+    key: "position",
+    label: "Position",
+    header: (
+      <>
+        POS
+        <VisuallyHidden>, Position</VisuallyHidden>
+      </>
+    ),
+    width: 52,
+    cell: (line) => (
+      <span className="fh-BoxScorePosition">
+        {byId.get(line.playerId)?.position ?? ""}
+      </span>
+    ),
   };
 
   return (
@@ -128,13 +151,22 @@ export function BoxScore<State>({
               const tables = boxScoreTables(adapter.statCatalog, lines[side]);
               return (
                 <div key={side} data-side={side} className="fh-BoxScoreTeam">
-                  <p className="fh-BoxScoreTeamName">{team}</p>
+                  <p className="fh-BoxScoreTeamName">
+                    <TeamCrest
+                      team={game[side]}
+                      {...(logos?.[side] ? { logo: logos[side] } : {})}
+                      size="1"
+                      decorative
+                    />
+                    {team}
+                  </p>
                   {tables.map((table) => (
                     <StatTable
                       key={table.groups.join(" ")}
                       adapter={adapter}
                       rows={table.lines}
                       rowKey={(line) => line.playerId}
+                      pinnedColumns={[positionColumn]}
                       rowHeader={{ label: "Player", cell: playerCell }}
                       value={(line, key) => line.stats[key] ?? null}
                       stats={table.stats}

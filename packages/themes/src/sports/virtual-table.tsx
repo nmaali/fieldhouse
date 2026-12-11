@@ -43,6 +43,8 @@ interface VirtualTableContextValue {
   sort: VirtualTableSort | null;
   toggleSort: (key: string) => void;
   hidden: readonly string[];
+  /** How many leading columns are pinned; the last of them heads each row. */
+  pinned: number;
   setColumnHidden: (key: string, hide: boolean) => void;
 }
 
@@ -74,8 +76,16 @@ const columnLabel = (column: VirtualTableColumn<unknown>) =>
 interface VirtualTableRootProps<T> {
   rows: readonly T[];
   rowKey: (row: T) => string;
-  /** The first column is pinned, can't be hidden, and heads its row: its cells are row headers. */
+  /**
+   * The first `pinnedColumns` columns are pinned and can't be hidden; the
+   * last of them heads its row: its cells are row headers.
+   */
   columns: readonly VirtualTableColumn<T>[];
+  /**
+   * How many leading columns stay pinned. Defaults to 1. Columns before the
+   * row header suit short labels such as a position.
+   */
+  pinnedColumns?: number;
   sort?: VirtualTableSort | null;
   defaultSort?: VirtualTableSort | null;
   onSortChange?: (sort: VirtualTableSort | null) => void;
@@ -90,6 +100,7 @@ function VirtualTableRoot<T>({
   rows,
   rowKey,
   columns,
+  pinnedColumns = 1,
   sort: sortProp,
   defaultSort = null,
   onSortChange,
@@ -105,6 +116,7 @@ function VirtualTableRoot<T>({
     onHiddenColumnsChange,
   );
   const all = columns as readonly VirtualTableColumn<unknown>[];
+  const pinned = Math.min(Math.max(1, pinnedColumns), all.length);
 
   const ranked = React.useMemo(() => {
     const column = sort ? all.find((c) => c.key === sort.key) : undefined;
@@ -117,8 +129,9 @@ function VirtualTableRoot<T>({
       ranked,
       rowKey: rowKey as (row: unknown) => string,
       allColumns: all,
-      // The first column is pinned and always shown.
-      columns: all.filter((c, i) => i === 0 || !hidden.includes(c.key)),
+      // Pinned columns are always shown.
+      columns: all.filter((c, i) => i < pinned || !hidden.includes(c.key)),
+      pinned,
       sort,
       toggleSort: (key) => {
         const column = all.find((c) => c.key === key);
@@ -135,7 +148,7 @@ function VirtualTableRoot<T>({
       setColumnHidden: (key, hide) =>
         setHidden(hide ? [...hidden.filter((k) => k !== key), key] : hidden.filter((k) => k !== key)),
     }),
-    [ranked, rowKey, all, hidden, sort, setSort, setHidden],
+    [ranked, rowKey, all, pinned, hidden, sort, setSort, setHidden],
   );
   return <VirtualTableContext.Provider value={value}>{children}</VirtualTableContext.Provider>;
 }
@@ -158,9 +171,9 @@ const WIDGETS =
 
 /**
  * A WAI-ARIA data grid that mounts only the rows in view. The header row
- * and first column stay pinned (`data-pinned`), and the first column's
- * cells are `rowheader`s, so screen readers name the row (the player or
- * team) with each of its cells. Arrow keys, Home/End,
+ * and the leading pinned columns (one by default) stay put (`data-pinned`),
+ * and the last pinned column's cells are `rowheader`s, so screen readers
+ * name the row (the player or team) with each of its cells. Arrow keys, Home/End,
  * Ctrl+Home/End and Page Up/Down move focus; Enter or Space on a header
  * sorts. The grid is one tab stop: a cell's button, link or field takes
  * focus in its place, and is tabbable only while its cell is the active
@@ -169,7 +182,7 @@ const WIDGETS =
  */
 const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>(
   ({ rowHeight = 36, height = 400, overscan = 5, style, onKeyDown, onFocus, ...props }, forwardedRef) => {
-    const { ranked, rowKey, columns, sort, toggleSort } = useVirtualTable('VirtualTable.Grid');
+    const { ranked, rowKey, columns, pinned, sort, toggleSort } = useVirtualTable('VirtualTable.Grid');
     const ref = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(forwardedRef, () => ref.current as HTMLDivElement);
 
@@ -273,8 +286,11 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
       return () => observer.disconnect();
     }, []);
 
-    const pinnedCell = (c: number, header: boolean): React.CSSProperties =>
-      c === 0 ? { position: 'sticky', left: 0, zIndex: header ? 3 : 1 } : {};
+    const header = pinned - 1;
+    const pinnedCell = (c: number, isHeader: boolean): React.CSSProperties =>
+      c < pinned
+        ? { position: 'sticky', left: widths.slice(0, c).reduce((a, b) => a + b, 0), zIndex: isHeader ? 3 : 1 }
+        : {};
 
     return (
       // Focus lives on the cells (roving tab stop); -1 keeps the grid itself
@@ -307,7 +323,7 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
                   aria-colindex={c + 1}
                   aria-sort={column.sortValue ? (sorted ?? 'none') : undefined}
                   data-cell={cellId(0, c)}
-                  data-pinned={c === 0 ? 'both' : 'row'}
+                  data-pinned={c < pinned ? 'both' : 'row'}
                   data-sort={sorted}
                   tabIndex={column.sortValue ? undefined : tabIndexFor(0, c)}
                   style={{ width: widths[c], flex: 'none', boxSizing: 'border-box', ...pinnedCell(c, true) }}
@@ -348,10 +364,10 @@ const VirtualTableGrid = React.forwardRef<HTMLDivElement, VirtualTableGridProps>
                 {columns.map((column, c) => (
                   <div
                     key={column.key}
-                    role={c === 0 ? 'rowheader' : 'gridcell'}
+                    role={c === header ? 'rowheader' : 'gridcell'}
                     aria-colindex={c + 1}
                     data-cell={cellId(index + 1, c)}
-                    data-pinned={c === 0 ? 'column' : undefined}
+                    data-pinned={c < pinned ? 'column' : undefined}
                     tabIndex={tabIndexFor(index + 1, c)}
                     style={{ width: widths[c], flex: 'none', boxSizing: 'border-box', ...pinnedCell(c, false) }}
                   >
@@ -374,14 +390,14 @@ interface VirtualTableColumnPickerProps
   legend?: React.ReactNode;
 }
 
-/** Checkboxes that show and hide every column but the pinned first one. */
+/** Checkboxes that show and hide every column but the pinned ones. */
 const VirtualTableColumnPicker = React.forwardRef<HTMLFieldSetElement, VirtualTableColumnPickerProps>(
   ({ legend = 'Columns', ...props }, ref) => {
-    const { allColumns, hidden, setColumnHidden } = useVirtualTable('VirtualTable.ColumnPicker');
+    const { allColumns, pinned, hidden, setColumnHidden } = useVirtualTable('VirtualTable.ColumnPicker');
     return (
       <fieldset {...props} ref={ref}>
         <legend>{legend}</legend>
-        {allColumns.slice(1).map((column) => (
+        {allColumns.slice(pinned).map((column) => (
           <label key={column.key}>
             <input
               type="checkbox"

@@ -150,6 +150,26 @@ describe('StatTable', () => {
     expect(first.textContent).toBe('Blair Oduya');
   });
 
+  it('puts pinned columns before the row header', () => {
+    wrap(
+      <StatTable
+        adapter={nba}
+        rows={hoopers}
+        rowKey={(r) => r.id}
+        pinnedColumns={[{ key: 'pos', header: 'POS', cell: () => 'G', width: 48 }]}
+        rowHeader={{ label: 'Player', cell: (r) => r.name }}
+        value={(r, key) => r.stats[key] ?? null}
+        stats={['box.pts']}
+        aria-label="Box"
+      />,
+    );
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(headers).toEqual(['POS', 'Player', 'PTS, Points']);
+    const row = screen.getAllByRole('row')[1] as HTMLElement;
+    expect(within(row).getByRole('rowheader').textContent).toBe('Avery Quill');
+    expect(within(row).getAllByRole('gridcell')[0]?.textContent).toBe('G');
+  });
+
   it("hides a game's box score behind SpoilerShield", () => {
     wrap(
       <StatTable

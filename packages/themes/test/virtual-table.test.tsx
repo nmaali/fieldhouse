@@ -206,6 +206,35 @@ describe('VirtualTable', () => {
     expect(screen.getByRole('columnheader', { name: 'AST' })).toBeTruthy();
   });
 
+  it('pins more than one leading column, and heads each row with the last pinned one', async () => {
+    const withPosition: VirtualTableColumn<Row>[] = [
+      { key: 'pos', header: 'POS', cell: () => 'G', width: 48 },
+      ...columns,
+    ];
+    render(
+      <VirtualTable.Root rows={rows.slice(0, 3)} rowKey={(r) => r.id} columns={withPosition} pinnedColumns={2}>
+        <VirtualTable.ColumnPicker />
+        <VirtualTable.Grid aria-label="Players" height={400} rowHeight={40} />
+      </VirtualTable.Root>,
+    );
+    const row = dataRows()[0] as HTMLElement;
+    const header = within(row).getByRole('rowheader');
+    expect(header.textContent).toBe('Player 0000');
+    expect(header.getAttribute('aria-colindex')).toBe('2');
+    expect(header.style.left).toBe('48px');
+    const position = within(row).getAllByRole('gridcell')[0] as HTMLElement;
+    expect(position.textContent).toBe('G');
+    expect(position.style.position).toBe('sticky');
+    expect(position.style.left).toBe('0px');
+    expect(position.getAttribute('data-pinned')).toBe('column');
+    expect(screen.getByRole('columnheader', { name: 'POS' }).getAttribute('data-pinned')).toBe('both');
+    const picker = screen.getByRole('group', { name: 'Columns' });
+    expect(within(picker).queryByRole('checkbox', { name: 'POS' })).toBeNull();
+    expect(within(picker).queryByRole('checkbox', { name: 'Player' })).toBeNull();
+    // Rank stays unpinned and scrolls.
+    expect((within(row).getAllByRole('gridcell')[1] as HTMLElement).style.position).toBe('');
+  });
+
   it('keeps one tab stop when body cells hold buttons', () => {
     render(<ButtonTable />);
     expect(within(grid()).getAllByRole('button', { name: /^Add / })).toHaveLength(6);
