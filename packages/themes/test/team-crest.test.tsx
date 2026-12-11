@@ -91,6 +91,12 @@ describe('TeamCrest', () => {
     expect(html).toContain('alt="Harbor Gulls"');
   });
 
+  it('is a circle at every theme radius', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/sports/team-crest.css'), 'utf8');
+    const crest = css.slice(css.indexOf('.rt-TeamCrest {'), css.indexOf('}', css.indexOf('.rt-TeamCrest {')));
+    expect(crest).toMatch(/border-radius:\s*50%;/);
+  });
+
   it('draws the mark in the accent contrast color too', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/sports/team-crest.css'), 'utf8');
     expect(css).toMatch(/\.rt-TeamCrestMark\s*\{[^}]*fill:\s*currentColor/);

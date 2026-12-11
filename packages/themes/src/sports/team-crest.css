@@ -1,4 +1,4 @@
-/* TeamCrest: the app's logo, or the team's mark or code on the team's theme color. */
+/* TeamCrest: a circle with the app's logo, or the team's mark or code on the team's theme color. */
 .rt-TeamCrest {
   --team-crest-size: var(--space-6);
   display: inline-flex;
@@ -7,7 +7,7 @@
   justify-content: center;
   width: var(--team-crest-size);
   height: var(--team-crest-size);
-  border-radius: max(var(--radius-2), var(--radius-full));
+  border-radius: 50%;
   overflow: hidden;
   vertical-align: middle;
   user-select: none;
