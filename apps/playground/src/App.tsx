@@ -2114,7 +2114,7 @@ function withHomePoints(extra: number): Game<NbaState> {
 }
 
 /** Each game's own home and away palettes, scoped to its wrapper. */
-function gameThemeCss(games: readonly Game<unknown>[]): string {
+export function gameThemeCss(games: readonly Game<unknown>[]): string {
   return games
     .map((game) =>
       toMatchupCss(
