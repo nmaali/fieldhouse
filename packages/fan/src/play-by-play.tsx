@@ -1,12 +1,19 @@
-import { formatMatchup, type Game, type Play } from "@fieldhouse/core";
+import {
+  formatMatchup,
+  type Game,
+  type Play,
+  type Player,
+} from "@fieldhouse/core";
 import { useAnnounce, VisuallyHidden } from "@fieldhouse/themes";
 import {
   type ComponentPropsWithoutRef,
+  Fragment,
   type ReactElement,
   useEffect,
   useRef,
 } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
+import { PlayerAvatar } from "./player-avatar.js";
 
 export interface PlayByPlayProps
   extends Omit<ComponentPropsWithoutRef<"section">, "children"> {
@@ -14,6 +21,8 @@ export interface PlayByPlayProps
   game: Game<unknown>;
   /** The game's plays, oldest first. */
   plays: readonly Play[];
+  /** The players, to show each play's player (`playerId`) by their avatar. */
+  players?: readonly Player[];
   /**
    * Announce new important plays through `LiveRegion`. Turn it off when
    * another component on the page already announces this game. Defaults to true.
@@ -59,9 +68,9 @@ function usePlayAnnouncements(
 }
 
 /**
- * A game's plays in order, each with its time and team (`data-side`, so it
- * takes the team theme). Scoring plays say so in words and give the score
- * after them; new plays marked important are announced through
+ * A game's plays in order, each showing its time and what happened, on
+ * neutral rows. The team (also `data-side`), whether it scored and the
+ * score after it are in words for screen readers; new plays marked important are announced through
  * `LiveRegion`. Hidden behind one `SpoilerShield` while the game is hidden,
  * since plays give the result away; stale or reconnecting data is labelled
  * in words.
@@ -69,10 +78,12 @@ function usePlayAnnouncements(
 export function PlayByPlay({
   game,
   plays,
+  players = [],
   announce = true,
   className,
   ...props
 }: PlayByPlayProps): ReactElement {
+  const byId = new Map(players.map((player) => [player.id, player]));
   usePlayAnnouncements(game, plays, announce);
   const label = formatMatchup(game);
 
@@ -97,6 +108,10 @@ export function PlayByPlay({
               <ol className="fh-PlayByPlayList">
                 {plays.map((play) => {
                   const score = scoreText(game, play);
+                  const player =
+                    play.playerId === undefined
+                      ? undefined
+                      : byId.get(play.playerId);
                   return (
                     <li
                       key={play.id}
@@ -112,25 +127,29 @@ export function PlayByPlay({
                           </span>
                         ),
                         play.side && (
-                          <span key="team" className="fh-PlayByPlayTeam">
-                            {game[play.side].name}
-                          </span>
-                        ),
-                        <span key="text" className="fh-PlayByPlayText">
-                          {play.text}
-                        </span>,
-                        play.scoring && (
-                          <span key="scoring" className="fh-PlayByPlayScoring">
-                            <span className="fh-PlayByPlayScoringLabel">
-                              Scoring play
+                          <VisuallyHidden key="team">
+                            <span className="fh-PlayByPlayTeam">
+                              {game[play.side].name}
                             </span>
-                            {score && (
-                              <span className="fh-PlayByPlayScore">
-                                <VisuallyHidden>, </VisuallyHidden>
-                                {score}
+                          </VisuallyHidden>
+                        ),
+                        <Fragment key="text">
+                          {player && <PlayerAvatar player={player} />}
+                          <span className="fh-PlayByPlayText">{play.text}</span>
+                        </Fragment>,
+                        play.scoring && (
+                          <VisuallyHidden key="scoring">
+                            <span className="fh-PlayByPlayScoring">
+                              <span className="fh-PlayByPlayScoringLabel">
+                                Scoring play
                               </span>
-                            )}
-                          </span>
+                              {score && (
+                                <span className="fh-PlayByPlayScore">
+                                  , {score}
+                                </span>
+                              )}
+                            </span>
+                          </VisuallyHidden>
                         ),
                       ]
                         .filter(Boolean)

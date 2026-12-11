@@ -41,6 +41,7 @@ describe("Player", () => {
       readonly name: string;
       readonly number?: string;
       readonly position: string;
+      readonly photo?: string;
     }>();
   });
 });
@@ -79,6 +80,7 @@ describe("Play", () => {
       readonly text: string;
       readonly time?: string;
       readonly side?: "home" | "away";
+      readonly playerId?: string;
       readonly scoring: boolean;
       readonly score?: { readonly away: number; readonly home: number };
       readonly important?: boolean;

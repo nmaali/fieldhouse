@@ -45,15 +45,17 @@ export function Sidebar({ game }: { game: Game<MlbState> }) {
 | --- | --- |
 | `GameWidget` | One whole game for a sidebar: the scorebug, then the start time or the live picture |
 | `BoxScore` | Each team's player stat lines, from the adapter's stat catalog |
-| `PlayByPlay` | The plays in order, with scoring plays marked |
+| `PlayByPlay` | The plays in order: each time and play on a neutral row, with the team, scoring and score in words for screen readers |
 | `Standings` | A league table per division or conference, sortable from each header, with ties marked |
 | `FormGuide` | A team's recent results |
 | `FixtureList` | Games grouped by day |
 | `PlayerCard` | A photo slot, number, position and key stats |
 | `GameClockDisplay` | The game clock, and the shot clock where the sport has one |
 | `CountIndicator` | The sport's counts, such as balls, strikes and outs |
-| `LiveShotChart` | Shots on the adapter's playing surface |
-| `Diamond`, `AtBat` | Baseball: runners on base; batter against pitcher, with the pitch sequence |
+| `LiveShotChart` | Shots on the adapter's playing surface, in the stadium view |
+| `LiveSurface` | The live action on the adapter's surface, one moment at a time: the latest shot, the adapter's live spots (football's line of scrimmage and line to gain) and runners. It follows the feed |
+| `SurfaceView` | The adapter's surface in the stadium view (ADR 0014), with any markers you place on it |
+| `Diamond`, `AtBat` | Baseball: runners on base (a compact icon, or the whole field with `view="field"`); batter against pitcher, with the pitch sequence |
 | `BonusIndicator`, `RunCallout` | Basketball: the bonus; the current scoring run |
 | `DownAndDistance` | American football: down and distance for the team with the ball, and the red zone |
 | `CardTally` | Soccer: a team's red and yellow cards |

@@ -21,7 +21,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Adapter | A per-sport, pure-TypeScript description of a game model: periods, clock, score format, situation, positions, surface, stat catalog. | Components never hard-code a sport; they read the adapter. ADR 0004. |
 | Situation | The sport-specific live context beyond the score. | MLB: balls, strikes, outs, runners on base, batter vs pitcher. NBA: bonus, fouls, timeouts, possession, current run. Football: possession, down and distance, ball spot, red zone, timeouts. Soccer: added time, cards. Hockey: power play, strength, pulled goalie. Tennis: server, point calls, deuce, break point, tiebreak. |
 | Period | The unit a game is divided into. | MLB: innings, each with a top and bottom half. NBA and football: quarters plus overtimes. Soccer: halves, extra time, penalties. Hockey: periods, overtime, shootout. Tennis: sets. |
-| Surface | The playing-field geometry a component draws on. | Diamond (MLB), court (NBA), gridiron (football), pitch (soccer), rink (hockey), tennis court. |
+| Surface | The playing-field geometry a component draws on, with its markings (line art). Drawn in the stadium view: from the stands beyond the bottom edge, raised (ADR 0014). | Diamond (MLB), court (NBA), gridiron (football), pitch (soccer), rink (hockey), tennis court. |
 | Pack | An optional package of components for one audience. | Fan + fantasy, analyst, markets. Each installs separately. ADR 0006. |
 | Core | Packages every app needs: tokens, core stores, sport adapters, base components. | Platform-neutral except the web renderer. |
 | Renderer | The platform layer that draws components. | `@fieldhouse/themes` (web, Radix Themes fork) now; `@fieldhouse/native` later. |

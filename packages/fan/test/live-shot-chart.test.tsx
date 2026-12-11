@@ -4,7 +4,7 @@ import {
   type Player,
   type Shot,
 } from "@fieldhouse/core";
-import { mlb, nba } from "@fieldhouse/sports";
+import { mlb, nba, projectSurface } from "@fieldhouse/sports";
 import { SportsProvider } from "@fieldhouse/themes";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
@@ -68,33 +68,39 @@ describe("LiveShotChart", () => {
       "Shot chart, Northfield Owls at Harbor Gulls",
     );
     const svg = document.querySelector(".fh-LiveShotChartSvg");
-    expect(svg?.getAttribute("viewBox")).toBe("0 0 94 50");
+    expect(svg?.classList.contains("fh-SurfaceView")).toBe(true);
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
-    const landmarks = [...document.querySelectorAll("[data-landmark]")].map(
-      (el) => el.getAttribute("data-landmark"),
+    expect(svg?.querySelectorAll(".fh-SurfaceViewMarking")).toHaveLength(
+      nba.surface.markings?.length ?? 0,
     );
-    expect(landmarks).toEqual(Object.keys(nba.surface.landmarks));
-    const made = document.querySelector("circle.fh-LiveShotChartMark");
+    // In the stadium view (ADR 0014): projected, not at raw surface units.
+    const at = projectSurface(nba.surface).project({ x: 20, y: 30 });
+    const made = document.querySelector(
+      '[data-side="away"] [data-shape="dot"]',
+    );
     expect([made?.getAttribute("cx"), made?.getAttribute("cy")]).toEqual([
-      "20",
-      "30",
+      String(Math.round(at.x * 100) / 100),
+      String(Math.round(at.y * 100) / 100),
     ]);
   });
 
   it("draws makes and misses as different shapes, each in its team's side", () => {
     setup().show(chart());
-    const marks = [...document.querySelectorAll(".fh-LiveShotChartMark")].map(
+    const marks = [...document.querySelectorAll(".fh-SurfaceViewMarker")].map(
       (el) => [
         el.tagName.toLowerCase(),
-        el.hasAttribute("data-made") ? "made" : "missed",
+        el.hasAttribute("data-filled") ? "made" : "missed",
         el.closest("[data-side]")?.getAttribute("data-side"),
       ],
     );
-    expect(marks).toEqual([
-      ["circle", "made", "away"],
-      ["path", "missed", "home"],
-      ["circle", "made", "home"],
-    ]);
+    expect(marks).toHaveLength(3);
+    expect(marks).toEqual(
+      expect.arrayContaining([
+        ["circle", "made", "away"],
+        ["path", "missed", "home"],
+        ["circle", "made", "home"],
+      ]),
+    );
   });
 
   it("gives each team's makes and attempts in words", () => {
@@ -147,7 +153,7 @@ describe("LiveShotChart", () => {
     );
     expect(cells.slice(0, 3)).toEqual(["Shot 1", "elsewhere", "who"]);
     // Neither side's mark: it belongs to no team in the game.
-    expect(document.querySelectorAll(".fh-LiveShotChartMark")).toHaveLength(0);
+    expect(document.querySelectorAll(".fh-SurfaceViewMarker")).toHaveLength(0);
   });
 
   it("says so before the first shot", () => {
@@ -165,9 +171,11 @@ describe("LiveShotChart", () => {
         players={players}
       />,
     );
-    expect(
-      document.querySelector(".fh-LiveShotChartSvg")?.getAttribute("viewBox"),
-    ).toBe("0 0 100 100");
+    const svg = document.querySelector(".fh-LiveShotChartSvg");
+    expect(svg?.getAttribute("data-surface")).toBe("diamond");
+    expect(svg?.querySelectorAll(".fh-SurfaceViewMarking")).toHaveLength(
+      mlb.surface.markings?.length ?? 0,
+    );
   });
 
   it("renders nothing before the game has a state", () => {

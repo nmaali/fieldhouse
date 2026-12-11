@@ -6,6 +6,7 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { type BySide, other, SIDES } from "./by-side.js";
+import { line, rect } from "./drawing.js";
 import { ordinal } from "./ordinal.js";
 
 /**
@@ -233,6 +234,7 @@ export function createTennis({
         serviceLineLeft: { x: 18, y: 18 },
         serviceLineRight: { x: 60, y: 18 },
       },
+      markings: courtMarkings(),
     },
 
     statCatalog,
@@ -241,3 +243,23 @@ export function createTennis({
 
 /** Tennis, best of 3 sets. Use `createTennis({ bestOf: 5 })` for best of 5. */
 export const tennis: SportAdapter<TennisState> = createTennis({ bestOf: 3 });
+
+/**
+ * A 78 × 36 court in feet: doubles and singles sidelines, service lines,
+ * the centre service line, centre marks and the net. The long side runs
+ * along x, so the stadium view (ADR 0014) looks across from the side.
+ */
+function courtMarkings() {
+  return [
+    rect(0, 0, 78, 36, "field"),
+    rect(0, 0, 78, 36),
+    line({ x: 0, y: 4.5 }, { x: 78, y: 4.5 }),
+    line({ x: 0, y: 31.5 }, { x: 78, y: 31.5 }),
+    line({ x: 18, y: 4.5 }, { x: 18, y: 31.5 }),
+    line({ x: 60, y: 4.5 }, { x: 60, y: 31.5 }),
+    line({ x: 18, y: 18 }, { x: 60, y: 18 }),
+    line({ x: 0, y: 18 }, { x: 0.33, y: 18 }),
+    line({ x: 77.67, y: 18 }, { x: 78, y: 18 }),
+    line({ x: 39, y: 0 }, { x: 39, y: 36 }),
+  ];
+}

@@ -305,6 +305,22 @@ describe("mlb.occupancy", () => {
     }
   });
 
+  it("gives each runner the batting team's side", () => {
+    const runners = { first: true, second: false, third: false };
+    const top = mlb.occupancy?.(state({ half: "top", runners }));
+    const bottom = mlb.occupancy?.(state({ half: "bottom", runners }));
+    expect(top?.points.map((p) => p.side)).toEqual([
+      "away",
+      undefined,
+      undefined,
+    ]);
+    expect(bottom?.points.map((p) => p.side)).toEqual([
+      "home",
+      undefined,
+      undefined,
+    ]);
+  });
+
   it("describes empty and loaded bases", () => {
     const empty = { first: false, second: false, third: false };
     const loaded = { first: true, second: true, third: true };

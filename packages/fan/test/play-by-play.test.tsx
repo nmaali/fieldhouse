@@ -95,6 +95,62 @@ describe("PlayByPlay", () => {
     ).toBe("Scoring play");
   });
 
+  it("shows only the time and the play; team, scoring and score are for screen readers", () => {
+    setup().show(feed());
+    // What the eye gets: every visually hidden part removed.
+    const visible = [...document.querySelectorAll(".fh-PlayByPlayPlay")].map(
+      (item) => {
+        const copy = item.cloneNode(true) as HTMLElement;
+        for (const hidden of copy.querySelectorAll<HTMLElement>("span")) {
+          if (hidden.style.position === "absolute") hidden.remove();
+        }
+        return copy.textContent;
+      },
+    );
+    expect(visible).toEqual([
+      "3rd 6:40Ashby misses a layup",
+      "3rd 6:15Halloway makes a three",
+      "Timeout",
+    ]);
+  });
+
+  it("puts the player's avatar beside their play, a placeholder without a photo", () => {
+    const roster = [
+      { id: "gul-7", teamId: "gulls", name: "Wren Halloway", position: "G" },
+      {
+        id: "owl-31",
+        teamId: "owls",
+        name: "Corwin Ashby",
+        position: "F",
+        photo: "https://example.test/ashby.jpg",
+      },
+    ];
+    setup().show(
+      <PlayByPlay
+        game={game(nbaQ3)}
+        plays={[
+          { ...plays[0], playerId: "owl-31" } as Play,
+          { ...plays[1], playerId: "gul-7" } as Play,
+          plays[2] as Play,
+        ]}
+        players={roster}
+      />,
+    );
+    const rows = [...document.querySelectorAll(".fh-PlayByPlayPlay")];
+    const avatars = rows.map((row) => row.querySelector(".fh-PlayerAvatar"));
+    expect(avatars[0]?.querySelector("img")?.getAttribute("src")).toBe(
+      "https://example.test/ashby.jpg",
+    );
+    expect(avatars[1]?.getAttribute("data-initials")).toBe("WH");
+    expect(avatars[1]?.querySelector("img")).toBeNull();
+    expect(avatars[1]?.getAttribute("aria-hidden")).toBe("true");
+    expect(avatars[2]).toBeNull();
+    // The words are unchanged: the avatar adds no text.
+    expect(rows[1]?.textContent).toBe(
+      "3rd 6:15, Gulls, Halloway makes a three, Scoring play, Owls 70, Gulls 69",
+    );
+  });
+
   it("says so before the first play", () => {
     setup().show(feed([]));
     expect(screen.getByText("No plays yet")).toBeTruthy();

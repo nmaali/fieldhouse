@@ -9,6 +9,7 @@ import {
   useId,
 } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
+import { initials } from "./player-avatar.js";
 
 export interface PlayerCardProps<State>
   extends Omit<ComponentPropsWithoutRef<"article">, "children"> {
@@ -37,13 +38,6 @@ export interface PlayerCardProps<State>
   spoilerLabel?: string;
   /** The level of the player's name heading. Defaults to 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-}
-
-/** Up to two initials: "Wren Halloway" is "WH". */
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const picked = words.length > 1 ? [words[0], words.at(-1)] : words;
-  return picked.map((word) => word?.[0]?.toUpperCase() ?? "").join("");
 }
 
 /**

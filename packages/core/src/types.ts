@@ -48,6 +48,11 @@ export interface Player {
   readonly number?: string;
   /** A position code from the sport adapter's position model, e.g. "SS". */
   readonly position: string;
+  /**
+   * URL of the player's photo. Optional: components show a placeholder
+   * (initials) without it.
+   */
+  readonly photo?: string;
 }
 
 /**
@@ -123,6 +128,8 @@ export interface Play {
   readonly time?: string;
   /** The team that made the play, if one did. */
   readonly side?: "home" | "away";
+  /** The player the play is about, if one; for their avatar. */
+  readonly playerId?: string;
   /** Whether the play scored. */
   readonly scoring: boolean;
   /** The score after the play; give it on scoring plays. */

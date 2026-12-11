@@ -9,6 +9,7 @@ import type { Side, SportAdapter, StatDefinition } from "@fieldhouse/sports";
 import { LineScore, StatTable } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
+import { PlayerAvatar } from "./player-avatar.js";
 
 export interface BoxScoreProps<State>
   extends Omit<ComponentPropsWithoutRef<"section">, "children"> {
@@ -94,12 +95,15 @@ export function BoxScore<State>({
   const playerCell = (line: StatLine) => {
     const player = byId.get(line.playerId);
     return (
-      <>
-        {player?.name ?? line.playerId}
-        {player && (
-          <span className="fh-BoxScorePosition">{` ${player.position}`}</span>
-        )}
-      </>
+      <span className="fh-BoxScorePlayer">
+        {player && <PlayerAvatar player={player} />}
+        <span className="fh-BoxScorePlayerName">
+          {player?.name ?? line.playerId}
+          {player && (
+            <span className="fh-BoxScorePosition">{` ${player.position}`}</span>
+          )}
+        </span>
+      </span>
     );
   };
 

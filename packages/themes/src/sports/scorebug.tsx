@@ -28,6 +28,12 @@ interface ScorebugProps<State> extends ComponentPropsWithout<'div', RemovedProps
    * view when the same game is on screen twice. Defaults to `true`.
    */
   announce?: boolean;
+  /**
+   * `stacked` (default): one team per row, the score at the end.
+   * `split`: the teams face each other across the period, with larger
+   * scores and each crest at its outer edge.
+   */
+  layout?: 'stacked' | 'split';
 }
 
 const SIDES: readonly Side[] = ['away', 'home'];
@@ -39,7 +45,15 @@ const SIDES: readonly Side[] = ['away', 'home'];
  * `SpoilerShield`; stale data is dimmed and labelled.
  */
 function ScorebugImpl<State>(
-  { adapter, game, playerName, announce = true, className, ...props }: ScorebugProps<State>,
+  {
+    adapter,
+    game,
+    playerName,
+    announce = true,
+    layout = 'stacked',
+    className,
+    ...props
+  }: ScorebugProps<State>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>,
 ) {
   const freshness = useFreshness(game.id);
@@ -49,6 +63,7 @@ function ScorebugImpl<State>(
 
   const matchup = formatMatchup(game);
   const shared = situation.filter((item) => item.side === undefined);
+  const split = layout === 'split';
 
   return (
     <div
@@ -58,6 +73,7 @@ function ScorebugImpl<State>(
       aria-label={matchup}
       data-status={game.status}
       data-freshness={freshness}
+      data-layout={layout}
       className={classNames('rt-Scorebug', className)}
     >
       <div className="rt-ScorebugHeader">
@@ -69,7 +85,7 @@ function ScorebugImpl<State>(
           const team = game[side];
           return (
             <div key={side} data-side={side} className="rt-ScorebugTeam">
-              <TeamCrest team={team} size="1" decorative />
+              <TeamCrest team={team} size={split ? '3' : '1'} decorative />
               <span className="rt-ScorebugTeamCode" aria-hidden="true">
                 {team.code}
               </span>

@@ -70,6 +70,124 @@
   --fh-count-color: var(--gray-11);
 }
 
+/* SurfaceView: the adapter's surface in the stadium view (ADR 0014).
+   Neutral: the playing area is the page background, marked areas and lines
+   use the surface tokens, whose lines reach 3:1 (WCAG 1.4.11) on both and
+   no more. The markings fade toward the far edge without disappearing.
+   Lines and halos keep their width in pixels at any size. Markers carry
+   shape as well as color (filled, outlined, cross). */
+.fh-SurfaceView {
+  --fh-surface-field: var(--color-background);
+  --fh-surface-area: var(--fh-sports-surface-area, var(--gray-3));
+  --fh-surface-line: var(--fh-sports-surface-line, var(--gray-9));
+  --fh-surface-marker: var(--accent-9);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fh-SurfaceViewMarking {
+  fill: none;
+  stroke: var(--fh-surface-line);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.fh-SurfaceViewMarking[data-fill] {
+  stroke: none;
+}
+.fh-SurfaceViewMarking[data-fill="field"] {
+  fill: var(--fh-surface-field);
+}
+.fh-SurfaceViewMarking:is([data-fill="inset"], [data-fill="paint"]) {
+  fill: var(--fh-surface-area);
+}
+
+.fh-SurfaceView [data-side] {
+  --fh-surface-marker: var(--accent-9);
+}
+.fh-SurfaceViewMarker {
+  fill: var(--color-background);
+  stroke: var(--fh-surface-marker);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.fh-SurfaceViewMarker[data-filled] {
+  fill: var(--fh-surface-marker);
+  stroke: var(--color-background);
+  stroke-width: 1.5px;
+}
+.fh-SurfaceViewMarker[data-shape="cross"] {
+  fill: none;
+  stroke: var(--fh-surface-marker);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+
+.fh-SurfaceViewMarker[data-shape="line"] {
+  fill: none;
+  stroke: var(--gray-11);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.fh-SurfaceViewMarker[data-shape="line"][data-emphasis] {
+  stroke: var(--fh-surface-marker);
+  stroke-width: 3px;
+  stroke-dasharray: none;
+}
+
+/* LiveSurface: one moment at a time. A new marker settles in; points that
+   move glide to their new spot. Both are off with reduced motion. */
+.fh-LiveSurfaceShield {
+  display: block;
+}
+.fh-LiveSurface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-2));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+.fh-LiveSurfaceNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+.fh-LiveSurface .fh-SurfaceViewMarker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fh-surface-enter 240ms ease-out;
+  transition:
+    cx 400ms ease-in-out,
+    cy 400ms ease-in-out;
+}
+.fh-LiveSurface:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-LiveSurfaceSvg {
+  --fh-surface-marker: var(--gray-9);
+}
+.fh-LiveSurface:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-LiveSurfaceSvg
+  [data-side] {
+  --fh-surface-marker: var(--gray-9);
+}
+@keyframes fh-surface-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-LiveSurface .fh-SurfaceViewMarker {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Diamond: bases outlined when empty and filled when occupied (shape, not
    just color), on the base path. Sized from the font so densities scale it. */
 .fh-DiamondShield {
@@ -106,6 +224,15 @@
 .fh-DiamondBase[data-occupied] {
   fill: var(--fh-diamond-runner);
   stroke: var(--fh-diamond-runner);
+}
+
+/* The field view: the whole field in the stadium view, runners in the
+   runner token, bases lying flat on it. */
+.fh-Diamond[data-view="field"] {
+  display: block;
+}
+.fh-DiamondField {
+  --fh-surface-marker: var(--fh-diamond-runner);
 }
 
 /* Stale or reconnecting: runners drop to gray-11; the text says "(stale)". */
@@ -253,6 +380,21 @@
   font-weight: var(--font-weight-bold);
 }
 
+.fh-BoxScorePlayer {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* One line per player: a long name ends in an ellipsis. */
+.fh-BoxScorePlayerName {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .fh-BoxScorePosition {
   font-size: 0.85em;
   color: var(--gray-11);
@@ -387,7 +529,6 @@
 }
 
 .fh-LiveShotChart {
-  --fh-shot-color: var(--accent-9);
   display: flex;
   flex-direction: column;
   gap: var(--fh-density-gap, var(--space-3));
@@ -420,41 +561,7 @@
 }
 
 .fh-LiveShotChartSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.fh-LiveShotChartSurface {
-  fill: var(--gray-2);
-  stroke: var(--gray-7);
-  stroke-width: 0.4;
-}
-
-.fh-LiveShotChartLine {
-  stroke: var(--gray-7);
-  stroke-width: 0.3;
-}
-
-.fh-LiveShotChartLandmark {
-  fill: none;
-  stroke: var(--gray-8);
-  stroke-width: 0.3;
-}
-
-.fh-LiveShotChartSvg [data-side] {
-  --fh-shot-color: var(--accent-9);
-}
-
-.fh-LiveShotChartMark[data-made] {
-  fill: var(--fh-shot-color);
-}
-
-.fh-LiveShotChartMark[data-missed] {
-  fill: none;
-  stroke: var(--fh-shot-color);
-  stroke-width: 0.45;
-  stroke-linecap: round;
+  --fh-surface-marker: var(--accent-9);
 }
 
 .fh-LiveShotChartLegend {
@@ -511,7 +618,42 @@
 .fh-LiveShotChart:is([data-freshness="stale"], [data-freshness="reconnecting"])
   .fh-LiveShotChartSvg
   [data-side] {
-  --fh-shot-color: var(--gray-8);
+  --fh-surface-marker: var(--gray-9);
+}
+
+/* PlayerAvatar: a small round photo, or the player's initials as a
+   placeholder (from data-initials, so it adds no text). */
+.fh-PlayerAvatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75em;
+  height: 1.75em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gray-a3);
+  vertical-align: middle;
+  margin-inline-end: var(--space-2);
+}
+.fh-PlayerAvatar::before {
+  content: attr(data-initials);
+  font-size: 0.7em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  color: var(--gray-11);
+}
+.fh-PlayerAvatar > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fh-PlayByPlayPlay .fh-PlayerAvatar {
+  align-self: center;
+  margin-inline-end: 0;
 }
 
 /* PlayByPlay */
@@ -558,19 +700,7 @@
   column-gap: var(--space-2);
   row-gap: var(--space-1);
   padding-block: var(--fh-density-gap, var(--space-2));
-  padding-inline-start: var(--space-3);
   border-block-end: 1px solid var(--gray-a5);
-  box-shadow: inset 2px 0 0 var(--gray-a5);
-}
-.fh-PlayByPlayPlay[data-side] {
-  box-shadow: inset 2px 0 0 var(--accent-9);
-}
-.fh-PlayByPlayPlay[data-scoring] {
-  background: var(--gray-a2);
-}
-.fh-PlayByPlayPlay[data-side][data-scoring] {
-  background: var(--accent-a3);
-  box-shadow: inset 4px 0 0 var(--accent-9);
 }
 
 .fh-PlayByPlayTime {
@@ -581,51 +711,9 @@
   color: var(--gray-11);
 }
 
-.fh-PlayByPlayTeam {
-  font-weight: var(--font-weight-bold);
-  color: var(--accent-11);
-}
-.fh-PlayByPlayPlay:not([data-side]) .fh-PlayByPlayTeam {
-  color: var(--gray-11);
-}
-
 .fh-PlayByPlayText {
   flex: 1 1 12em;
   min-width: 0;
-}
-
-.fh-PlayByPlayScoring {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-weight: var(--font-weight-medium);
-}
-
-.fh-PlayByPlayScoringLabel {
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-1);
-  font-size: 0.75em;
-  letter-spacing: var(--letter-spacing-2);
-  text-transform: uppercase;
-  color: var(--accent-11);
-  box-shadow: inset 0 0 0 1px var(--accent-a7);
-}
-.fh-PlayByPlayPlay:not([data-side]) .fh-PlayByPlayScoringLabel {
-  color: var(--gray-11);
-  box-shadow: inset 0 0 0 1px var(--gray-a7);
-}
-
-.fh-PlayByPlayScore {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Stale or reconnecting: team colors drop to gray. */
-.fh-PlayByPlay:is([data-freshness="stale"], [data-freshness="reconnecting"])
-  .fh-PlayByPlayPlay[data-side] {
-  --accent-9: var(--gray-8);
-  --accent-11: var(--gray-11);
-  --accent-a3: var(--gray-a2);
-  --accent-a7: var(--gray-a7);
 }
 
 /* Standings */

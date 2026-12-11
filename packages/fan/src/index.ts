@@ -21,6 +21,7 @@ export {
 } from "./game-widget.js";
 export * from "./hockey/index.js";
 export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
+export { LiveSurface, type LiveSurfaceProps } from "./live-surface.js";
 export {
   MatchupScore,
   type MatchupScoreProps,
@@ -48,4 +49,9 @@ export {
 } from "./roster-builder.js";
 export * from "./soccer/index.js";
 export { Standings, type StandingsProps } from "./standings.js";
+export {
+  type SurfaceMarker,
+  SurfaceView,
+  type SurfaceViewProps,
+} from "./surface-view.js";
 export * from "./tennis/index.js";

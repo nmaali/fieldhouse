@@ -6,6 +6,7 @@ import type {
   SportAdapter,
   StatDefinition,
 } from "./adapter.js";
+import { arcPoints, circle, line, mirror, rect } from "./drawing.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Per-team values in a basketball game. */
@@ -239,7 +240,8 @@ export const nba: SportAdapter<NbaState> = {
 
   positions,
 
-  // A 94 × 50 court in feet, baskets at each end.
+  // A 94 × 50 court in feet, baskets at each end. The long side runs along x,
+  // so the stadium view (ADR 0014) looks across from the sideline.
   surface: {
     kind: "court",
     width: 94,
@@ -251,7 +253,42 @@ export const nba: SportAdapter<NbaState> = {
       freeThrowLeft: { x: 19, y: 25 },
       freeThrowRight: { x: 75, y: 25 },
     },
+    markings: courtMarkings(),
   },
 
   statCatalog,
 };
+
+/** One end of the court, at x = 0; the other end mirrors it. */
+function courtEnd() {
+  // The three-point line: straight in the corners 3 ft from the sideline,
+  // then an arc of 23.75 ft around the basket.
+  const corner = Math.asin(22 / 23.75) / (Math.PI / 180);
+  const arcStart = 5.25 + 23.75 * Math.cos(corner * (Math.PI / 180));
+  return [
+    rect(0, 17, 19, 16, "paint"),
+    rect(0, 17, 19, 16),
+    circle(19, 25, 6),
+    line(
+      { x: 0, y: 3 },
+      { x: arcStart, y: 3 },
+      ...arcPoints(5.25, 25, 23.75, -corner, corner),
+      { x: arcStart, y: 47 },
+      { x: 0, y: 47 },
+    ),
+    line({ x: 4, y: 22 }, { x: 4, y: 28 }),
+    circle(5.25, 25, 0.75),
+  ];
+}
+
+function courtMarkings() {
+  const end = courtEnd();
+  return [
+    rect(0, 0, 94, 50, "field"),
+    ...end,
+    ...mirror(94, end),
+    line({ x: 47, y: 0 }, { x: 47, y: 50 }),
+    circle(47, 25, 6),
+    rect(0, 0, 94, 50),
+  ];
+}

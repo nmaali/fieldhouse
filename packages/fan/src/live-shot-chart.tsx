@@ -8,6 +8,7 @@ import type { Side, SportAdapter } from "@fieldhouse/sports";
 import { Table, VisuallyHidden } from "@fieldhouse/themes";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
+import { type SurfaceMarker, SurfaceView } from "./surface-view.js";
 
 export interface LiveShotChartProps<State>
   extends Omit<ComponentPropsWithoutRef<"section">, "children"> {
@@ -22,29 +23,9 @@ export interface LiveShotChartProps<State>
 }
 
 const SIDES: readonly Side[] = ["away", "home"];
-/** Mark size, as a share of the surface's shorter side. */
-const MARK = 0.022;
-
-/** A made shot: a filled circle. */
-function Made({ x, y, r }: { x: number; y: number; r: number }) {
-  return (
-    <circle className="fh-LiveShotChartMark" data-made="" cx={x} cy={y} r={r} />
-  );
-}
-
-/** A missed shot: a cross, so it differs from a make by shape, not only color. */
-function Missed({ x, y, r }: { x: number; y: number; r: number }) {
-  return (
-    <path
-      className="fh-LiveShotChartMark"
-      data-missed=""
-      d={`M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`}
-    />
-  );
-}
-
 /**
- * A live shot chart: each shot drawn on the adapter's surface, a filled
+ * A live shot chart: each shot drawn on the adapter's surface in the
+ * stadium view (`SurfaceView`, ADR 0014), a filled
  * circle when made and a cross when missed, in its team's colors
  * (`data-side`, so each side takes the team theme). Each team's makes and
  * attempts are in words, and a shot list (a table) carries every shot for
@@ -70,7 +51,6 @@ export function LiveShotChart<State>({
         ? "away"
         : undefined;
   const teamName = (side: Side) => `${game[side].city} ${game[side].name}`;
-  const r = Math.min(surface.width, surface.height) * MARK;
 
   return (
     <GameFrame
@@ -104,49 +84,26 @@ export function LiveShotChart<State>({
                 );
               })}
             </ul>
-            <svg
-              viewBox={`0 0 ${surface.width} ${surface.height}`}
+            <SurfaceView
+              surface={surface}
               className="fh-LiveShotChartSvg"
-              data-surface={surface.kind}
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect
-                className="fh-LiveShotChartSurface"
-                width={surface.width}
-                height={surface.height}
-              />
-              <line
-                className="fh-LiveShotChartLine"
-                x1={surface.width / 2}
-                y1={0}
-                x2={surface.width / 2}
-                y2={surface.height}
-              />
-              {Object.entries(surface.landmarks).map(([name, at]) => (
-                <circle
-                  key={name}
-                  className="fh-LiveShotChartLandmark"
-                  data-landmark={name}
-                  cx={at.x}
-                  cy={at.y}
-                  r={r * 0.6}
-                />
-              ))}
-              {SIDES.map((side) => (
-                <g key={side} data-side={side}>
-                  {shots
-                    .filter((shot) => sideOf(shot) === side)
-                    .map((shot) =>
-                      shot.made ? (
-                        <Made key={shot.id} x={shot.x} y={shot.y} r={r} />
-                      ) : (
-                        <Missed key={shot.id} x={shot.x} y={shot.y} r={r} />
-                      ),
-                    )}
-                </g>
-              ))}
-            </svg>
+              markers={shots.flatMap((shot): SurfaceMarker[] => {
+                const side = sideOf(shot);
+                return side
+                  ? [
+                      {
+                        id: shot.id,
+                        x: shot.x,
+                        y: shot.y,
+                        // Shape, not only color: a filled dot or a cross.
+                        shape: shot.made ? "dot" : "cross",
+                        filled: shot.made,
+                        side,
+                      },
+                    ]
+                  : [];
+              })}
+            />
             <p className="fh-LiveShotChartLegend" aria-hidden="true">
               <span className="fh-LiveShotChartKey" data-made="">
                 Made

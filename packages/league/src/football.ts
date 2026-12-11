@@ -11,7 +11,11 @@ import { type FantasyFixture, fantasy, slot } from "./fantasy.js";
 import { results } from "./form.js";
 import { footballGames } from "./more-games.js";
 import { buildRoster, range } from "./players.js";
-import { plays, surname } from "./plays.js";
+import { type Row as PlayRow, plays, surname } from "./plays.js";
+
+/** Plays that name their player from the roster. */
+const withRoster = (game: Game, rows: readonly PlayRow[]) =>
+  plays(game, rows, footballPlayers);
 
 // Invented American football data for the fixture games (ADR 0008): rosters,
 // box scores, plays, standings, form and a fantasy matchup. The numbers add
@@ -257,7 +261,7 @@ const s = (game: Game, side: Side, slot: number) =>
 export const footballPlays: Readonly<
   Record<"live" | "final", readonly Play[]>
 > = {
-  live: plays(live, [
+  live: withRoster(live, [
     [
       "Q1 9:12",
       "away",
@@ -291,7 +295,7 @@ export const footballPlays: Readonly<
       `${s(live, "away", 1)} pass intercepted by ${s(live, "home", 16)}`,
     ],
   ]),
-  final: plays(final, [
+  final: withRoster(final, [
     [
       "Q1 4:51",
       "away",

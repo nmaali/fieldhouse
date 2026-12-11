@@ -161,6 +161,27 @@ describe("BoxScore", () => {
     expect(first).toEqual(["Cass Merritt CF", "unlisted"]);
   });
 
+  it("puts each listed player's avatar beside their name", () => {
+    setup().show(
+      <BoxScore
+        adapter={mlb}
+        game={game(mlbCount)}
+        lines={mlbLines}
+        players={players}
+      />,
+    );
+    const batting = screen.getByRole("grid", { name: "Harbor Gulls batting" });
+    const avatars = within(batting)
+      .getAllByRole("rowheader")
+      .map(
+        (cell) =>
+          cell
+            .querySelector(".fh-PlayerAvatar")
+            ?.getAttribute("data-initials") ?? null,
+      );
+    expect(avatars).toEqual(["CM", null]);
+  });
+
   it("hides the whole box score behind one reveal button while the game is hidden", () => {
     setup({ hidden: true }).show(
       <BoxScore

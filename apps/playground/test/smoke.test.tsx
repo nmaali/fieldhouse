@@ -247,9 +247,13 @@ describe("playground scorebug", () => {
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA scorebugs with both sides themed, in both modes", () => {
-    expect(count('class="rt-Scorebug"')).toBe(12);
-    expect(count('class="rt-ScorebugTeam"')).toBe(24);
-    expect(count('data-side="home" class="rt-ScorebugTeam"')).toBe(12);
+    expect(count('class="rt-Scorebug"')).toBe(16);
+    expect(count('class="rt-ScorebugTeam"')).toBe(32);
+    expect(count('data-side="home" class="rt-ScorebugTeam"')).toBe(16);
+  });
+
+  it("shows the split layout for a live MLB and NBA game, in both modes", () => {
+    expect(count('data-layout="split"')).toBe(4);
   });
 
   it("shows the adapters' situation and resolves player names", () => {
@@ -413,6 +417,29 @@ describe("playground fan pack shot chart", () => {
     expect(count('data-demo-shot-chart="nba-final"')).toBe(2);
     expect(count('class="fh-LiveShotChart"')).toBe(4);
     expect(count("<summary>Shot list</summary>")).toBe(4);
+  });
+});
+
+describe("playground fan pack live surface", () => {
+  const html = renderToString(<App />);
+  const count = (text: string) => html.split(text).length - 1;
+
+  it("follows all six sports live in the stadium view, in both modes", () => {
+    expect(count('data-demo="stadium-view"')).toBe(1);
+    expect(count('class="fh-LiveSurface"')).toBe(12);
+    for (const kind of [
+      "diamond",
+      "court",
+      "gridiron",
+      "pitch",
+      "rink",
+      "tennis-court",
+    ]) {
+      expect(count(`data-surface="${kind}"`)).toBeGreaterThanOrEqual(2);
+    }
+    // One shot at a time: the first of each feed, before "Next shot".
+    expect(count('data-latest="')).toBe(6);
+    expect(count('data-shape="line"')).toBe(4);
   });
 });
 

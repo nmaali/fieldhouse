@@ -120,6 +120,10 @@ export const theme = {
       "tennis": {
         "serve": "#0972cc",
         "break-point": "#a66000"
+      },
+      "surface": {
+        "line": "#8a8a8a",
+        "area": "#f0f0f3"
       }
     },
     "dark": {
@@ -167,6 +171,10 @@ export const theme = {
       "tennis": {
         "serve": "#70b8ff",
         "break-point": "#ffca16"
+      },
+      "surface": {
+        "line": "#6c6c6c",
+        "area": "#212225"
       }
     }
   },

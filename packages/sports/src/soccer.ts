@@ -7,6 +7,7 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { type BySide, capitalize, SIDES } from "./by-side.js";
+import { arcPoints, circle, line, mirror, rect } from "./drawing.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of a soccer (association football) match. */
@@ -243,7 +244,38 @@ export const soccer: SportAdapter<SoccerState> = {
       penaltySpotLeft: { x: 11, y: 34 },
       penaltySpotRight: { x: 94, y: 34 },
     },
+    markings: pitchMarkings(),
   },
 
   statCatalog,
 };
+
+/** One end of the pitch, at x = 0; the other end mirrors it. */
+function pitchEnd() {
+  // The arc outside the penalty area: 9.15 m from the spot, beyond 16.5 m.
+  const arc = Math.acos(5.5 / 9.15) / (Math.PI / 180);
+  return [
+    rect(0, 13.84, 16.5, 40.32),
+    rect(0, 24.84, 5.5, 18.32),
+    circle(11, 34, 0.25, "paint"),
+    line(...arcPoints(11, 34, 9.15, -arc, arc)),
+  ];
+}
+
+/**
+ * A 105 × 68 pitch in metres: halfway line, centre circle, and at each end
+ * the penalty area, goal area, spot and arc. The long side runs along x, so
+ * the stadium view (ADR 0014) looks across from the touchline.
+ */
+function pitchMarkings() {
+  const end = pitchEnd();
+  return [
+    rect(0, 0, 105, 68, "field"),
+    ...end,
+    ...mirror(105, end),
+    line({ x: 52.5, y: 0 }, { x: 52.5, y: 68 }),
+    circle(52.5, 34, 9.15),
+    circle(52.5, 34, 0.25, "paint"),
+    rect(0, 0, 105, 68),
+  ];
+}

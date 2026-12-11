@@ -13,8 +13,12 @@ import { type FantasyFixture, fantasy, slot } from "./fantasy.js";
 import { results } from "./form.js";
 import { soccerGames } from "./more-games.js";
 import { buildRoster, range } from "./players.js";
-import { plays, surname } from "./plays.js";
+import { type Row as PlayRow, plays, surname } from "./plays.js";
 import { goalShots } from "./shots.js";
+
+/** Plays that name their player from the roster. */
+const withRoster = (game: Game, rows: readonly PlayRow[]) =>
+  plays(game, rows, soccerPlayers);
 
 // Invented soccer data for the fixture games (ADR 0008): rosters, box
 // scores, plays, shots, standings, form and a fantasy matchup. The numbers
@@ -205,7 +209,7 @@ const s = (game: Game, side: Side, slot: number) =>
  */
 export const soccerPlays: Readonly<Record<"live" | "final", readonly Play[]>> =
   {
-    live: plays(live, [
+    live: withRoster(live, [
       [
         "12'",
         "away",
@@ -231,7 +235,7 @@ export const soccerPlays: Readonly<Record<"live" | "final", readonly Play[]>> =
         true,
       ],
     ]),
-    final: plays(final, [
+    final: withRoster(final, [
       [
         "27'",
         "home",

@@ -143,4 +143,25 @@ describe('Scorebug', () => {
     expect(bug().textContent).toContain('Scheduled');
     expect(bug().textContent).toContain('OWL');
   });
+  it('stacks the teams by default', () => {
+    setup(<Scorebug adapter={nba} game={nbaGame} />);
+    expect(bug().getAttribute('data-layout')).toBe('stacked');
+  });
+
+  it('splits the teams around the period, crests at the outer edges', () => {
+    const { freshness } = setup(<Scorebug adapter={nba} game={nbaGame} layout="split" />);
+    act(() => void freshness.update(nbaGame.id));
+    expect(bug().getAttribute('data-layout')).toBe('split');
+    const sides = Array.from(bug().querySelectorAll<HTMLElement>('[data-side]'));
+    expect(sides.map((side) => side.getAttribute('data-side'))).toEqual(['away', 'home']);
+    const home = sides[1];
+    // The name still comes before the score for screen readers; CSS moves
+    // the home crest to the trailing edge.
+    expect(home.textContent?.indexOf('Harbor Gulls')).toBeLessThan(
+      home.textContent?.indexOf('69') ?? -1,
+    );
+    expect(home.querySelector('.rt-TeamCrest')?.className).toContain('rt-r-size-3');
+    expect(within(home).getByText('69')).toBeTruthy();
+    expect(screen.getByText('3rd quarter')).toBeTruthy();
+  });
 });

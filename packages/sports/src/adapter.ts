@@ -33,6 +33,35 @@ export interface SportAdapter<State> {
    * occupied points leave it out (added in #55, ADR 0009 log).
    */
   occupancy?(state: State): Occupancy;
+  /**
+   * Where the live action is on `surface` now, e.g. the ball and the lines
+   * that frame the next play, with one sentence for screen readers.
+   * Optional: sports without them leave it out (added in #109, ADR 0014,
+   * ADR 0009 log).
+   */
+  spots?(state: State): SurfaceSpots;
+}
+
+/** The live action's spots on the surface, and the picture in words. */
+export interface SurfaceSpots {
+  /** One sentence for screen readers, e.g. "3rd and 7. At their own 25". */
+  readonly description: string;
+  readonly points: readonly SurfaceSpot[];
+}
+
+/**
+ * One spot in surface units. With `y` it is a point; without, a line across
+ * the surface at `x`, from the far edge to the near one.
+ */
+export interface SurfaceSpot {
+  /** Unique among the spots, e.g. "ball". */
+  readonly key: string;
+  /** Short label, e.g. "Line to gain". */
+  readonly label: string;
+  readonly x: number;
+  readonly y?: number;
+  /** The spot to look at first; drawn stronger than the rest. */
+  readonly emphasis?: boolean;
 }
 
 /** Occupied points on the surface, and the whole picture in words. */
@@ -49,6 +78,11 @@ export interface OccupiedPoint {
   /** Short label, e.g. "1st". */
   readonly label: string;
   readonly occupied: boolean;
+  /**
+   * The team occupying it, when occupied, e.g. the batting team's runner.
+   * Optional (added in #109, ADR 0009 log).
+   */
+  readonly side?: Side;
 }
 
 /** A count drawn as filled marks out of a fixed number, e.g. 2 of 3 balls. */
@@ -163,6 +197,25 @@ export interface SurfaceGeometry {
   readonly landmarks: Readonly<
     Record<string, { readonly x: number; readonly y: number }>
   >;
+  /**
+   * The surface's line art in surface units, drawn in order: the playing
+   * area first, then areas, then lines. Optional: a surface without it is
+   * drawn as its outline. Added in #109 (ADR 0014, ADR 0009 log).
+   */
+  readonly markings?: readonly SurfaceMarking[];
+}
+
+/**
+ * One piece of a surface's line art: a polyline, or a closed shape. With
+ * `fill` it is an area: the playing area (`field`), a second ground such as
+ * bare earth (`inset`), or a painted area (`paint`). Without it, a painted
+ * line. Curves are sampled into points.
+ */
+export interface SurfaceMarking {
+  readonly points: readonly { readonly x: number; readonly y: number }[];
+  /** Join the last point back to the first. Areas are always closed. */
+  readonly closed?: boolean;
+  readonly fill?: "field" | "inset" | "paint";
 }
 
 /** How a stat's number is written; see `formatStat`. */
