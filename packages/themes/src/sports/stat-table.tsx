@@ -18,8 +18,13 @@ interface StatTableProps<Row, State> extends ComponentPropsWithout<
   adapter: SportAdapter<State>;
   rows: readonly Row[];
   rowKey: (row: Row) => string;
-  /** The pinned first column: usually the player or team. */
+  /** The pinned column that heads each row: usually the player or team. */
   rowHeader: { label: string; cell: (row: Row) => React.ReactNode; width?: number };
+  /**
+   * Narrow columns of the app's own, pinned before the row header, e.g. a
+   * player's position. They can't be hidden.
+   */
+  pinnedColumns?: readonly VirtualTableColumn<Row>[];
   /**
    * Columns of the app's own between the row header and the stats, e.g. a
    * fantasy projection. Each may sort, like a stat column.
@@ -74,6 +79,7 @@ function StatTableImpl<Row, State>(
     rows,
     rowKey,
     rowHeader,
+    pinnedColumns = NO_COLUMNS,
     leadingColumns = NO_COLUMNS,
     value,
     stats: statKeys,
@@ -97,6 +103,7 @@ function StatTableImpl<Row, State>(
 
   const columns = React.useMemo<VirtualTableColumn<Row>[]>(
     () => [
+      ...pinnedColumns,
       {
         key: ROW_HEADER,
         header: rowHeader.label,
@@ -135,7 +142,7 @@ function StatTableImpl<Row, State>(
         },
       })),
     ],
-    [stats, rowHeader, leadingColumns, ranked, value],
+    [stats, rowHeader, pinnedColumns, leadingColumns, ranked, value],
   );
 
   const sortStat = defaultSort ? stats.find((stat) => stat.key === defaultSort) : undefined;
@@ -144,6 +151,7 @@ function StatTableImpl<Row, State>(
       rows={rows}
       rowKey={rowKey}
       columns={columns}
+      pinnedColumns={pinnedColumns.length + 1}
       defaultSort={
         sortStat
           ? { key: sortStat.key, direction: sortStat.higherIsBetter ? 'descending' : 'ascending' }

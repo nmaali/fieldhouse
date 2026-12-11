@@ -93,9 +93,10 @@ describe("BoxScore", () => {
       "Harbor Gulls pitching",
     ]);
     const team = document.querySelector('.fh-BoxScoreTeam[data-side="home"]');
-    expect(team?.querySelector(".fh-BoxScoreTeamName")?.textContent).toBe(
-      "Harbor Gulls",
-    );
+    // The crest beside the name is decorative; the name is the last text.
+    expect(
+      team?.querySelector(".fh-BoxScoreTeamName")?.lastChild?.textContent,
+    ).toBe("Harbor Gulls");
   });
 
   it("shows only the stats the lines carry, in catalog order", () => {
@@ -108,11 +109,13 @@ describe("BoxScore", () => {
       />,
     );
     expect(headers("Northfield Owls batting")).toEqual([
+      "POS, Position",
       "Player",
       "AB, At bats",
       "H, Hits",
     ]);
     expect(headers("Harbor Gulls pitching")).toEqual([
+      "POS, Position",
       "Player",
       "IP, Innings pitched",
       "SO, Strikeouts",
@@ -130,6 +133,7 @@ describe("BoxScore", () => {
     );
     expect(grids()).toEqual(["Northfield Owls", "Harbor Gulls"]);
     expect(headers("Harbor Gulls")).toEqual([
+      "POS, Position",
       "Player",
       "PTS, Points",
       "FGM, Field goals made",
@@ -142,7 +146,7 @@ describe("BoxScore", () => {
     ).toBeTruthy();
   });
 
-  it("names each line's player with their position, or the id for an unlisted player", () => {
+  it("names each line's player, or the id for an unlisted player, with the position in its own column", () => {
     setup().show(
       <BoxScore
         adapter={mlb}
@@ -158,7 +162,12 @@ describe("BoxScore", () => {
       .getAllByRole("row")
       .slice(1)
       .map((row) => within(row).getByRole("rowheader").textContent);
-    expect(first).toEqual(["Cass Merritt CF", "unlisted"]);
+    expect(first).toEqual(["Cass Merritt", "unlisted"]);
+    const positions = batting
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("gridcell")[0]?.textContent);
+    expect(positions).toEqual(["CF", ""]);
   });
 
   it("puts each listed player's avatar beside their name", () => {
@@ -180,6 +189,28 @@ describe("BoxScore", () => {
             ?.getAttribute("data-initials") ?? null,
       );
     expect(avatars).toEqual(["CM", null]);
+  });
+
+  it("puts each team's crest beside its name, with the app's logo when given", () => {
+    setup().show(
+      <BoxScore
+        adapter={mlb}
+        game={game(mlbCount)}
+        lines={mlbLines}
+        players={players}
+        logos={{ home: "/gulls.svg" }}
+      />,
+    );
+    const away = document.querySelector('.fh-BoxScoreTeam[data-side="away"]');
+    const home = document.querySelector('.fh-BoxScoreTeam[data-side="home"]');
+    const awayCrest = away?.querySelector(".fh-BoxScoreTeamName .rt-TeamCrest");
+    expect(awayCrest?.getAttribute("aria-hidden")).toBe("true");
+    expect(awayCrest?.textContent).toBe("OWL");
+    expect(
+      home
+        ?.querySelector(".fh-BoxScoreTeamName .rt-TeamCrest img")
+        ?.getAttribute("src"),
+    ).toBe("/gulls.svg");
   });
 
   it("hides the whole box score behind one reveal button while the game is hidden", () => {
