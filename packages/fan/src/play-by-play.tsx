@@ -1,12 +1,19 @@
-import { formatMatchup, type Game, type Play } from "@fieldhouse/core";
+import {
+  formatMatchup,
+  type Game,
+  type Play,
+  type Player,
+} from "@fieldhouse/core";
 import { useAnnounce, VisuallyHidden } from "@fieldhouse/themes";
 import {
   type ComponentPropsWithoutRef,
+  Fragment,
   type ReactElement,
   useEffect,
   useRef,
 } from "react";
 import { freshnessNote, GameFrame } from "./game-frame.js";
+import { PlayerAvatar } from "./player-avatar.js";
 
 export interface PlayByPlayProps
   extends Omit<ComponentPropsWithoutRef<"section">, "children"> {
@@ -14,6 +21,8 @@ export interface PlayByPlayProps
   game: Game<unknown>;
   /** The game's plays, oldest first. */
   plays: readonly Play[];
+  /** The players, to show each play's player (`playerId`) by their avatar. */
+  players?: readonly Player[];
   /**
    * Announce new important plays through `LiveRegion`. Turn it off when
    * another component on the page already announces this game. Defaults to true.
@@ -69,10 +78,12 @@ function usePlayAnnouncements(
 export function PlayByPlay({
   game,
   plays,
+  players = [],
   announce = true,
   className,
   ...props
 }: PlayByPlayProps): ReactElement {
+  const byId = new Map(players.map((player) => [player.id, player]));
   usePlayAnnouncements(game, plays, announce);
   const label = formatMatchup(game);
 
@@ -97,6 +108,10 @@ export function PlayByPlay({
               <ol className="fh-PlayByPlayList">
                 {plays.map((play) => {
                   const score = scoreText(game, play);
+                  const player =
+                    play.playerId === undefined
+                      ? undefined
+                      : byId.get(play.playerId);
                   return (
                     <li
                       key={play.id}
@@ -118,9 +133,10 @@ export function PlayByPlay({
                             </span>
                           </VisuallyHidden>
                         ),
-                        <span key="text" className="fh-PlayByPlayText">
-                          {play.text}
-                        </span>,
+                        <Fragment key="text">
+                          {player && <PlayerAvatar player={player} />}
+                          <span className="fh-PlayByPlayText">{play.text}</span>
+                        </Fragment>,
                         play.scoring && (
                           <VisuallyHidden key="scoring">
                             <span className="fh-PlayByPlayScoring">

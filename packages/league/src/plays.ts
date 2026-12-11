@@ -3,6 +3,12 @@ import { mlbGames } from "./mlb-games.js";
 import { nbaGames } from "./nba-games.js";
 import { mlbPlayers, nbaPlayers } from "./players.js";
 
+/** Plays that name their player from the sport's roster. */
+const mlbRoster = (game: Game, rows: readonly Row[]) =>
+  plays(game, rows, mlbPlayers);
+const nbaRoster = (game: Game, rows: readonly Row[]) =>
+  plays(game, rows, nbaPlayers);
+
 // Invented plays for the live and final fixture games (ADR 0008): a sample
 // of each game's plays, not every one. Scoring plays carry the score after
 // them, and it agrees with each game's line score.
@@ -32,19 +38,49 @@ export type Row = readonly [
   important?: boolean,
 ];
 
-/** Plays for a game from compact rows, ids in order. */
-export function plays(game: Game, rows: readonly Row[]): Play[] {
-  return rows.map(([time, side, text, score, important], i) => ({
-    id: `${game.id}-play-${String(i + 1).padStart(2, "0")}`,
-    text,
-    time,
-    ...(side === null ? {} : { side }),
-    scoring: score !== undefined,
-    ...(score === undefined
-      ? {}
-      : { score: { away: score[0], home: score[1] } }),
-    ...(important ? { important } : {}),
-  }));
+/** The game's player named first in a play's text, by surname. */
+function named(
+  game: Game,
+  roster: readonly Player[],
+  text: string,
+): string | undefined {
+  let found: { id: string; at: number } | undefined;
+  for (const player of roster) {
+    if (player.teamId !== game.home.id && player.teamId !== game.away.id) {
+      continue;
+    }
+    const at = text.indexOf(player.name.split(" ").slice(1).join(" "));
+    if (at >= 0 && (found === undefined || at < found.at)) {
+      found = { id: player.id, at };
+    }
+  }
+  return found?.id;
+}
+
+/**
+ * Plays for a game from compact rows, ids in order. With the sport's
+ * roster, each play names the player it is about (`playerId`).
+ */
+export function plays(
+  game: Game,
+  rows: readonly Row[],
+  roster: readonly Player[] = [],
+): Play[] {
+  return rows.map(([time, side, text, score, important], i) => {
+    const playerId = named(game, roster, text);
+    return {
+      id: `${game.id}-play-${String(i + 1).padStart(2, "0")}`,
+      text,
+      time,
+      ...(side === null ? {} : { side }),
+      ...(playerId === undefined ? {} : { playerId }),
+      scoring: score !== undefined,
+      ...(score === undefined
+        ? {}
+        : { score: { away: score[0], home: score[1] } }),
+      ...(important ? { important } : {}),
+    };
+  });
 }
 
 const mlbLive = mlbGames.live;
@@ -61,7 +97,7 @@ const n = (game: Game, side: Side, slot: number) =>
  * Fixtures and demos only; apps pass their own plays (ADR 0008).
  */
 export const mlbPlays: Readonly<Record<"live" | "final", readonly Play[]>> = {
-  live: plays(mlbLive, [
+  live: mlbRoster(mlbLive, [
     ["Bot 1st", "home", `${m(mlbLive, "home", 7)} homers to right`, [0, 1]],
     [
       "Top 2nd",
@@ -93,7 +129,7 @@ export const mlbPlays: Readonly<Record<"live" | "final", readonly Play[]>> = {
       true,
     ],
   ]),
-  final: plays(mlbFinal, [
+  final: mlbRoster(mlbFinal, [
     [
       "Bot 2nd",
       "home",
@@ -136,7 +172,7 @@ export const mlbPlays: Readonly<Record<"live" | "final", readonly Play[]>> = {
  */
 export const nbaPlays: Readonly<Record<"live" | "final", readonly Play[]>> = {
   // The home side's 10–2 run, to 5:32 left in the 3rd.
-  live: plays(nbaLive, [
+  live: nbaRoster(nbaLive, [
     [
       "3rd 7:48",
       "away",
@@ -166,7 +202,7 @@ export const nbaPlays: Readonly<Record<"live" | "final", readonly Play[]>> = {
     ],
     ["3rd 5:32", "away", "Timeout"],
   ]),
-  final: plays(nbaFinal, [
+  final: nbaRoster(nbaFinal, [
     [
       "4th 2:31",
       "home",

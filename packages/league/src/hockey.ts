@@ -13,8 +13,12 @@ import { type FantasyFixture, fantasy, slot } from "./fantasy.js";
 import { results } from "./form.js";
 import { hockeyGames } from "./more-games.js";
 import { buildRoster, range } from "./players.js";
-import { plays, surname } from "./plays.js";
+import { type Row as PlayRow, plays, surname } from "./plays.js";
 import { goalShots } from "./shots.js";
+
+/** Plays that name their player from the roster. */
+const withRoster = (game: Game, rows: readonly PlayRow[]) =>
+  plays(game, rows, hockeyPlayers);
 
 // Invented hockey data for the fixture games (ADR 0008): rosters, box
 // scores, plays, shots, standings, form and a fantasy matchup. The numbers
@@ -190,7 +194,7 @@ const s = (game: Game, side: Side, slot: number) =>
  */
 export const hockeyPlays: Readonly<Record<"live" | "final", readonly Play[]>> =
   {
-    live: plays(live, [
+    live: withRoster(live, [
       [
         "P1 14:22",
         "away",
@@ -221,7 +225,7 @@ export const hockeyPlays: Readonly<Record<"live" | "final", readonly Play[]>> =
         `Penalty: ${s(live, "home", 8)}, 2 minutes, hooking`,
       ],
     ]),
-    final: plays(final, [
+    final: withRoster(final, [
       [
         "P1 9:31",
         "away",

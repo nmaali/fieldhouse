@@ -1,4 +1,4 @@
-import type { Game, Play } from "@fieldhouse/core";
+import type { Game, Play, Player } from "@fieldhouse/core";
 import {
   football,
   hockey,
@@ -11,14 +11,19 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   footballGames,
+  footballPlayers,
   footballPlays,
   hockeyGames,
+  hockeyPlayers,
   hockeyPlays,
   mlbGames,
+  mlbPlayers,
   mlbPlays,
   nbaGames,
+  nbaPlayers,
   nbaPlays,
   soccerGames,
+  soccerPlayers,
   soccerPlays,
   tennisMatches,
   tennisPlays,
@@ -79,4 +84,34 @@ describe.each(cases)("%s plays", (_name, adapter, game, plays) => {
   it("mark at least one play important, for the live region", () => {
     expect(plays.some((p) => p.important)).toBe(true);
   });
+});
+
+describe("plays name their player", () => {
+  const feeds: [string, Game, readonly Play[], readonly Player[]][] = [
+    ["mlb", mlbGames.live, mlbPlays.live, mlbPlayers],
+    ["nba", nbaGames.live, nbaPlays.live, nbaPlayers],
+    ["football", footballGames.live, footballPlays.live, footballPlayers],
+    ["soccer", soccerGames.live, soccerPlays.live, soccerPlayers],
+    ["hockey", hockeyGames.live, hockeyPlays.live, hockeyPlayers],
+  ];
+
+  it.each(feeds)(
+    "%s: each play that names a player carries the first one's id",
+    (_, game, plays, players) => {
+      const roster = players.filter(
+        (p) => p.teamId === game.home.id || p.teamId === game.away.id,
+      );
+      const surname = (p: Player) => p.name.split(" ").slice(1).join(" ");
+      let named = 0;
+      for (const play of plays) {
+        const first = roster
+          .map((p) => ({ p, at: play.text.indexOf(surname(p)) }))
+          .filter(({ at }) => at >= 0)
+          .sort((a, b) => a.at - b.at)[0];
+        expect(play.playerId).toBe(first?.p.id);
+        if (first) named++;
+      }
+      expect(named).toBeGreaterThan(0);
+    },
+  );
 });

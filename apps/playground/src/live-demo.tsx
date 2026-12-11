@@ -54,7 +54,6 @@ import {
   tennis,
 } from "@fieldhouse/sports";
 import {
-  Box,
   Button,
   Flex,
   Grid,
@@ -63,7 +62,6 @@ import {
   SegmentedControl,
   Select,
   SportsProvider,
-  Text,
   Theme,
 } from "@fieldhouse/themes";
 import { StrictMode, useEffect, useMemo, useState } from "react";
@@ -265,12 +263,7 @@ function LiveDemo() {
                 {...(shots ? { shots } : {})}
                 players={feed.players}
               />
-              <Box>
-                <Text as="p" size="1" color="gray" mb="2">
-                  {`Play ${step} of ${feed.plays.length}`}
-                </Text>
-                <PlayByPlay game={game} plays={plays} />
-              </Box>
+              <PlayByPlay game={game} plays={plays} players={feed.players} />
             </Flex>
             <Flex direction="column" gap="5" style={{ minWidth: 0 }}>
               <Scorebug
