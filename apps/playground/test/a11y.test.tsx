@@ -10,6 +10,10 @@ import { axeViolations } from "./axe.js";
 
 afterEach(cleanup);
 
+// axe over a whole page of components: the first run on CI already took
+// 4.4s of vitest's 5s default, so give each page room.
+const PAGE_TIMEOUT = 20_000;
+
 it("fails on a violation, so a clean run means something", async () => {
   const { container } = render(
     <div>
@@ -40,17 +44,22 @@ describe.each(SPORTS)("$name", (sport) => {
         expect(await axeViolations(container)).toEqual([]);
         scene.dispose();
       },
+      PAGE_TIMEOUT,
     );
   });
 
-  it("has no axe violations once each hidden game is revealed", async () => {
-    const scene = sport.scene("hidden", "light", "default");
-    const { container } = render(scene.element);
-    const reveals = screen.getAllByRole("button", { name: /^Reveal/i });
-    expect(reveals.length).toBeGreaterThan(0);
-    for (const reveal of reveals) act(() => reveal.click());
-    expect(screen.queryAllByRole("button", { name: /^Reveal/i })).toEqual([]);
-    expect(await axeViolations(container)).toEqual([]);
-    scene.dispose();
-  });
+  it(
+    "has no axe violations once each hidden game is revealed",
+    async () => {
+      const scene = sport.scene("hidden", "light", "default");
+      const { container } = render(scene.element);
+      const reveals = screen.getAllByRole("button", { name: /^Reveal/i });
+      expect(reveals.length).toBeGreaterThan(0);
+      for (const reveal of reveals) act(() => reveal.click());
+      expect(screen.queryAllByRole("button", { name: /^Reveal/i })).toEqual([]);
+      expect(await axeViolations(container)).toEqual([]);
+      scene.dispose();
+    },
+    PAGE_TIMEOUT,
+  );
 });
