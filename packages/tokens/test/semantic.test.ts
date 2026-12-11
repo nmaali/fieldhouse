@@ -23,14 +23,20 @@ const GROUPS = {
   soccer: ["yellow-card", "red-card"],
   hockey: ["power-play", "empty-net"],
   tennis: ["serve", "break-point"],
+  surface: ["line", "area"],
 } as const;
+
+/** Groups held to text contrast; `surface` is non-text (see below). */
+const TEXT_GROUPS = Object.keys(GROUPS).filter(
+  (group) => group !== "surface",
+) as (keyof typeof GROUPS)[];
 
 type Mode = keyof typeof BACKGROUNDS;
 const color = (mode: Mode, group: keyof typeof GROUPS, name: string) =>
   (theme.sports[mode][group] as Record<string, string>)[name];
 
 const cases = (Object.keys(BACKGROUNDS) as Mode[]).flatMap((mode) =>
-  (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).flatMap((group) =>
+  TEXT_GROUPS.flatMap((group) =>
     GROUPS[group].map((name) => [mode, group, name] as const),
   ),
 );
@@ -59,6 +65,19 @@ describe("semantic sports tokens", () => {
           4.5,
         );
       }
+    },
+  );
+
+  it.each(Object.keys(BACKGROUNDS) as Mode[])(
+    "%s surface lines reach 3:1 on the page, panel and areas, and only just",
+    (mode) => {
+      const line = color(mode, "surface", "line") ?? "";
+      const area = color(mode, "surface", "area") ?? "";
+      const ratios = [...BACKGROUNDS[mode], area].map((bg) =>
+        wcagContrast(line, bg),
+      );
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
+      expect(Math.min(...ratios)).toBeLessThan(3.2);
     },
   );
 

@@ -81,6 +81,34 @@ describe("SurfaceView (stadium view, ADR 0014)", () => {
   });
 });
 
+describe("SurfaceView far edge", () => {
+  it("fades the markings toward the far edge, but never out", () => {
+    render(<SurfaceView surface={nba.surface} />);
+    const group = document.querySelector(".fh-SurfaceViewMarkings");
+    const id = group?.getAttribute("mask")?.match(/^url\(#(.+)\)$/)?.[1];
+    expect(id).toBeTruthy();
+    const mask = document.getElementById(id ?? "");
+    expect(mask?.tagName.toLowerCase()).toBe("mask");
+    const stops = [...document.querySelectorAll("stop")].map((stop) =>
+      Number(stop.getAttribute("stop-opacity")),
+    );
+    expect(stops[0]).toBeGreaterThan(0);
+    expect(stops[0]).toBeLessThan(1);
+    expect(stops.at(-1)).toBe(1);
+  });
+
+  it("keeps markers out of the fade", () => {
+    render(
+      <SurfaceView
+        surface={nba.surface}
+        markers={[{ id: "a", x: 47, y: 1, shape: "dot" }]}
+      />,
+    );
+    const marker = document.querySelector(".fh-SurfaceViewMarker");
+    expect(marker?.closest("[mask]")).toBeNull();
+  });
+});
+
 function round(n: number) {
   return Math.round(n * 100) / 100;
 }

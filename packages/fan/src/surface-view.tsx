@@ -4,7 +4,7 @@ import {
   type SurfaceGeometry,
   type SurfaceMarking,
 } from "@fieldhouse/sports";
-import type { ComponentPropsWithoutRef, ReactElement } from "react";
+import { type ComponentPropsWithoutRef, type ReactElement, useId } from "react";
 
 /** Something drawn on the surface: a shot, a runner, the ball. */
 export interface SurfaceMarker {
@@ -46,6 +46,12 @@ const MARK = 0.028;
 const MIN_SCALE = 0.8;
 /** Room around the surface for markers on its edges. */
 const PAD = 0.03;
+/**
+ * The markings fade toward the far edge: this much of them shows there,
+ * full strength from `FADE_END` of the way down.
+ */
+const FADE_FROM = 0.3;
+const FADE_END = 0.65;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const pair = ({ x, y }: { x: number; y: number }) => `${round(x)},${round(y)}`;
@@ -66,8 +72,8 @@ function outline({ width, height }: SurfaceGeometry): SurfaceMarking[] {
 /**
  * The adapter's surface in the stadium view (ADR 0014): the viewer sits in
  * the stands beyond the near edge, raised, so the far side recedes. Draws
- * the surface's markings (or its outline), then each marker at its
- * projected point, shrinking with distance. Sport-free: everything it draws
+ * the surface's markings (or its outline), fading softly toward the far
+ * edge, then each marker at its projected point, shrinking with distance. Sport-free: everything it draws
  * comes from the surface.
  */
 export function SurfaceView({
@@ -77,6 +83,7 @@ export function SurfaceView({
   className,
   ...props
 }: SurfaceViewProps): ReactElement {
+  const fade = `fh-surface-${useId().replace(/[^\w-]/g, "")}`;
   const view = projectSurface(surface);
   const pad = surface.width * PAD;
   const size = Math.min(surface.width, surface.height) * MARK;
@@ -84,11 +91,12 @@ export function SurfaceView({
   const placed = markers
     .map((marker) => ({ marker, at: view.project(marker) }))
     .sort((a, b) => a.at.y - b.at.y);
+  const box = [-pad, -pad, view.width + 2 * pad, view.height + 2 * pad].map(
+    round,
+  ) as [number, number, number, number];
   return (
     <svg
-      viewBox={[-pad, -pad, view.width + 2 * pad, view.height + 2 * pad]
-        .map(round)
-        .join(" ")}
+      viewBox={box.join(" ")}
       data-surface={surface.kind}
       role={label ? "img" : undefined}
       aria-label={label}
@@ -98,19 +106,45 @@ export function SurfaceView({
       className={["fh-SurfaceView", className].filter(Boolean).join(" ")}
     >
       {label && <title>{label}</title>}
-      {markings.map((mark, i) => {
-        const points = mark.points.map((p) => pair(view.project(p))).join(" ");
-        const Shape = mark.closed || mark.fill ? "polygon" : "polyline";
-        return (
-          <Shape
-            // biome-ignore lint/suspicious/noArrayIndexKey: markings are static, in drawing order
-            key={i}
-            className="fh-SurfaceViewMarking"
-            data-fill={mark.fill}
-            points={points}
+      <defs>
+        <linearGradient id={`${fade}-ramp`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={FADE_FROM} />
+          <stop offset={FADE_END} stopColor="#fff" stopOpacity={1} />
+        </linearGradient>
+        <mask
+          id={`${fade}-mask`}
+          maskUnits="userSpaceOnUse"
+          x={box[0]}
+          y={box[1]}
+          width={box[2]}
+          height={box[3]}
+        >
+          <rect
+            x={box[0]}
+            y={box[1]}
+            width={box[2]}
+            height={box[3]}
+            fill={`url(#${fade}-ramp)`}
           />
-        );
-      })}
+        </mask>
+      </defs>
+      <g className="fh-SurfaceViewMarkings" mask={`url(#${fade}-mask)`}>
+        {markings.map((mark, i) => {
+          const points = mark.points
+            .map((p) => pair(view.project(p)))
+            .join(" ");
+          const Shape = mark.closed || mark.fill ? "polygon" : "polyline";
+          return (
+            <Shape
+              // biome-ignore lint/suspicious/noArrayIndexKey: markings are static, in drawing order
+              key={i}
+              className="fh-SurfaceViewMarking"
+              data-fill={mark.fill}
+              points={points}
+            />
+          );
+        })}
+      </g>
       {placed.map(({ marker, at }) => {
         const r = round(size * Math.max(at.scale, MIN_SCALE));
         const common = {

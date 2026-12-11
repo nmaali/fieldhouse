@@ -71,38 +71,20 @@
 }
 
 /* SurfaceView: the adapter's surface in the stadium view (ADR 0014).
-   Colors are custom properties, set per surface kind and overridable.
+   Neutral: the playing area is the page background, marked areas and lines
+   use the surface tokens, whose lines reach 3:1 (WCAG 1.4.11) on both and
+   no more. The markings fade toward the far edge without disappearing.
    Lines and halos keep their width in pixels at any size. Markers carry
-   shape as well as color (filled, outlined, cross) and a shadow so they
-   stand off the surface. */
+   shape as well as color (filled, outlined, cross). */
 .fh-SurfaceView {
-  --fh-surface-field: var(--gray-5);
-  --fh-surface-inset: var(--gray-7);
-  --fh-surface-paint: var(--accent-a5);
-  --fh-surface-line: var(--gray-a9);
+  --fh-surface-field: var(--color-background);
+  --fh-surface-area: var(--fh-sports-surface-area, var(--gray-3));
+  --fh-surface-line: var(--fh-sports-surface-line, var(--gray-9));
   --fh-surface-marker: var(--accent-9);
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
-}
-.fh-SurfaceView:is(
-  [data-surface="diamond"],
-  [data-surface="gridiron"],
-  [data-surface="pitch"]
-) {
-  --fh-surface-field: var(--grass-6);
-  --fh-surface-inset: var(--brown-6);
-  --fh-surface-line: var(--white-a12);
-}
-.fh-SurfaceView[data-surface="court"] {
-  --fh-surface-field: var(--amber-4);
-  --fh-surface-paint: var(--accent-a6);
-  --fh-surface-line: var(--white-a12);
-}
-.fh-SurfaceView[data-surface="rink"] {
-  --fh-surface-field: var(--sky-3);
-  --fh-surface-line: var(--sky-a8);
 }
 
 .fh-SurfaceViewMarking {
@@ -119,26 +101,22 @@
 .fh-SurfaceViewMarking[data-fill="field"] {
   fill: var(--fh-surface-field);
 }
-.fh-SurfaceViewMarking[data-fill="inset"] {
-  fill: var(--fh-surface-inset);
-}
-.fh-SurfaceViewMarking[data-fill="paint"] {
-  fill: var(--fh-surface-paint);
+.fh-SurfaceViewMarking:is([data-fill="inset"], [data-fill="paint"]) {
+  fill: var(--fh-surface-area);
 }
 
 .fh-SurfaceView [data-side] {
   --fh-surface-marker: var(--accent-9);
 }
 .fh-SurfaceViewMarker {
-  fill: var(--white-a12);
+  fill: var(--color-background);
   stroke: var(--fh-surface-marker);
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.4));
 }
 .fh-SurfaceViewMarker[data-filled] {
   fill: var(--fh-surface-marker);
-  stroke: var(--white-a12);
+  stroke: var(--color-background);
   stroke-width: 1.5px;
 }
 .fh-SurfaceViewMarker[data-shape="cross"] {

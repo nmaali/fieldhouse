@@ -43,6 +43,8 @@
   --fh-sports-hockey-empty-net: #ce2c31;
   --fh-sports-tennis-serve: #0972cc;
   --fh-sports-tennis-break-point: #a66000;
+  --fh-sports-surface-line: #8a8a8a;
+  --fh-sports-surface-area: #f0f0f3;
 }
 .dark, .dark-theme {
   --fh-sports-state-scheduled: #b0b4ba;
@@ -72,6 +74,8 @@
   --fh-sports-hockey-empty-net: #ff9592;
   --fh-sports-tennis-serve: #70b8ff;
   --fh-sports-tennis-break-point: #ffca16;
+  --fh-sports-surface-line: #6c6c6c;
+  --fh-sports-surface-area: #212225;
 }
 :root, [data-density='default'] {
   --fh-density-row-height: 36px;

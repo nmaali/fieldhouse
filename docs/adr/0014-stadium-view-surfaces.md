@@ -17,7 +17,8 @@ Two rules shape this. ADR 0004 keeps sport rules out of components, and the spor
 - `SurfaceGeometry` gains an optional `markings` field: the surface's line art in surface units, as polylines, closed shapes and filled areas (`fill`: `field`, `inset` or `paint`). Each adapter that has a drawing supplies it. This is an additive, optional field (ADR 0009 change log).
 - `@fieldhouse/sports` exports `projectSurface(surface)`, a pure function that returns a view box and a `project(point)` that maps a surface point into the stadium view, with a `scale` for how near it is. The viewer always sits beyond the surface's bottom edge (largest `y`), centred on `x`, raised above it. Adapters orient their surface to suit: baseball puts home at the bottom; court and field sports lay the long side along `x`.
 - The view is a gentle perspective rather than a strict isometric projection. The far side is narrower than the near side, which is what makes it read as sitting in the stands.
-- Components draw the projected markings, then their markers at projected points. Markers stay upright, scale with distance down to a floor, and keep a halo so they read on top of lines.
+- Components draw the projected markings, then their markers at projected points. Markers stay upright, scale with distance down to a floor, and keep a halo in the page background so they read on top of lines.
+- The drawing is neutral. The playing area is the page background; marked areas and lines use `--fh-sports-surface-area` and `--fh-sports-surface-line`. Lines reach 3:1 (WCAG 1.4.11) on the page, panel and area, and only just, so the drawing stays quiet and the markers carry the color. The markings fade toward the far edge but never disappear.
 
 ## Rationale
 
