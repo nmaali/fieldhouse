@@ -64,6 +64,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Radix Primitives (`@radix-ui/react-*`) | Accessibility and behavior for web components. | Upstream dependency, never forked. |
 | d3 modules (`d3-scale`, `d3-shape`) | Math for charts and surfaces. | Proposed; platform-neutral. Not yet accepted. |
 | Sports data providers | Supply live data to apps built on the kit. | Outside the kit. Apps push data into core stores. |
+| Figma | The design library: tokens as variables, components as variant sets. | Mirrors the code, which stays the source of truth. See `docs/figma-library.md`. |
 
 ## Decisions and References
 
