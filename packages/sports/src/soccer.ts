@@ -8,6 +8,7 @@ import type {
 } from "./adapter.js";
 import { type BySide, capitalize, SIDES } from "./by-side.js";
 import { arcPoints, circle, line, mirror, rect } from "./drawing.js";
+import { soccerMark } from "./marks.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of a soccer (association football) match. */
@@ -109,6 +110,7 @@ const statCatalog: readonly StatDefinition[] = [
  */
 export const soccer: SportAdapter<SoccerState> = {
   id: "soccer",
+  mark: soccerMark,
   periods: {
     regulation: REGULATION,
     name: { one: "half", other: "halves" },

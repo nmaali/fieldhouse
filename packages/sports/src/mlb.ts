@@ -6,6 +6,7 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { arcPoints, circle, line } from "./drawing.js";
+import { baseballMark } from "./marks.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of a baseball game. */
@@ -221,6 +222,7 @@ function fieldMarkings() {
 /** Baseball: 9 innings in halves, extra innings, no clock. */
 export const mlb: SportAdapter<MlbState> = {
   id: "mlb",
+  mark: baseballMark,
   periods: {
     regulation: REGULATION,
     name: { one: "inning", other: "innings" },

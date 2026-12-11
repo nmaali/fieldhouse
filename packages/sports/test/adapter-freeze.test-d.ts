@@ -4,6 +4,7 @@ import { describe, expectTypeOf, it } from "vitest";
 import type {
   ClockReading,
   CountItem,
+  Glyph,
   Occupancy,
   OccupiedPoint,
   ScoreExtra,
@@ -11,6 +12,7 @@ import type {
   SideScore,
   SituationItem,
   SportAdapter,
+  SportMark,
   SurfaceGeometry,
   SurfaceMarking,
   SurfaceSpot,
@@ -36,6 +38,8 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
       | "occupancy"
       // Optional, added in #109 (ADR 0009 change log).
       | "spots"
+      // Optional, added for placeholder marks (ADR 0009 change log).
+      | "mark"
     >();
   });
 
@@ -72,6 +76,10 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     expectTypeOf<keyof SurfaceSpot>().toEqualTypeOf<
       "key" | "label" | "x" | "y" | "emphasis"
     >();
+    expectTypeOf<keyof SportMark>().toEqualTypeOf<
+      "name" | "glyph" | "palette"
+    >();
+    expectTypeOf<keyof Glyph>().toEqualTypeOf<"viewBox" | "paths">();
     expectTypeOf<keyof ClockReading>().toEqualTypeOf<
       "seconds" | "running" | "shotClock"
     >();

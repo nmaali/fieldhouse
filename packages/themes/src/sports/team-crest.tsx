@@ -5,6 +5,8 @@ import classNames from 'classnames';
 
 import type { Team } from '@fieldhouse/core';
 
+import { GlyphSvg } from './glyph-svg.js';
+
 import type { ComponentPropsWithout, RemovedProps } from '../helpers/component-props.js';
 import type { colorPropDef } from '../props/color.prop.js';
 
@@ -16,7 +18,10 @@ interface TeamCrestProps extends ComponentPropsWithout<
 > {
   /** The team; its city and name are the crest's accessible name. */
   team: Team;
-  /** URL of a logo the app supplies. Without one, the team code is shown. */
+  /**
+   * URL of a logo the app supplies. Without one, the team's placeholder
+   * `mark` is drawn, or the team code when it has none.
+   */
   logo?: string;
   /** Hide the crest from assistive tech when the team name is already next to it. */
   decorative?: boolean;
@@ -29,9 +34,10 @@ interface TeamCrestProps extends ComponentPropsWithout<
 }
 
 /**
- * A team's crest: the app's logo, or the team code on the team's theme
- * color when there is no logo or it fails to load. Team themes keep the
- * code at 4.5:1 or more against the fill, in light and dark mode.
+ * A team's crest: the app's logo, or, when there is no logo or it fails to
+ * load, the team's placeholder mark (or its code) on the team's theme
+ * color. Team themes keep the mark and code at 4.5:1 or more against the
+ * fill, in light and dark mode.
  */
 const TeamCrest = React.forwardRef<HTMLSpanElement, TeamCrestProps>(
   ({ team, logo, decorative, color, size = '2', className, ...props }, forwardedRef) => {
@@ -68,7 +74,7 @@ const TeamCrest = React.forwardRef<HTMLSpanElement, TeamCrestProps>(
         className={classes}
         {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
       >
-        {team.code}
+        {team.mark ? <GlyphSvg glyph={team.mark} className="rt-TeamCrestMark" /> : team.code}
       </span>
     );
   },

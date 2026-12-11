@@ -64,6 +64,15 @@ describe("the fictional league", () => {
     }
   });
 
+  it("gives every team its own placeholder mascot", () => {
+    for (const team of league) {
+      expect(team.mark?.viewBox, team.code).toBe("0 0 256 256");
+      expect(team.mark?.paths.length, team.code).toBeGreaterThan(0);
+    }
+    const marks = league.map((team) => team.mark?.paths.join(" "));
+    expect(new Set(marks).size).toBe(league.length);
+  });
+
   it("uses only valid colors", () => {
     for (const { colors } of league) {
       expect(parse(colors.primary)).toBeDefined();

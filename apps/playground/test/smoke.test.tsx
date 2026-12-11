@@ -172,11 +172,41 @@ describe("playground virtual table", () => {
 describe("playground team crests", () => {
   const html = renderToString(<App />);
 
-  it("shows every team's code as a named crest on its own palette, in both modes", () => {
+  it("shows every team's placeholder mascot as a named crest on its own palette, in both modes", () => {
     for (const team of league) {
       const name = `aria-label="${team.city} ${team.name}"`;
       expect(html.split(name).length - 1).toBeGreaterThanOrEqual(2);
       expect(html).toContain(`--crest-${team.code.toLowerCase()}-9:`);
+    }
+  });
+
+  it("draws mascots, not codes, in the crest grid", () => {
+    const grid = html.slice(
+      html.indexOf("data-crest-grid"),
+      html.indexOf("</div>", html.indexOf("data-crest-grid")),
+    );
+    expect(grid.split('class="rt-TeamCrestMark"').length - 1).toBe(
+      league.length,
+    );
+    for (const team of league) expect(grid).not.toContain(`>${team.code}<`);
+  });
+
+  it("still shows the code for a team without a mascot", () => {
+    expect(html).toContain('data-demo-unmarked=""');
+  });
+
+  it("shows each sport's mark, named, in both modes", () => {
+    for (const name of [
+      "Baseball",
+      "Basketball",
+      "Football",
+      "Soccer",
+      "Hockey",
+      "Tennis",
+    ]) {
+      expect(
+        html.split(`aria-label="${name}"`).length - 1,
+      ).toBeGreaterThanOrEqual(2);
     }
   });
 

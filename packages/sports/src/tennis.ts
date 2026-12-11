@@ -7,6 +7,7 @@ import type {
 } from "./adapter.js";
 import { type BySide, other, SIDES } from "./by-side.js";
 import { line, rect } from "./drawing.js";
+import { tennisMark } from "./marks.js";
 import { ordinal } from "./ordinal.js";
 
 /**
@@ -101,6 +102,7 @@ export function createTennis({
 }: TennisOptions): SportAdapter<TennisState> {
   return {
     id: "tennis",
+    mark: tennisMark,
     periods: {
       regulation: bestOf,
       name: { one: "set", other: "sets" },

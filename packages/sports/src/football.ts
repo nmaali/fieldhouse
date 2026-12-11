@@ -10,6 +10,7 @@ import type {
 } from "./adapter.js";
 import { type BySide, capitalize, other, SIDES } from "./by-side.js";
 import { line, rect } from "./drawing.js";
+import { footballMark } from "./marks.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of an American football game. */
@@ -141,6 +142,7 @@ const statCatalog: readonly StatDefinition[] = [
  */
 export const football: SportAdapter<FootballState> = {
   id: "football",
+  mark: footballMark,
   periods: {
     regulation: REGULATION,
     name: { one: "quarter", other: "quarters" },

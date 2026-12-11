@@ -1,0 +1,25 @@
+/* SportMark: the sport's icon in its semantic mark color. */
+.rt-SportMark {
+  --sport-mark-size: var(--space-6);
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--sport-mark-size);
+  height: var(--sport-mark-size);
+  vertical-align: middle;
+
+  &:where(.rt-r-size-1) {
+    --sport-mark-size: var(--space-5);
+  }
+  &:where(.rt-r-size-3) {
+    --sport-mark-size: var(--space-8);
+  }
+  &:where(.rt-r-size-4) {
+    --sport-mark-size: var(--space-9);
+  }
+}
+
+.rt-SportMarkGlyph {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
