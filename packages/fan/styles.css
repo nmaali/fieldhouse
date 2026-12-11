@@ -70,6 +70,84 @@
   --fh-count-color: var(--gray-11);
 }
 
+/* SurfaceView: the adapter's surface in the stadium view (ADR 0014).
+   Colors are custom properties, set per surface kind and overridable.
+   Lines and halos keep their width in pixels at any size. Markers carry
+   shape as well as color (filled, outlined, cross) and a shadow so they
+   stand off the surface. */
+.fh-SurfaceView {
+  --fh-surface-field: var(--gray-5);
+  --fh-surface-inset: var(--gray-7);
+  --fh-surface-paint: var(--accent-a5);
+  --fh-surface-line: var(--gray-a9);
+  --fh-surface-marker: var(--accent-9);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.fh-SurfaceView:is(
+  [data-surface="diamond"],
+  [data-surface="gridiron"],
+  [data-surface="pitch"]
+) {
+  --fh-surface-field: var(--grass-6);
+  --fh-surface-inset: var(--brown-6);
+  --fh-surface-line: var(--white-a12);
+}
+.fh-SurfaceView[data-surface="court"] {
+  --fh-surface-field: var(--amber-4);
+  --fh-surface-paint: var(--accent-a6);
+  --fh-surface-line: var(--white-a12);
+}
+.fh-SurfaceView[data-surface="rink"] {
+  --fh-surface-field: var(--sky-3);
+  --fh-surface-line: var(--sky-a8);
+}
+
+.fh-SurfaceViewMarking {
+  fill: none;
+  stroke: var(--fh-surface-line);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.fh-SurfaceViewMarking[data-fill] {
+  stroke: none;
+}
+.fh-SurfaceViewMarking[data-fill="field"] {
+  fill: var(--fh-surface-field);
+}
+.fh-SurfaceViewMarking[data-fill="inset"] {
+  fill: var(--fh-surface-inset);
+}
+.fh-SurfaceViewMarking[data-fill="paint"] {
+  fill: var(--fh-surface-paint);
+}
+
+.fh-SurfaceView [data-side] {
+  --fh-surface-marker: var(--accent-9);
+}
+.fh-SurfaceViewMarker {
+  fill: var(--white-a12);
+  stroke: var(--fh-surface-marker);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.4));
+}
+.fh-SurfaceViewMarker[data-filled] {
+  fill: var(--fh-surface-marker);
+  stroke: var(--white-a12);
+  stroke-width: 1.5px;
+}
+.fh-SurfaceViewMarker[data-shape="cross"] {
+  fill: none;
+  stroke: var(--fh-surface-marker);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+
 /* Diamond: bases outlined when empty and filled when occupied (shape, not
    just color), on the base path. Sized from the font so densities scale it. */
 .fh-DiamondShield {
@@ -106,6 +184,15 @@
 .fh-DiamondBase[data-occupied] {
   fill: var(--fh-diamond-runner);
   stroke: var(--fh-diamond-runner);
+}
+
+/* The field view: the whole field in the stadium view, runners in the
+   runner token, bases lying flat on it. */
+.fh-Diamond[data-view="field"] {
+  display: block;
+}
+.fh-DiamondField {
+  --fh-surface-marker: var(--fh-diamond-runner);
 }
 
 /* Stale or reconnecting: runners drop to gray-11; the text says "(stale)". */
@@ -387,7 +474,6 @@
 }
 
 .fh-LiveShotChart {
-  --fh-shot-color: var(--accent-9);
   display: flex;
   flex-direction: column;
   gap: var(--fh-density-gap, var(--space-3));
@@ -420,41 +506,7 @@
 }
 
 .fh-LiveShotChartSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.fh-LiveShotChartSurface {
-  fill: var(--gray-2);
-  stroke: var(--gray-7);
-  stroke-width: 0.4;
-}
-
-.fh-LiveShotChartLine {
-  stroke: var(--gray-7);
-  stroke-width: 0.3;
-}
-
-.fh-LiveShotChartLandmark {
-  fill: none;
-  stroke: var(--gray-8);
-  stroke-width: 0.3;
-}
-
-.fh-LiveShotChartSvg [data-side] {
-  --fh-shot-color: var(--accent-9);
-}
-
-.fh-LiveShotChartMark[data-made] {
-  fill: var(--fh-shot-color);
-}
-
-.fh-LiveShotChartMark[data-missed] {
-  fill: none;
-  stroke: var(--fh-shot-color);
-  stroke-width: 0.45;
-  stroke-linecap: round;
+  --fh-surface-marker: var(--accent-9);
 }
 
 .fh-LiveShotChartLegend {
@@ -511,7 +563,7 @@
 .fh-LiveShotChart:is([data-freshness="stale"], [data-freshness="reconnecting"])
   .fh-LiveShotChartSvg
   [data-side] {
-  --fh-shot-color: var(--gray-8);
+  --fh-surface-marker: var(--gray-9);
 }
 
 /* PlayByPlay */

@@ -35,8 +35,9 @@ describe("Diamond", () => {
     render(<Diamond adapter={mlb} state={mlbCount} />);
     const second = document.querySelector('[data-landmark="second"]');
     const { x, y } = mlb.surface.landmarks.second ?? { x: NaN, y: NaN };
-    expect(Number(second?.getAttribute("x")) + 6).toBe(x);
-    expect(Number(second?.getAttribute("y")) + 6).toBe(y);
+    const half = Number(second?.getAttribute("width")) / 2;
+    expect(Number(second?.getAttribute("x")) + half).toBeCloseTo(x);
+    expect(Number(second?.getAttribute("y")) + half).toBeCloseTo(y);
   });
 
   it("covers empty and loaded bases", () => {
@@ -103,6 +104,29 @@ describe("Diamond", () => {
     expect(root()).toBeNull();
     expect(screen.queryByText(/Runners/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Owls at Gulls/ }));
+    expect(screen.getByText("Runners on 1st and 3rd")).toBeTruthy();
+  });
+
+  it("draws the whole field in the stadium view, home nearest, with runners on the bases", () => {
+    render(<Diamond adapter={mlb} state={mlbCount} view="field" />);
+    const field = root()?.querySelector(".fh-SurfaceView");
+    expect(field?.getAttribute("aria-hidden")).toBe("true");
+    expect(field?.querySelectorAll(".fh-SurfaceViewMarking")).toHaveLength(
+      mlb.surface.markings?.length ?? 0,
+    );
+    const bases = [
+      ...(field?.querySelectorAll(".fh-SurfaceViewMarker") ?? []),
+    ].map((el) => [
+      el.getAttribute("data-landmark"),
+      el.getAttribute("data-shape"),
+      el.hasAttribute("data-filled"),
+    ]);
+    // Far bases first: second, then the corners, then home plate.
+    expect(bases).toEqual([
+      ["second", "square", false],
+      ["first", "square", true],
+      ["third", "square", true],
+    ]);
     expect(screen.getByText("Runners on 1st and 3rd")).toBeTruthy();
   });
 });

@@ -33,6 +33,8 @@ import {
   RunCallout,
   ServeIndicator,
   Standings,
+  type SurfaceMarker,
+  SurfaceView,
 } from "@fieldhouse/fan";
 import {
   type FantasyFixture,
@@ -56,6 +58,8 @@ import {
   nbaShots,
   nbaStandings,
   soccerGames,
+  soccerPlayers,
+  soccerShots,
   tennisMatches,
   tennisPlayers,
 } from "@fieldhouse/league";
@@ -991,6 +995,89 @@ export function ShotChartSection() {
       <Flex wrap="wrap">
         <ShotChartDemo appearance="light" />
         <ShotChartDemo appearance="dark" />
+      </Flex>
+    </SportsProvider>
+  );
+}
+
+/** The ball's spot on the field, from the side whose half it is in. */
+function ballSpot(game: (typeof footballGames)["live"]): SurfaceMarker[] {
+  const ball = game.state?.ballOn;
+  if (!ball) return [];
+  const x = ball.side === "away" ? 10 + ball.yardLine : 110 - ball.yardLine;
+  return [{ id: "ball", x, y: 80 / 3, shape: "dot", filled: true }];
+}
+
+function StadiumViewDemo({ appearance }: { appearance: Appearance }) {
+  return (
+    <Theme appearance={appearance} accentColor="gray">
+      <Flex direction="column" gap="5" p="5" style={{ width: 560 }}>
+        <Flex direction="column" gap="2" data-game-theme={mlbGames.live.id}>
+          <Text size="1" color="gray">
+            MLB: Diamond view="field"
+          </Text>
+          <Diamond adapter={mlb} state={mlbGames.live.state} view="field" />
+        </Flex>
+        <Flex direction="column" gap="2" data-game-theme={nbaGames.live.id}>
+          <Text size="1" color="gray">
+            NBA: LiveShotChart
+          </Text>
+          <LiveShotChart
+            adapter={nba}
+            game={nbaGames.live}
+            shots={nbaShots.live}
+            players={nbaPlayers}
+          />
+        </Flex>
+        <Flex
+          direction="column"
+          gap="2"
+          data-game-theme={footballGames.live.id}
+        >
+          <Text size="1" color="gray">
+            Football: SurfaceView with the ball's spot
+          </Text>
+          <SurfaceView
+            surface={football.surface}
+            markers={ballSpot(footballGames.live)}
+          />
+        </Flex>
+        <Flex direction="column" gap="2" data-game-theme={soccerGames.live.id}>
+          <Text size="1" color="gray">
+            Soccer: LiveShotChart
+          </Text>
+          <LiveShotChart
+            adapter={soccer}
+            game={soccerGames.live}
+            shots={soccerShots.live}
+            players={soccerPlayers}
+          />
+        </Flex>
+      </Flex>
+    </Theme>
+  );
+}
+
+const STADIUM_GAMES = [
+  mlbGames.live,
+  nbaGames.live,
+  footballGames.live,
+  soccerGames.live,
+] as const;
+
+export function StadiumViewSection() {
+  const css = useMemo(() => gameThemeCss(STADIUM_GAMES), []);
+  return (
+    <SportsProvider>
+      <FreshGames live={STADIUM_GAMES.map((game) => game.id)} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Flex direction="column" gap="2" p="5" pb="0" data-demo="stadium-view">
+        <Heading size="5">Fan pack: Stadium view</Heading>
+      </Flex>
+      <Flex wrap="wrap">
+        <StadiumViewDemo appearance="light" />
+        <StadiumViewDemo appearance="dark" />
       </Flex>
     </SportsProvider>
   );
@@ -2818,6 +2905,7 @@ export function App() {
       <BoxScoreSection />
       <AtBatSection />
       <ShotChartSection />
+      <StadiumViewSection />
       <PlayByPlaySection />
       <StandingsSection />
       <FormGuideSection />

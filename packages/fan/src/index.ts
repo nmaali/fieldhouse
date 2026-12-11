@@ -48,4 +48,9 @@ export {
 } from "./roster-builder.js";
 export * from "./soccer/index.js";
 export { Standings, type StandingsProps } from "./standings.js";
+export {
+  type SurfaceMarker,
+  SurfaceView,
+  type SurfaceViewProps,
+} from "./surface-view.js";
 export * from "./tennis/index.js";

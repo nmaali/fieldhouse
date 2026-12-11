@@ -1,0 +1,86 @@
+import { hockey, nba, projectSurface } from "@fieldhouse/sports";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { SurfaceView } from "../src/index.js";
+
+const svg = () => document.querySelector(".fh-SurfaceView");
+const markings = () => [...document.querySelectorAll(".fh-SurfaceViewMarking")];
+const markers = () => [...document.querySelectorAll(".fh-SurfaceViewMarker")];
+
+describe("SurfaceView (stadium view, ADR 0014)", () => {
+  it("draws every marking of the surface in the stadium view", () => {
+    render(<SurfaceView surface={nba.surface} />);
+    expect(markings()).toHaveLength(nba.surface.markings?.length ?? 0);
+    expect(markings()[0]?.getAttribute("data-fill")).toBe("field");
+    const { project } = projectSurface(nba.surface);
+    const corner = project({ x: 0, y: 50 });
+    const first = markings()[0]?.getAttribute("points")?.split(" ");
+    expect(first).toContain(`${round(corner.x)},${round(corner.y)}`);
+  });
+
+  it("draws a surface without markings as its outline", () => {
+    render(<SurfaceView surface={hockey.surface} />);
+    expect(markings().map((el) => el.getAttribute("data-fill"))).toEqual([
+      "field",
+      null,
+    ]);
+  });
+
+  it("places each marker at its projected point, by shape", () => {
+    render(
+      <SurfaceView
+        surface={nba.surface}
+        markers={[
+          { id: "a", x: 20, y: 30, shape: "dot", filled: true, side: "away" },
+          { id: "b", x: 80, y: 10, shape: "cross", side: "home" },
+          { id: "c", x: 47, y: 25, shape: "square" },
+        ]}
+      />,
+    );
+    const { project } = projectSurface(nba.surface);
+    const at = project({ x: 20, y: 30 });
+    const dot = document.querySelector('[data-shape="dot"]');
+    expect([dot?.getAttribute("cx"), dot?.getAttribute("cy")]).toEqual([
+      String(round(at.x)),
+      String(round(at.y)),
+    ]);
+    // Far markers first, so near ones draw over them.
+    expect(
+      markers().map((el) => [
+        el.tagName.toLowerCase(),
+        el.getAttribute("data-shape"),
+        el.hasAttribute("data-filled"),
+        el.closest("[data-side]")?.getAttribute("data-side") ?? null,
+      ]),
+    ).toEqual([
+      ["path", "cross", false, "home"],
+      ["polygon", "square", false, null],
+      ["circle", "dot", true, "away"],
+    ]);
+  });
+
+  it("draws far markers smaller than near ones", () => {
+    render(
+      <SurfaceView
+        surface={nba.surface}
+        markers={[
+          { id: "far", x: 47, y: 2, shape: "dot" },
+          { id: "near", x: 47, y: 48, shape: "dot" },
+        ]}
+      />,
+    );
+    const [far, near] = markers().map((el) => Number(el.getAttribute("r")));
+    expect(far).toBeLessThan(near ?? 0);
+  });
+
+  it("is hidden from screen readers unless it has a label", () => {
+    const { rerender } = render(<SurfaceView surface={nba.surface} />);
+    expect(svg()?.getAttribute("aria-hidden")).toBe("true");
+    rerender(<SurfaceView surface={nba.surface} label="Court" />);
+    expect(screen.getByRole("img", { name: "Court" })).toBe(svg());
+  });
+});
+
+function round(n: number) {
+  return Math.round(n * 100) / 100;
+}
