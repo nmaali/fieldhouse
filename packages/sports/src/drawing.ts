@@ -61,3 +61,21 @@ export function mirror(
     points: mark.points.map(({ x, y }) => ({ x: width - x, y })),
   }));
 }
+
+/** A rectangle with rounded corners, as one closed shape. */
+export function roundedRect(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  r: number,
+  fill?: SurfaceMarking["fill"],
+): SurfaceMarking {
+  const points = [
+    ...arcPoints(x + width - r, y + r, r, -90, 0, 8),
+    ...arcPoints(x + width - r, y + height - r, r, 0, 90, 8),
+    ...arcPoints(x + r, y + height - r, r, 90, 180, 8),
+    ...arcPoints(x + r, y + r, r, 180, 270, 8),
+  ];
+  return fill ? { points, closed: true, fill } : { points, closed: true };
+}

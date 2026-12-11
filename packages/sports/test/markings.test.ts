@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { football, mlb, nba, type SportAdapter, soccer } from "../src/index.ts";
+import {
+  football,
+  hockey,
+  mlb,
+  nba,
+  type SportAdapter,
+  soccer,
+  tennis,
+} from "../src/index.ts";
 
 const drawn: [string, SportAdapter<never>][] = [
   ["mlb", mlb as SportAdapter<never>],
   ["nba", nba as SportAdapter<never>],
   ["football", football as SportAdapter<never>],
   ["soccer", soccer as SportAdapter<never>],
+  ["hockey", hockey as SportAdapter<never>],
+  ["tennis", tennis as SportAdapter<never>],
 ];
 
 describe("surface markings (ADR 0014)", () => {
@@ -33,7 +43,7 @@ describe("surface markings (ADR 0014)", () => {
     expect(centerField?.y).toBeLessThan(second?.y ?? -Infinity);
   });
 
-  it.each([nba, football, soccer] as SportAdapter<never>[])(
+  it.each([nba, football, soccer, hockey, tennis] as SportAdapter<never>[])(
     "lays a court or field's long side along x, toward the viewer",
     (adapter) => {
       expect(adapter.surface.width).toBeGreaterThan(adapter.surface.height);

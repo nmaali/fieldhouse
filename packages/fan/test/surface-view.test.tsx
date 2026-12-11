@@ -1,4 +1,4 @@
-import { hockey, nba, projectSurface } from "@fieldhouse/sports";
+import { nba, projectSurface } from "@fieldhouse/sports";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SurfaceView } from "../src/index.js";
@@ -19,7 +19,11 @@ describe("SurfaceView (stadium view, ADR 0014)", () => {
   });
 
   it("draws a surface without markings as its outline", () => {
-    render(<SurfaceView surface={hockey.surface} />);
+    render(
+      <SurfaceView
+        surface={{ kind: "plain", width: 40, height: 20, landmarks: {} }}
+      />,
+    );
     expect(markings().map((el) => el.getAttribute("data-fill"))).toEqual([
       "field",
       null,

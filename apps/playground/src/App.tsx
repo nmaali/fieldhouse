@@ -40,6 +40,8 @@ import {
   type FantasyFixture,
   footballGames,
   hockeyGames,
+  hockeyPlayers,
+  hockeyShots,
   league,
   mlbBoxScores,
   mlbFantasy,
@@ -1005,6 +1007,8 @@ const STADIUM_GAMES = [
   nbaGames.live,
   footballGames.live,
   soccerGames.live,
+  hockeyGames.live,
+  tennisMatches.live,
 ] as const;
 
 /**
@@ -1060,6 +1064,27 @@ function StadiumViewDemo({
             shots={upTo(soccerShots.live)}
             players={soccerPlayers}
           />
+        </Flex>
+        <Flex direction="column" gap="2" data-game-theme={hockeyGames.live.id}>
+          <Text size="1" color="gray">
+            Hockey: the latest shot
+          </Text>
+          <LiveSurface
+            adapter={hockey}
+            game={hockeyGames.live}
+            shots={upTo(hockeyShots.live)}
+            players={hockeyPlayers}
+          />
+        </Flex>
+        <Flex
+          direction="column"
+          gap="2"
+          data-game-theme={tennisMatches.live.id}
+        >
+          <Text size="1" color="gray">
+            Tennis: the court
+          </Text>
+          <LiveSurface adapter={tennis} game={tennisMatches.live} />
         </Flex>
       </Flex>
     </Theme>

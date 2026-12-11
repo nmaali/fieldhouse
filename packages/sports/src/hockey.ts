@@ -7,6 +7,14 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { type BySide, capitalize, other, SIDES } from "./by-side.js";
+import {
+  arcPoints,
+  circle,
+  line,
+  mirror,
+  rect,
+  roundedRect,
+} from "./drawing.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of an ice hockey game. */
@@ -243,7 +251,49 @@ export const hockey: SportAdapter<HockeyState> = {
       blueLineLeft: { x: 75, y: 42.5 },
       blueLineRight: { x: 125, y: 42.5 },
     },
+    markings: rinkMarkings(),
   },
 
   statCatalog,
 };
+
+/** One end of the rink, at x = 0; the other end mirrors it. */
+function rinkEnd() {
+  // The goal line meets the rounded corners 5.75 ft from the boards.
+  const corner = 28 - Math.sqrt(28 ** 2 - (28 - 11) ** 2);
+  return [
+    {
+      points: arcPoints(11, 42.5, 6, -90, 90, 12),
+      closed: true,
+      fill: "paint" as const,
+    },
+    line({ x: 11, y: corner }, { x: 11, y: 85 - corner }),
+    rect(7.5, 39.5, 3.5, 6),
+    line({ x: 75, y: 0 }, { x: 75, y: 85 }),
+    circle(31, 20.5, 15),
+    circle(31, 64.5, 15),
+    circle(31, 20.5, 1, "paint"),
+    circle(31, 64.5, 1, "paint"),
+    circle(80, 20.5, 1, "paint"),
+    circle(80, 64.5, 1, "paint"),
+  ];
+}
+
+/**
+ * A 200 × 85 rink in feet, rounded corners: the centre line and circle,
+ * and at each end the blue line, goal line, crease, net and faceoff
+ * circles. The long side runs along x, so the stadium view (ADR 0014)
+ * looks across from the side boards.
+ */
+function rinkMarkings() {
+  const end = rinkEnd();
+  return [
+    roundedRect(0, 0, 200, 85, 28, "field"),
+    ...end,
+    ...mirror(200, end),
+    line({ x: 100, y: 0 }, { x: 100, y: 85 }),
+    circle(100, 42.5, 15),
+    circle(100, 42.5, 0.5, "paint"),
+    roundedRect(0, 0, 200, 85, 28),
+  ];
+}

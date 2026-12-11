@@ -420,14 +420,21 @@ describe("playground fan pack live surface", () => {
   const html = renderToString(<App />);
   const count = (text: string) => html.split(text).length - 1;
 
-  it("follows baseball, basketball, football and soccer live in the stadium view, in both modes", () => {
+  it("follows all six sports live in the stadium view, in both modes", () => {
     expect(count('data-demo="stadium-view"')).toBe(1);
-    expect(count('class="fh-LiveSurface"')).toBe(8);
-    for (const kind of ["diamond", "court", "gridiron", "pitch"]) {
+    expect(count('class="fh-LiveSurface"')).toBe(12);
+    for (const kind of [
+      "diamond",
+      "court",
+      "gridiron",
+      "pitch",
+      "rink",
+      "tennis-court",
+    ]) {
       expect(count(`data-surface="${kind}"`)).toBeGreaterThanOrEqual(2);
     }
     // One shot at a time: the first of each feed, before "Next shot".
-    expect(count('data-latest="')).toBe(4);
+    expect(count('data-latest="')).toBe(6);
     expect(count('data-shape="line"')).toBe(4);
   });
 });

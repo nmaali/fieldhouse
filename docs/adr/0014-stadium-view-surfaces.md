@@ -31,7 +31,7 @@ Two rules shape this. ADR 0004 keeps sport rules out of components, and the spor
 ## Consequences
 
 - MLB's surface is now in feet and includes the outfield, so its landmark values changed. Anyone who drew their own picture from them must rescale.
-- Hockey and tennis draw only their outline until they supply markings.
+- All six sports supply markings. A future sport without them is drawn as its outline.
 - Markings are polylines; arcs are sampled into points by the adapter. That is enough for drawing and keeps the type flat.
 
 ## Alternatives Considered
