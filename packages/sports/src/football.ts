@@ -7,6 +7,7 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { type BySide, capitalize, other, SIDES } from "./by-side.js";
+import { line, rect } from "./drawing.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of an American football game. */
@@ -271,7 +272,34 @@ export const football: SportAdapter<FootballState> = {
       endZoneLeft: { x: 5, y: 80 / 3 },
       endZoneRight: { x: 115, y: 80 / 3 },
     },
+    markings: fieldMarkings(),
   },
 
   statCatalog,
 };
+
+/**
+ * A 120 × 53⅓ field in yards: end zones at each end, a line every 5 yards
+ * and hash marks every yard between the goal lines. The long side runs
+ * along x, so the stadium view (ADR 0014) looks across from the sideline.
+ */
+function fieldMarkings() {
+  const width = 160 / 3;
+  const hashes = [width / 2 - 3.08, width / 2 + 3.08];
+  const marks = [
+    rect(0, 0, 120, width, "field"),
+    rect(0, 0, 10, width, "paint"),
+    rect(110, 0, 10, width, "paint"),
+  ];
+  for (let x = 10; x <= 110; x += 5) {
+    marks.push(line({ x, y: 0 }, { x, y: width }));
+  }
+  for (let x = 11; x < 110; x += 1) {
+    if (x % 5 === 0) continue;
+    for (const y of hashes) {
+      marks.push(line({ x, y: y - 0.4 }, { x, y: y + 0.4 }));
+    }
+  }
+  marks.push(rect(0, 0, 120, width));
+  return marks;
+}

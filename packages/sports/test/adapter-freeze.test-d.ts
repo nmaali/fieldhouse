@@ -11,6 +11,8 @@ import type {
   SideScore,
   SituationItem,
   SportAdapter,
+  SurfaceGeometry,
+  SurfaceMarking,
 } from "../src/index.ts";
 
 describe("SportAdapter (frozen, ADR 0009)", () => {
@@ -52,6 +54,13 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     expectTypeOf<keyof Occupancy>().toEqualTypeOf<"description" | "points">();
     expectTypeOf<keyof OccupiedPoint>().toEqualTypeOf<
       "landmark" | "label" | "occupied"
+    >();
+    expectTypeOf<keyof SurfaceGeometry>().toEqualTypeOf<
+      // markings: optional, added in #109 (ADR 0009 change log).
+      "kind" | "width" | "height" | "landmarks" | "markings"
+    >();
+    expectTypeOf<keyof SurfaceMarking>().toEqualTypeOf<
+      "points" | "closed" | "fill"
     >();
     expectTypeOf<keyof ClockReading>().toEqualTypeOf<
       "seconds" | "running" | "shotClock"

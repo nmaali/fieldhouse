@@ -163,6 +163,25 @@ export interface SurfaceGeometry {
   readonly landmarks: Readonly<
     Record<string, { readonly x: number; readonly y: number }>
   >;
+  /**
+   * The surface's line art in surface units, drawn in order: the playing
+   * area first, then areas, then lines. Optional: a surface without it is
+   * drawn as its outline. Added in #109 (ADR 0014, ADR 0009 log).
+   */
+  readonly markings?: readonly SurfaceMarking[];
+}
+
+/**
+ * One piece of a surface's line art: a polyline, or a closed shape. With
+ * `fill` it is an area: the playing area (`field`), a second ground such as
+ * bare earth (`inset`), or a painted area (`paint`). Without it, a painted
+ * line. Curves are sampled into points.
+ */
+export interface SurfaceMarking {
+  readonly points: readonly { readonly x: number; readonly y: number }[];
+  /** Join the last point back to the first. Areas are always closed. */
+  readonly closed?: boolean;
+  readonly fill?: "field" | "inset" | "paint";
 }
 
 /** How a stat's number is written; see `formatStat`. */

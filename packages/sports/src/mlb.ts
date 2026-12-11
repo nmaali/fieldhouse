@@ -4,6 +4,7 @@ import type {
   SportAdapter,
   StatDefinition,
 } from "./adapter.js";
+import { arcPoints, circle, line } from "./drawing.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of a baseball game. */
@@ -113,6 +114,108 @@ const statCatalog: readonly StatDefinition[] = [
   pitching("era", "ERA", "Earned run average", "decimal2"),
   pitching("whip", "WHIP", "Walks plus hits per inning", "decimal2"),
 ];
+
+// Field geometry in feet.
+const FIELD = 500;
+const HOME = { x: 250, y: 440 };
+const BASE_PATH = 90;
+const MOUND = 60.5;
+const FOUL_POLE = 330;
+const CENTER_FIELD = 400;
+/** The infield's grass edge: an arc this far from the mound. */
+const INFIELD_ARC = 95;
+const WARNING_TRACK = 15;
+
+/** A point `distance` feet from home along a foul line (1 right, -1 left). */
+function alongLine(side: 1 | -1, distance: number) {
+  return {
+    x: HOME.x + (side * distance) / Math.SQRT2,
+    y: HOME.y - distance / Math.SQRT2,
+  };
+}
+
+/** The fence's distance at `angle` degrees off centre: 330 ft down the lines, 400 ft to centre. */
+const fenceDistance = (angle: number, inset = 0) =>
+  FOUL_POLE +
+  (CENTER_FIELD - FOUL_POLE) * Math.cos((2 * angle * Math.PI) / 180) -
+  inset;
+
+/** The fence (or a curve inside it), from the left foul pole to the right. */
+function fence(inset = 0) {
+  return Array.from({ length: 33 }, (_, i) => {
+    const angle = -45 + (90 * i) / 32;
+    const d = fenceDistance(angle, inset);
+    const a = (angle * Math.PI) / 180;
+    return { x: HOME.x + d * Math.sin(a), y: HOME.y - d * Math.cos(a) };
+  });
+}
+
+function fieldMarkings() {
+  const mound = { x: HOME.x, y: HOME.y - MOUND };
+  // Where each foul line meets the infield arc, and the arc's angles there.
+  const reach =
+    MOUND / Math.SQRT2 +
+    Math.sqrt((MOUND / Math.SQRT2) ** 2 - MOUND ** 2 + INFIELD_ARC ** 2);
+  const right = alongLine(1, reach);
+  const edge =
+    Math.atan2(right.y - mound.y, right.x - mound.x) / (Math.PI / 180);
+  const outward = 6 / Math.SQRT2;
+  const [first, second, third] = [
+    alongLine(1, BASE_PATH),
+    { x: HOME.x, y: HOME.y - BASE_PATH * Math.SQRT2 },
+    alongLine(-1, BASE_PATH),
+  ];
+  const inset = 8.5;
+  const fair = fence();
+  const leftPole = fair[0] ?? HOME;
+  const rightPole = fair[fair.length - 1] ?? HOME;
+  return [
+    // Grass, fair and foul, out to the backstop behind home.
+    {
+      points: [
+        ...fair,
+        { x: rightPole.x + 14, y: rightPole.y + 14 },
+        { x: HOME.x + 80, y: FIELD },
+        { x: HOME.x - 80, y: FIELD },
+        { x: leftPole.x - 14, y: leftPole.y + 14 },
+      ],
+      closed: true,
+      fill: "field" as const,
+    },
+    // Warning track along the fence.
+    {
+      points: [...fair, ...fence(WARNING_TRACK).reverse()],
+      closed: true,
+      fill: "inset" as const,
+    },
+    // Infield dirt: out along the lines to the grass arc behind the bases.
+    {
+      points: [
+        { x: HOME.x, y: HOME.y + 13 },
+        { x: right.x + outward, y: right.y + outward },
+        ...arcPoints(mound.x, mound.y, INFIELD_ARC, edge, -180 - edge),
+        { x: 2 * HOME.x - right.x - outward, y: right.y + outward },
+      ],
+      closed: true,
+      fill: "inset" as const,
+    },
+    // Infield grass inside the base paths.
+    {
+      points: [
+        { x: HOME.x, y: HOME.y - inset * 1.6 },
+        { x: first.x - inset, y: first.y },
+        { x: second.x, y: second.y + inset },
+        { x: third.x + inset, y: third.y },
+      ],
+      closed: true,
+      fill: "field" as const,
+    },
+    circle(mound.x, mound.y, 9, "inset"),
+    circle(HOME.x, HOME.y, 13, "inset"),
+    line(leftPole, HOME, rightPole),
+    line(...fair),
+  ];
+}
 
 /** Baseball: 9 innings in halves, extra innings, no clock. */
 export const mlb: SportAdapter<MlbState> = {
@@ -263,18 +366,21 @@ export const mlb: SportAdapter<MlbState> = {
 
   positions,
 
-  // A 100 × 100 field with home plate at the bottom.
+  // A 500 × 500 field in feet with home plate at the bottom, nearest the
+  // viewer in the stadium view (ADR 0014), and the outfield in the distance.
   surface: {
     kind: "diamond",
-    width: 100,
-    height: 100,
+    width: FIELD,
+    height: FIELD,
     landmarks: {
-      home: { x: 50, y: 90 },
-      first: { x: 75, y: 65 },
-      second: { x: 50, y: 40 },
-      third: { x: 25, y: 65 },
-      mound: { x: 50, y: 66 },
+      home: HOME,
+      first: alongLine(1, BASE_PATH),
+      second: { x: HOME.x, y: HOME.y - BASE_PATH * Math.SQRT2 },
+      third: alongLine(-1, BASE_PATH),
+      mound: { x: HOME.x, y: HOME.y - MOUND },
+      centerField: { x: HOME.x, y: HOME.y - CENTER_FIELD },
     },
+    markings: fieldMarkings(),
   },
 
   statCatalog,
