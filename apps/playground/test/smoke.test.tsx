@@ -247,9 +247,13 @@ describe("playground scorebug", () => {
   const count = (text: string) => html.split(text).length - 1;
 
   it("renders MLB and NBA scorebugs with both sides themed, in both modes", () => {
-    expect(count('class="rt-Scorebug"')).toBe(12);
-    expect(count('class="rt-ScorebugTeam"')).toBe(24);
-    expect(count('data-side="home" class="rt-ScorebugTeam"')).toBe(12);
+    expect(count('class="rt-Scorebug"')).toBe(16);
+    expect(count('class="rt-ScorebugTeam"')).toBe(32);
+    expect(count('data-side="home" class="rt-ScorebugTeam"')).toBe(16);
+  });
+
+  it("shows the split layout for a live MLB and NBA game, in both modes", () => {
+    expect(count('data-layout="split"')).toBe(4);
   });
 
   it("shows the adapters' situation and resolves player names", () => {

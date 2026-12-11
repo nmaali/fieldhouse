@@ -2165,6 +2165,25 @@ function ScorebugDemo({
           ),
         )}
       </Flex>
+      <Flex gap="3" p="5" pt="0" wrap="wrap" align="start">
+        <div data-game-theme={mlbGames.live.id}>
+          <Scorebug
+            adapter={mlb}
+            game={mlbGames.live}
+            playerName={mlbName}
+            announce={false}
+            layout="split"
+          />
+        </div>
+        <div data-game-theme={nbaGames.live.id}>
+          <Scorebug
+            adapter={nba}
+            game={withHomePoints(extra)}
+            announce={false}
+            layout="split"
+          />
+        </div>
+      </Flex>
     </Theme>
   );
 }

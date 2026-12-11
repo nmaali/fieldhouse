@@ -178,6 +178,7 @@ function LiveDemo() {
   const [appearance, setAppearance] = useState<"light" | "dark">("light");
   const [step, setStep] = useState(() => firstStep(FEEDS.nba as Feed));
   const [running, setRunning] = useState(true);
+  const [layout, setLayout] = useState<"split" | "stacked">("split");
   const feed = FEEDS[sport] ?? (FEEDS.nba as Feed);
   const freshness = useMemo(
     () => createFreshnessStore({ staleAfter: EVERY * 4 }),
@@ -251,6 +252,16 @@ function LiveDemo() {
               <SegmentedControl.Item value="light">Light</SegmentedControl.Item>
               <SegmentedControl.Item value="dark">Dark</SegmentedControl.Item>
             </SegmentedControl.Root>
+            <SegmentedControl.Root
+              value={layout}
+              onValueChange={(value) => setLayout(value as "split" | "stacked")}
+              aria-label="Score box"
+            >
+              <SegmentedControl.Item value="split">Split</SegmentedControl.Item>
+              <SegmentedControl.Item value="stacked">
+                Stacked
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
             <Button variant="soft" onClick={() => setRunning((r) => !r)}>
               {running ? "Pause" : "Play"}
             </Button>
@@ -271,6 +282,7 @@ function LiveDemo() {
                 game={game}
                 playerName={playerName}
                 announce={false}
+                layout={layout}
               />
               <BoxScore
                 adapter={feed.adapter}
