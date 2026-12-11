@@ -161,10 +161,6 @@
   justify-self: center;
   font-size: var(--font-size-1);
 }
-/* A fallback crest already shows the code. */
-:where(.rt-Scorebug[data-layout='split'] .rt-TeamCrest:where([data-fallback])) + .rt-ScorebugTeamCode {
-  visibility: hidden;
-}
 :where(.rt-Scorebug[data-layout='split']) .rt-ScorebugScore {
   grid-area: score;
   align-self: center;
