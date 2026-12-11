@@ -7,6 +7,7 @@ import type {
   StatDefinition,
 } from "./adapter.js";
 import { arcPoints, circle, line, mirror, rect } from "./drawing.js";
+import { basketballMark } from "./marks.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Per-team values in a basketball game. */
@@ -119,6 +120,7 @@ const statCatalog: readonly StatDefinition[] = [
 /** Basketball: 4 quarters of 12 minutes, 5-minute overtimes, shot clock. */
 export const nba: SportAdapter<NbaState> = {
   id: "nba",
+  mark: basketballMark,
   periods: {
     regulation: REGULATION,
     name: { one: "quarter", other: "quarters" },

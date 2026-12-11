@@ -37,6 +37,23 @@ export interface Team {
   readonly kind?: EntrantKind;
   /** Player ids of an individual or pair, in display order. */
   readonly members?: readonly string[];
+  /**
+   * A placeholder mark, such as a generic mascot, that crests draw when the
+   * app supplies no logo. Without one, crests show `code`.
+   */
+  readonly mark?: Glyph;
+}
+
+/**
+ * A single-color icon as SVG path data, filled with the current color.
+ * Plain data, so any renderer can draw it. The same shape as a sport
+ * adapter's `SportMark.glyph`.
+ */
+export interface Glyph {
+  /** The SVG viewBox, e.g. "0 0 256 256". */
+  readonly viewBox: string;
+  /** Path `d` strings, drawn in order. */
+  readonly paths: readonly string[];
 }
 
 /** A player on a team. */

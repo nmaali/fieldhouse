@@ -17,12 +17,12 @@ const GROUPS = {
   state: ["scheduled", "live", "delayed", "postponed", "final", "suspended"],
   outcome: ["win", "loss", "draw"],
   change: ["up", "down", "flat"],
-  baseball: ["ball", "strike", "out", "runner-on"],
-  basketball: ["bonus", "foul-out", "possession"],
-  football: ["possession", "red-zone"],
-  soccer: ["yellow-card", "red-card"],
-  hockey: ["power-play", "empty-net"],
-  tennis: ["serve", "break-point"],
+  baseball: ["ball", "strike", "out", "runner-on", "mark"],
+  basketball: ["bonus", "foul-out", "possession", "mark"],
+  football: ["possession", "red-zone", "mark"],
+  soccer: ["yellow-card", "red-card", "mark"],
+  hockey: ["power-play", "empty-net", "mark"],
+  tennis: ["serve", "break-point", "mark"],
   surface: ["line", "area"],
 } as const;
 
@@ -93,6 +93,24 @@ describe("semantic sports tokens", () => {
       expect(color(mode, group, a)).not.toBe(color(mode, group, b));
     }
   });
+
+  it.each(Object.keys(BACKGROUNDS) as Mode[])(
+    "gives each sport its own %s mark color, apart from live, win and loss",
+    (mode) => {
+      const sports = TEXT_GROUPS.filter((group) =>
+        (GROUPS[group] as readonly string[]).includes("mark"),
+      );
+      const marks = sports.map((sport) => color(mode, sport, "mark"));
+      expect(new Set(marks).size).toBe(sports.length);
+      for (const taken of [
+        color(mode, "state", "live"),
+        color(mode, "outcome", "win"),
+        color(mode, "outcome", "loss"),
+      ]) {
+        expect(marks).not.toContain(taken);
+      }
+    },
+  );
 
   it("switches with Radix's light and dark classes in CSS", () => {
     const css = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");

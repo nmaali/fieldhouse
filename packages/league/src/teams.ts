@@ -1,4 +1,5 @@
 import type { Team } from "@fieldhouse/core";
+import { mascots } from "./mascots.js";
 
 const team = (
   code: string,
@@ -12,11 +13,13 @@ const team = (
   city,
   name,
   colors: secondary === undefined ? { primary } : { primary, secondary },
+  ...(mascots[code] ? { mark: mascots[code] } : {}),
 });
 
 /**
  * The fictional league: 30 invented teams with deliberately hard brand
- * colors. Used as fixtures, demos and the team-theming test suite.
+ * colors, each with a generic placeholder mascot as its mark. Used as
+ * fixtures, demos and the team-theming test suite.
  * Never add real league, team or player names, logos or colors (ADR 0008).
  */
 export const league: readonly Team[] = [

@@ -35,6 +35,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Freshness | The state of a live value. | `live`, `stale`, `reconnecting`, `final`, `suspended`. A core concept, ADR 0007. |
 | Density | Layout scale for a context. | `glance`, `default`, `analyst`. |
 | Markets | Betting and paid-contest UI. | Ships last; components only, operators own compliance. |
+| Mark | A placeholder picture for a team or sport when the app has no logo: a generic mascot (animal or object) for a team, the sport's ball or racquet in its own color for a sport or league. | `Team.mark`, `SportAdapter.mark`. Never a real logo; an app's logo always wins. Players keep initials. |
 | Fictional league | The kit's demo and fixture data: invented teams and players. | Lives in `@fieldhouse/league` (30 teams with deliberately hard colors). Never real league IP; a test rejects real pro nicknames. |
 
 ## Important Distinctions
@@ -63,6 +64,7 @@ A public UI library for anyone building a sports app, built as a fork of **Radix
 | Radix Themes | Forked base for the web renderer. | MIT; keep its license notice. Track diverged files to keep upstream merges small. |
 | Radix Primitives (`@radix-ui/react-*`) | Accessibility and behavior for web components. | Upstream dependency, never forked. |
 | d3 modules (`d3-scale`, `d3-shape`) | Math for charts and surfaces. | Proposed; platform-neutral. Not yet accepted. |
+| Phosphor Icons | Source of the placeholder marks (sport icons and team mascots). | MIT; icons are copied into `@fieldhouse/sports` and `@fieldhouse/league` with the notice in their LICENSE, not installed as a dependency. |
 | Sports data providers | Supply live data to apps built on the kit. | Outside the kit. Apps push data into core stores. |
 | Figma | The design library: tokens as variables, components as variant sets. | Mirrors the code, which stays the source of truth. See `docs/figma-library.md`. |
 

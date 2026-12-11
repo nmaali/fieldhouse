@@ -40,6 +40,34 @@ export interface SportAdapter<State> {
    * ADR 0009 log).
    */
   spots?(state: State): SurfaceSpots;
+  /**
+   * A placeholder mark for the sport, e.g. a ball, for apps to show where
+   * a league or sport needs a picture. Optional (ADR 0009 log).
+   */
+  readonly mark?: SportMark;
+}
+
+/**
+ * A single-color icon as SVG path data, filled with the current color.
+ * Plain data, so any renderer can draw it.
+ */
+export interface Glyph {
+  /** The SVG viewBox, e.g. "0 0 256 256". */
+  readonly viewBox: string;
+  /** Path `d` strings, drawn in order. */
+  readonly paths: readonly string[];
+}
+
+/** A sport's placeholder mark: its icon and the color it is drawn in. */
+export interface SportMark {
+  /** The mark's accessible name, e.g. "Baseball". */
+  readonly name: string;
+  readonly glyph: Glyph;
+  /**
+   * The sports token group the mark takes its color from: `"baseball"`
+   * draws in `--fh-sports-baseball-mark`.
+   */
+  readonly palette: string;
 }
 
 /** The live action's spots on the surface, and the picture in words. */

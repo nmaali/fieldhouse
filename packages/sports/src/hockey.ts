@@ -15,6 +15,7 @@ import {
   rect,
   roundedRect,
 } from "./drawing.js";
+import { hockeyMark } from "./marks.js";
 import { ordinal, plural } from "./ordinal.js";
 
 /** Live state of an ice hockey game. */
@@ -119,6 +120,7 @@ const statCatalog: readonly StatDefinition[] = [
  */
 export const hockey: SportAdapter<HockeyState> = {
   id: "hockey",
+  mark: hockeyMark,
   periods: {
     regulation: REGULATION,
     name: { one: "period", other: "periods" },

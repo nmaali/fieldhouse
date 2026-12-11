@@ -58,6 +58,7 @@ export {
   GAME_STATUSES,
   type Game,
   type GameStatus,
+  type Glyph,
   isGameStatus,
   type Lineup,
   type LineupSlot,

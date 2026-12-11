@@ -7,6 +7,7 @@ import {
   type Play,
   type Player,
   type Shot,
+  type Team,
 } from "@fieldhouse/core";
 import {
   AtBat,
@@ -92,6 +93,7 @@ import {
   SegmentedControl,
   Select,
   SpoilerShield,
+  SportMark,
   SportsProvider,
   StatTable,
   Table,
@@ -2633,7 +2635,24 @@ const DEMO_LOGO = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2 4 6v9c0 8 5 13 12 15 7-2 12-7 12-15V6z" fill="#4a5a6a"/></svg>',
 )}`;
 
-/** TeamCrest: monograms on each team's color, a logo, and a broken logo. */
+/** A team as an app might pass it: no placeholder mascot. */
+const withoutMark = ({ mark: _, ...team }: Team): Team => team;
+
+/** Every sport's adapter, for the sport marks. */
+const SPORT_MARKS: readonly SportAdapter<never>[] = [
+  mlb,
+  nba,
+  football,
+  soccer,
+  hockey,
+  tennis,
+].map((adapter) => adapter as SportAdapter<never>);
+
+/**
+ * TeamCrest: placeholder mascots on each team's color, a logo, a broken
+ * logo, and the code for a team without a mascot. SportMark: each sport's
+ * placeholder mark in its own color.
+ */
 function CrestDemo({ appearance }: { appearance: Appearance }) {
   const [first] = league;
   return (
@@ -2654,6 +2673,9 @@ function CrestDemo({ appearance }: { appearance: Appearance }) {
           >
             <TeamCrest team={first} logo={DEMO_LOGO} size="3" />
             <TeamCrest team={first} logo="/missing-logo.svg" size="3" />
+            <span data-demo-unmarked="">
+              <TeamCrest team={withoutMark(first)} size="3" />
+            </span>
             <Flex gap="2" align="center">
               <TeamCrest team={first} size="1" decorative />
               <Text size="2">
@@ -2662,6 +2684,11 @@ function CrestDemo({ appearance }: { appearance: Appearance }) {
             </Flex>
           </Flex>
         )}
+        <Flex gap="3" align="center" wrap="wrap" data-sport-marks="">
+          {SPORT_MARKS.map((adapter) => (
+            <SportMark key={adapter.id} adapter={adapter} size="3" />
+          ))}
+        </Flex>
       </Flex>
     </Theme>
   );
@@ -2753,9 +2780,12 @@ function MoreSportsDemo({ appearance }: { appearance: Appearance }) {
       <Flex direction="column" gap="5" p="5" style={{ overflowX: "auto" }}>
         {MORE_SPORTS.map((sport) => (
           <Flex key={sport.name} direction="column" gap="3">
-            <Heading as="h3" size="3">
-              {sport.name}
-            </Heading>
+            <Flex gap="2" align="center">
+              <SportMark adapter={sport.adapter} size="1" decorative />
+              <Heading as="h3" size="3">
+                {sport.name}
+              </Heading>
+            </Flex>
             {sport.games.map((game) => (
               <MoreSportsGame
                 key={game.id}
@@ -2837,7 +2867,7 @@ export function App() {
       </Flex>
 
       <Flex direction="column" gap="2" p="5" pb="0">
-        <Heading size="5">Team crests</Heading>
+        <Heading size="5">Team crests and sport marks</Heading>
       </Flex>
       <Flex wrap="wrap">
         <CrestDemo appearance="light" />

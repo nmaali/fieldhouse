@@ -3,6 +3,7 @@ import type {
   BoxScoreLines,
   Game,
   GameStatus,
+  Glyph,
   Lineup,
   LineupSlot,
   PitchEvent,
@@ -29,6 +30,14 @@ describe("Team", () => {
       };
       readonly kind?: "team" | "individual" | "pair";
       readonly members?: readonly string[];
+      readonly mark?: Glyph;
+    }>();
+  });
+
+  it("takes a placeholder mark as plain SVG path data", () => {
+    expectTypeOf<Glyph>().toEqualTypeOf<{
+      readonly viewBox: string;
+      readonly paths: readonly string[];
     }>();
   });
 });

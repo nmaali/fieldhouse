@@ -32,17 +32,23 @@
   --fh-sports-baseball-strike: #a66000;
   --fh-sports-baseball-out: #ce2c31;
   --fh-sports-baseball-runner-on: #0972cc;
+  --fh-sports-baseball-mark: #cb1d63;
   --fh-sports-basketball-bonus: #a66000;
   --fh-sports-basketball-foul-out: #ce2c31;
   --fh-sports-basketball-possession: #0972cc;
+  --fh-sports-basketball-mark: #c44a00;
   --fh-sports-football-possession: #0972cc;
   --fh-sports-football-red-zone: #ce2c31;
+  --fh-sports-football-mark: #815e46;
   --fh-sports-soccer-yellow-card: #a66000;
   --fh-sports-soccer-red-card: #ce2c31;
+  --fh-sports-soccer-mark: #2a7e3b;
   --fh-sports-hockey-power-play: #a66000;
   --fh-sports-hockey-empty-net: #ce2c31;
+  --fh-sports-hockey-mark: #107d98;
   --fh-sports-tennis-serve: #0972cc;
   --fh-sports-tennis-break-point: #a66000;
+  --fh-sports-tennis-mark: #5c7c2f;
   --fh-sports-surface-line: #8a8a8a;
   --fh-sports-surface-area: #f0f0f3;
 }
@@ -63,17 +69,23 @@
   --fh-sports-baseball-strike: #ffca16;
   --fh-sports-baseball-out: #ff9592;
   --fh-sports-baseball-runner-on: #70b8ff;
+  --fh-sports-baseball-mark: #ff92ad;
   --fh-sports-basketball-bonus: #ffca16;
   --fh-sports-basketball-foul-out: #ff9592;
   --fh-sports-basketball-possession: #70b8ff;
+  --fh-sports-basketball-mark: #ffa057;
   --fh-sports-football-possession: #70b8ff;
   --fh-sports-football-red-zone: #ff9592;
+  --fh-sports-football-mark: #dbb594;
   --fh-sports-soccer-yellow-card: #ffca16;
   --fh-sports-soccer-red-card: #ff9592;
+  --fh-sports-soccer-mark: #71d083;
   --fh-sports-hockey-power-play: #ffca16;
   --fh-sports-hockey-empty-net: #ff9592;
+  --fh-sports-hockey-mark: #4ccce6;
   --fh-sports-tennis-serve: #70b8ff;
   --fh-sports-tennis-break-point: #ffca16;
+  --fh-sports-tennis-mark: #bde56c;
   --fh-sports-surface-line: #6c6c6c;
   --fh-sports-surface-area: #212225;
 }

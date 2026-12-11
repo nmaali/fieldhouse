@@ -15,6 +15,10 @@ const gulls: Team = {
   colors: { primary: '#1d4e89' },
 };
 
+// A placeholder mascot: one square path.
+const gullMark = { viewBox: '0 0 256 256', paths: ['M32,32H224V224H32Z'] };
+const markedGulls: Team = { ...gulls, mark: gullMark };
+
 describe('TeamCrest', () => {
   it('renders the app-supplied logo with the team name as its accessible name', () => {
     render(<TeamCrest team={gulls} logo="/logos/hbg.svg" />);
@@ -46,6 +50,29 @@ describe('TeamCrest', () => {
     expect(screen.getByRole('img').tagName).toBe('IMG');
   });
 
+  it("draws the team's placeholder mark instead of the code when there is no logo", () => {
+    render(<TeamCrest team={markedGulls} />);
+    const crest = screen.getByRole('img', { name: 'Harbor Gulls' });
+    expect(crest.textContent).toBe('');
+    expect(crest.getAttribute('data-fallback')).toBe('');
+    const svg = crest.querySelector('svg');
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 256 256');
+    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+    expect(svg?.querySelector('path')?.getAttribute('d')).toBe('M32,32H224V224H32Z');
+  });
+
+  it('prefers an app-supplied logo over the placeholder mark', () => {
+    render(<TeamCrest team={markedGulls} logo="/logos/hbg.svg" />);
+    expect(screen.getByRole('img', { name: 'Harbor Gulls' }).tagName).toBe('IMG');
+  });
+
+  it('falls back to the placeholder mark when the logo fails to load', () => {
+    render(<TeamCrest team={markedGulls} logo="/missing.svg" />);
+    fireEvent.error(screen.getByRole('img', { name: 'Harbor Gulls' }));
+    const crest = screen.getByRole('img', { name: 'Harbor Gulls' });
+    expect(crest.querySelector('svg')).not.toBeNull();
+  });
+
   it('is hidden from assistive tech when decorative', () => {
     const { container } = render(<TeamCrest team={gulls} decorative />);
     expect(screen.queryByRole('img')).toBeNull();
@@ -62,6 +89,11 @@ describe('TeamCrest', () => {
   it('renders on the server', () => {
     const html = renderToString(<TeamCrest team={gulls} logo="/logos/hbg.svg" />);
     expect(html).toContain('alt="Harbor Gulls"');
+  });
+
+  it('draws the mark in the accent contrast color too', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/sports/team-crest.css'), 'utf8');
+    expect(css).toMatch(/\.rt-TeamCrestMark\s*\{[^}]*fill:\s*currentColor/);
   });
 
   it('draws the monogram in the accent contrast color on accent step 9', () => {

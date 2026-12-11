@@ -98,28 +98,34 @@ export const theme = {
         "ball": "#1f8157",
         "strike": "#a66000",
         "out": "#ce2c31",
-        "runner-on": "#0972cc"
+        "runner-on": "#0972cc",
+        "mark": "#cb1d63"
       },
       "basketball": {
         "bonus": "#a66000",
         "foul-out": "#ce2c31",
-        "possession": "#0972cc"
+        "possession": "#0972cc",
+        "mark": "#c44a00"
       },
       "football": {
         "possession": "#0972cc",
-        "red-zone": "#ce2c31"
+        "red-zone": "#ce2c31",
+        "mark": "#815e46"
       },
       "soccer": {
         "yellow-card": "#a66000",
-        "red-card": "#ce2c31"
+        "red-card": "#ce2c31",
+        "mark": "#2a7e3b"
       },
       "hockey": {
         "power-play": "#a66000",
-        "empty-net": "#ce2c31"
+        "empty-net": "#ce2c31",
+        "mark": "#107d98"
       },
       "tennis": {
         "serve": "#0972cc",
-        "break-point": "#a66000"
+        "break-point": "#a66000",
+        "mark": "#5c7c2f"
       },
       "surface": {
         "line": "#8a8a8a",
@@ -149,28 +155,34 @@ export const theme = {
         "ball": "#3dd68c",
         "strike": "#ffca16",
         "out": "#ff9592",
-        "runner-on": "#70b8ff"
+        "runner-on": "#70b8ff",
+        "mark": "#ff92ad"
       },
       "basketball": {
         "bonus": "#ffca16",
         "foul-out": "#ff9592",
-        "possession": "#70b8ff"
+        "possession": "#70b8ff",
+        "mark": "#ffa057"
       },
       "football": {
         "possession": "#70b8ff",
-        "red-zone": "#ff9592"
+        "red-zone": "#ff9592",
+        "mark": "#dbb594"
       },
       "soccer": {
         "yellow-card": "#ffca16",
-        "red-card": "#ff9592"
+        "red-card": "#ff9592",
+        "mark": "#71d083"
       },
       "hockey": {
         "power-play": "#ffca16",
-        "empty-net": "#ff9592"
+        "empty-net": "#ff9592",
+        "mark": "#4ccce6"
       },
       "tennis": {
         "serve": "#70b8ff",
-        "break-point": "#ffca16"
+        "break-point": "#ffca16",
+        "mark": "#bde56c"
       },
       "surface": {
         "line": "#6c6c6c",
