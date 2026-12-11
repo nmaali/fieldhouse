@@ -1,5 +1,6 @@
 import type {
   Position,
+  Side,
   SituationItem,
   SportAdapter,
   StatDefinition,
@@ -312,12 +313,18 @@ export const mlb: SportAdapter<MlbState> = {
   },
 
   occupancy(s) {
+    // Runners belong to the batting team: away in the top half.
+    const batting: Side = s.half === "top" ? "away" : "home";
+    const base = (landmark: "first" | "second" | "third", label: string) =>
+      s.runners[landmark]
+        ? { landmark, label, occupied: true, side: batting }
+        : { landmark, label, occupied: false };
     return {
       description: describeRunners(s.runners),
       points: [
-        { landmark: "first", label: "1st", occupied: s.runners.first },
-        { landmark: "second", label: "2nd", occupied: s.runners.second },
-        { landmark: "third", label: "3rd", occupied: s.runners.third },
+        base("first", "1st"),
+        base("second", "2nd"),
+        base("third", "3rd"),
       ],
     };
   },

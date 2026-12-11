@@ -76,6 +76,7 @@ export function LiveSurface<State>({
               y: at.y,
               shape: "square",
               filled: point.occupied,
+              ...(point.side ? { side: point.side } : {}),
             },
           ]
         : [];

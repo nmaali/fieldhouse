@@ -59,9 +59,9 @@ function usePlayAnnouncements(
 }
 
 /**
- * A game's plays in order, each with its time and team (`data-side`, so it
- * takes the team theme). Scoring plays say so in words and give the score
- * after them; new plays marked important are announced through
+ * A game's plays in order, each showing its time and what happened, on
+ * neutral rows. The team (also `data-side`), whether it scored and the
+ * score after it are in words for screen readers; new plays marked important are announced through
  * `LiveRegion`. Hidden behind one `SpoilerShield` while the game is hidden,
  * since plays give the result away; stale or reconnecting data is labelled
  * in words.
@@ -112,25 +112,28 @@ export function PlayByPlay({
                           </span>
                         ),
                         play.side && (
-                          <span key="team" className="fh-PlayByPlayTeam">
-                            {game[play.side].name}
-                          </span>
+                          <VisuallyHidden key="team">
+                            <span className="fh-PlayByPlayTeam">
+                              {game[play.side].name}
+                            </span>
+                          </VisuallyHidden>
                         ),
                         <span key="text" className="fh-PlayByPlayText">
                           {play.text}
                         </span>,
                         play.scoring && (
-                          <span key="scoring" className="fh-PlayByPlayScoring">
-                            <span className="fh-PlayByPlayScoringLabel">
-                              Scoring play
-                            </span>
-                            {score && (
-                              <span className="fh-PlayByPlayScore">
-                                <VisuallyHidden>, </VisuallyHidden>
-                                {score}
+                          <VisuallyHidden key="scoring">
+                            <span className="fh-PlayByPlayScoring">
+                              <span className="fh-PlayByPlayScoringLabel">
+                                Scoring play
                               </span>
-                            )}
-                          </span>
+                              {score && (
+                                <span className="fh-PlayByPlayScore">
+                                  , {score}
+                                </span>
+                              )}
+                            </span>
+                          </VisuallyHidden>
                         ),
                       ]
                         .filter(Boolean)

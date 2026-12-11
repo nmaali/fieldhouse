@@ -95,6 +95,25 @@ describe("PlayByPlay", () => {
     ).toBe("Scoring play");
   });
 
+  it("shows only the time and the play; team, scoring and score are for screen readers", () => {
+    setup().show(feed());
+    // What the eye gets: every visually hidden part removed.
+    const visible = [...document.querySelectorAll(".fh-PlayByPlayPlay")].map(
+      (item) => {
+        const copy = item.cloneNode(true) as HTMLElement;
+        for (const hidden of copy.querySelectorAll<HTMLElement>("span")) {
+          if (hidden.style.position === "absolute") hidden.remove();
+        }
+        return copy.textContent;
+      },
+    );
+    expect(visible).toEqual([
+      "3rd 6:40Ashby misses a layup",
+      "3rd 6:15Halloway makes a three",
+      "Timeout",
+    ]);
+  });
+
   it("says so before the first play", () => {
     setup().show(feed([]));
     expect(screen.getByText("No plays yet")).toBeTruthy();

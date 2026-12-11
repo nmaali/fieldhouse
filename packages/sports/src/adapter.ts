@@ -78,6 +78,11 @@ export interface OccupiedPoint {
   /** Short label, e.g. "1st". */
   readonly label: string;
   readonly occupied: boolean;
+  /**
+   * The team occupying it, when occupied, e.g. the batting team's runner.
+   * Optional (added in #109, ADR 0009 log).
+   */
+  readonly side?: Side;
 }
 
 /** A count drawn as filled marks out of a fixed number, e.g. 2 of 3 balls. */

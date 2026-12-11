@@ -45,7 +45,7 @@ export function Sidebar({ game }: { game: Game<MlbState> }) {
 | --- | --- |
 | `GameWidget` | One whole game for a sidebar: the scorebug, then the start time or the live picture |
 | `BoxScore` | Each team's player stat lines, from the adapter's stat catalog |
-| `PlayByPlay` | The plays in order, with scoring plays marked |
+| `PlayByPlay` | The plays in order: each time and play on a neutral row, with the team, scoring and score in words for screen readers |
 | `Standings` | A league table per division or conference, sortable from each header, with ties marked |
 | `FormGuide` | A team's recent results |
 | `FixtureList` | Games grouped by day |

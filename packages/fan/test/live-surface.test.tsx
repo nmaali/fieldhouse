@@ -133,6 +133,20 @@ describe("LiveSurface", () => {
         el.hasAttribute("data-filled"),
       ),
     ).toHaveLength(3);
+    // Runners take the batting team's colors; empty bases stay neutral.
+    expect(
+      [...document.querySelectorAll('[data-shape="square"]')].map((el) => [
+        el.getAttribute("data-landmark"),
+        el.hasAttribute("data-filled"),
+        el.closest("[data-side]")?.getAttribute("data-side") ?? null,
+      ]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["first", true, "home"],
+        ["second", false, null],
+        ["third", true, "home"],
+      ]),
+    );
     expect(screen.getByText("Runners on 1st and 3rd")).toBeTruthy();
   });
 

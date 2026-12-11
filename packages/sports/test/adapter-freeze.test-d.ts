@@ -57,7 +57,7 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     >();
     expectTypeOf<keyof Occupancy>().toEqualTypeOf<"description" | "points">();
     expectTypeOf<keyof OccupiedPoint>().toEqualTypeOf<
-      "landmark" | "label" | "occupied"
+      "landmark" | "label" | "occupied" | "side"
     >();
     expectTypeOf<keyof SurfaceGeometry>().toEqualTypeOf<
       // markings: optional, added in #109 (ADR 0009 change log).
