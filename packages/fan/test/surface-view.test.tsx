@@ -81,6 +81,30 @@ describe("SurfaceView (stadium view, ADR 0014)", () => {
   });
 });
 
+describe("SurfaceView lines", () => {
+  it("draws a line marker across the surface at x, stronger with emphasis", () => {
+    render(
+      <SurfaceView
+        surface={nba.surface}
+        markers={[
+          { id: "a", x: 30, shape: "line" },
+          { id: "b", x: 40, shape: "line", emphasis: true },
+        ]}
+      />,
+    );
+    const { project } = projectSurface(nba.surface);
+    const far = project({ x: 30, y: 0 });
+    const near = project({ x: 30, y: 50 });
+    const [a, b] = markers();
+    expect(a?.tagName.toLowerCase()).toBe("line");
+    expect(
+      ["x1", "y1", "x2", "y2"].map((k) => Number(a?.getAttribute(k))),
+    ).toEqual([round(far.x), round(far.y), round(near.x), round(near.y)]);
+    expect(a?.hasAttribute("data-emphasis")).toBe(false);
+    expect(b?.hasAttribute("data-emphasis")).toBe(true);
+  });
+});
+
 describe("SurfaceView far edge", () => {
   it("fades the markings toward the far edge, but never out", () => {
     render(<SurfaceView surface={nba.surface} />);

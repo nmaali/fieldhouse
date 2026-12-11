@@ -126,6 +126,68 @@
   stroke-linecap: round;
 }
 
+.fh-SurfaceViewMarker[data-shape="line"] {
+  fill: none;
+  stroke: var(--gray-11);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.fh-SurfaceViewMarker[data-shape="line"][data-emphasis] {
+  stroke: var(--fh-surface-marker);
+  stroke-width: 3px;
+  stroke-dasharray: none;
+}
+
+/* LiveSurface: one moment at a time. A new marker settles in; points that
+   move glide to their new spot. Both are off with reduced motion. */
+.fh-LiveSurfaceShield {
+  display: block;
+}
+.fh-LiveSurface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fh-density-gap, var(--space-2));
+  font-family: var(--default-font-family);
+  font-size: var(--fh-density-font-size, var(--font-size-2));
+}
+.fh-LiveSurfaceNote {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-2);
+  text-transform: uppercase;
+  color: var(--gray-11);
+}
+.fh-LiveSurface .fh-SurfaceViewMarker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fh-surface-enter 240ms ease-out;
+  transition:
+    cx 400ms ease-in-out,
+    cy 400ms ease-in-out;
+}
+.fh-LiveSurface:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-LiveSurfaceSvg {
+  --fh-surface-marker: var(--gray-9);
+}
+.fh-LiveSurface:is([data-freshness="stale"], [data-freshness="reconnecting"])
+  .fh-LiveSurfaceSvg
+  [data-side] {
+  --fh-surface-marker: var(--gray-9);
+}
+@keyframes fh-surface-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-LiveSurface .fh-SurfaceViewMarker {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Diamond: bases outlined when empty and filled when occupied (shape, not
    just color), on the base path. Sized from the font so densities scale it. */
 .fh-DiamondShield {

@@ -10,15 +10,18 @@ import { type ComponentPropsWithoutRef, type ReactElement, useId } from "react";
 export interface SurfaceMarker {
   /** Unique among the markers. */
   readonly id: string;
-  /** Where, in surface units. */
+  /** Where, in surface units. A `line` uses only `x`. */
   readonly x: number;
-  readonly y: number;
+  readonly y?: number;
   /**
    * `dot` and `cross` stand upright over the point; `square` lies flat on
-   * the surface, like a base. Pair shapes with meaning so color is never
+   * the surface, like a base; `line` runs across the surface at `x`, from
+   * the far edge to the near one. Pair shapes with meaning so color is never
    * the only cue.
    */
-  readonly shape: "dot" | "cross" | "square";
+  readonly shape: "dot" | "cross" | "square" | "line";
+  /** The marker to look at first; drawn stronger than the rest. */
+  readonly emphasis?: boolean;
   /** Filled rather than outlined (`dot` and `square`). */
   readonly filled?: boolean;
   /** The team it belongs to; it takes that team's colors. */
@@ -50,8 +53,8 @@ const PAD = 0.03;
  * The markings fade toward the far edge: this much of them shows there,
  * full strength from `FADE_END` of the way down.
  */
-const FADE_FROM = 0.3;
-const FADE_END = 0.65;
+const FADE_FROM = 0.22;
+const FADE_END = 0.9;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const pair = ({ x, y }: { x: number; y: number }) => `${round(x)},${round(y)}`;
@@ -89,7 +92,13 @@ export function SurfaceView({
   const size = Math.min(surface.width, surface.height) * MARK;
   const markings = surface.markings ?? outline(surface);
   const placed = markers
-    .map((marker) => ({ marker, at: view.project(marker) }))
+    .map((marker) => ({
+      marker,
+      at: view.project({
+        x: marker.x,
+        y: marker.shape === "line" ? 0 : (marker.y ?? surface.height / 2),
+      }),
+    }))
     .sort((a, b) => a.at.y - b.at.y);
   const box = [-pad, -pad, view.width + 2 * pad, view.height + 2 * pad].map(
     round,
@@ -152,9 +161,21 @@ export function SurfaceView({
           "data-shape": marker.shape,
           "data-filled": marker.filled ? "" : undefined,
           "data-landmark": marker.landmark,
+          "data-emphasis": marker.emphasis ? "" : undefined,
         };
+        const near = view.project({ x: marker.x, y: surface.height });
+        const y = marker.y ?? surface.height / 2;
         const shape =
-          marker.shape === "dot" ? (
+          marker.shape === "line" ? (
+            <line
+              key={marker.id}
+              {...common}
+              x1={round(at.x)}
+              y1={round(at.y)}
+              x2={round(near.x)}
+              y2={round(near.y)}
+            />
+          ) : marker.shape === "dot" ? (
             <circle
               key={marker.id}
               {...common}
@@ -173,10 +194,10 @@ export function SurfaceView({
               key={marker.id}
               {...common}
               points={[
-                { x: marker.x, y: marker.y - size * 1.2 },
-                { x: marker.x + size * 1.2, y: marker.y },
-                { x: marker.x, y: marker.y + size * 1.2 },
-                { x: marker.x - size * 1.2, y: marker.y },
+                { x: marker.x, y: y - size * 1.2 },
+                { x: marker.x + size * 1.2, y },
+                { x: marker.x, y: y + size * 1.2 },
+                { x: marker.x - size * 1.2, y },
               ]
                 .map((p) => pair(view.project(p)))
                 .join(" ")}

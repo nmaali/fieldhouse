@@ -6,6 +6,7 @@ import {
   type LineupSlot,
   type Play,
   type Player,
+  type Shot,
 } from "@fieldhouse/core";
 import {
   AtBat,
@@ -21,6 +22,7 @@ import {
   GameClockDisplay,
   GameWidget,
   LiveShotChart,
+  LiveSurface,
   MatchupScore,
   PlayByPlay,
   PlayerCard,
@@ -33,8 +35,6 @@ import {
   RunCallout,
   ServeIndicator,
   Standings,
-  type SurfaceMarker,
-  SurfaceView,
 } from "@fieldhouse/fan";
 import {
   type FantasyFixture,
@@ -1000,32 +1000,43 @@ export function ShotChartSection() {
   );
 }
 
-/** The ball's spot on the field, from the side whose half it is in. */
-function ballSpot(game: (typeof footballGames)["live"]): SurfaceMarker[] {
-  const ball = game.state?.ballOn;
-  if (!ball) return [];
-  const x = ball.side === "away" ? 10 + ball.yardLine : 110 - ball.yardLine;
-  return [{ id: "ball", x, y: 80 / 3, shape: "dot", filled: true }];
-}
+const STADIUM_GAMES = [
+  mlbGames.live,
+  nbaGames.live,
+  footballGames.live,
+  soccerGames.live,
+] as const;
 
-function StadiumViewDemo({ appearance }: { appearance: Appearance }) {
+/**
+ * Each live view follows a feed: "Next shot" plays the next shot from the
+ * fixtures, the way an API update would.
+ */
+function StadiumViewDemo({
+  appearance,
+  step,
+}: {
+  appearance: Appearance;
+  step: number;
+}) {
+  const upTo = (shots: readonly Shot[]) =>
+    shots.slice(0, (step % shots.length) + 1);
   return (
     <Theme appearance={appearance} accentColor="gray">
       <Flex direction="column" gap="5" p="5" style={{ width: 560 }}>
         <Flex direction="column" gap="2" data-game-theme={mlbGames.live.id}>
           <Text size="1" color="gray">
-            MLB: Diamond view="field"
+            MLB: runners on base
           </Text>
-          <Diamond adapter={mlb} state={mlbGames.live.state} view="field" />
+          <LiveSurface adapter={mlb} game={mlbGames.live} />
         </Flex>
         <Flex direction="column" gap="2" data-game-theme={nbaGames.live.id}>
           <Text size="1" color="gray">
-            NBA: LiveShotChart
+            NBA: the latest shot
           </Text>
-          <LiveShotChart
+          <LiveSurface
             adapter={nba}
             game={nbaGames.live}
-            shots={nbaShots.live}
+            shots={upTo(nbaShots.live)}
             players={nbaPlayers}
           />
         </Flex>
@@ -1035,21 +1046,18 @@ function StadiumViewDemo({ appearance }: { appearance: Appearance }) {
           data-game-theme={footballGames.live.id}
         >
           <Text size="1" color="gray">
-            Football: SurfaceView with the ball's spot
+            Football: line of scrimmage, line to gain and the ball
           </Text>
-          <SurfaceView
-            surface={football.surface}
-            markers={ballSpot(footballGames.live)}
-          />
+          <LiveSurface adapter={football} game={footballGames.live} />
         </Flex>
         <Flex direction="column" gap="2" data-game-theme={soccerGames.live.id}>
           <Text size="1" color="gray">
-            Soccer: LiveShotChart
+            Soccer: the latest shot
           </Text>
-          <LiveShotChart
+          <LiveSurface
             adapter={soccer}
             game={soccerGames.live}
-            shots={soccerShots.live}
+            shots={upTo(soccerShots.live)}
             players={soccerPlayers}
           />
         </Flex>
@@ -1058,26 +1066,27 @@ function StadiumViewDemo({ appearance }: { appearance: Appearance }) {
   );
 }
 
-const STADIUM_GAMES = [
-  mlbGames.live,
-  nbaGames.live,
-  footballGames.live,
-  soccerGames.live,
-] as const;
-
 export function StadiumViewSection() {
   const css = useMemo(() => gameThemeCss(STADIUM_GAMES), []);
+  const [step, setStep] = useState(0);
   return (
     <SportsProvider>
       <FreshGames live={STADIUM_GAMES.map((game) => game.id)} />
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own generated CSS */}
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Flex direction="column" gap="2" p="5" pb="0" data-demo="stadium-view">
-        <Heading size="5">Fan pack: Stadium view</Heading>
+        <Heading size="5">Fan pack: Live surface</Heading>
+        <Flex gap="4" align="center" wrap="wrap">
+          <Button variant="soft" onClick={() => setStep((n) => n + 1)}>
+            Next shot
+          </Button>
+          <HideScoresToggle />
+          <ConnectionToggle />
+        </Flex>
       </Flex>
       <Flex wrap="wrap">
-        <StadiumViewDemo appearance="light" />
-        <StadiumViewDemo appearance="dark" />
+        <StadiumViewDemo appearance="light" step={step} />
+        <StadiumViewDemo appearance="dark" step={step} />
       </Flex>
     </SportsProvider>
   );

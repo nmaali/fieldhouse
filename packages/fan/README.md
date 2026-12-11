@@ -53,6 +53,7 @@ export function Sidebar({ game }: { game: Game<MlbState> }) {
 | `GameClockDisplay` | The game clock, and the shot clock where the sport has one |
 | `CountIndicator` | The sport's counts, such as balls, strikes and outs |
 | `LiveShotChart` | Shots on the adapter's playing surface, in the stadium view |
+| `LiveSurface` | The live action on the adapter's surface, one moment at a time: the latest shot, the adapter's live spots (football's line of scrimmage and line to gain) and runners. It follows the feed |
 | `SurfaceView` | The adapter's surface in the stadium view (ADR 0014), with any markers you place on it |
 | `Diamond`, `AtBat` | Baseball: runners on base (a compact icon, or the whole field with `view="field"`); batter against pitcher, with the pitch sequence |
 | `BonusIndicator`, `RunCallout` | Basketball: the bonus; the current scoring run |

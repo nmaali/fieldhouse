@@ -33,6 +33,35 @@ export interface SportAdapter<State> {
    * occupied points leave it out (added in #55, ADR 0009 log).
    */
   occupancy?(state: State): Occupancy;
+  /**
+   * Where the live action is on `surface` now, e.g. the ball and the lines
+   * that frame the next play, with one sentence for screen readers.
+   * Optional: sports without them leave it out (added in #109, ADR 0014,
+   * ADR 0009 log).
+   */
+  spots?(state: State): SurfaceSpots;
+}
+
+/** The live action's spots on the surface, and the picture in words. */
+export interface SurfaceSpots {
+  /** One sentence for screen readers, e.g. "3rd and 7. At their own 25". */
+  readonly description: string;
+  readonly points: readonly SurfaceSpot[];
+}
+
+/**
+ * One spot in surface units. With `y` it is a point; without, a line across
+ * the surface at `x`, from the far edge to the near one.
+ */
+export interface SurfaceSpot {
+  /** Unique among the spots, e.g. "ball". */
+  readonly key: string;
+  /** Short label, e.g. "Line to gain". */
+  readonly label: string;
+  readonly x: number;
+  readonly y?: number;
+  /** The spot to look at first; drawn stronger than the rest. */
+  readonly emphasis?: boolean;
 }
 
 /** Occupied points on the surface, and the whole picture in words. */

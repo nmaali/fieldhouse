@@ -144,3 +144,42 @@ describe("football situation", () => {
     expect(item(state(), "timeouts")?.description).toBe("3 timeouts left");
   });
 });
+
+describe("football spots (ADR 0014)", () => {
+  // The away team's end zone is on the left (x 0–10), the home team's on
+  // the right; each attacks the other's.
+  it("marks the line of scrimmage, the line to gain and the ball", () => {
+    // Home has it, 3rd & 7 at the away 35: home attacks left.
+    const spots = football.spots?.(state({ down: 3, distance: 7 }));
+    expect(spots?.description).toBe(
+      "3rd and 7. At the opponent's 35-yard line",
+    );
+    expect(
+      spots?.points.map(({ key, x, y, emphasis }) => [key, x, y, emphasis]),
+    ).toEqual([
+      ["scrimmage", 45, undefined, undefined],
+      ["line-to-gain", 38, undefined, true],
+      ["ball", 45, 80 / 3, undefined],
+    ]);
+  });
+
+  it("puts the line to gain on the goal line when it is goal to go", () => {
+    const spots = football.spots?.(
+      state({
+        possession: "away",
+        down: 1,
+        distance: null,
+        ballOn: { side: "home", yardLine: 8 },
+      }),
+    );
+    expect(spots?.points.find((p) => p.key === "line-to-gain")?.x).toBe(110);
+    expect(spots?.points.find((p) => p.key === "scrimmage")?.x).toBe(102);
+  });
+
+  it("marks nothing on a dead ball", () => {
+    const spots = football.spots?.(
+      state({ possession: null, down: null, ballOn: null }),
+    );
+    expect(spots).toEqual({ description: "", points: [] });
+  });
+});

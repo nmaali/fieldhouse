@@ -5,6 +5,8 @@ import type {
   SituationItem,
   SportAdapter,
   StatDefinition,
+  SurfaceSpot,
+  SurfaceSpots,
 } from "./adapter.js";
 import { type BySide, capitalize, other, SIDES } from "./by-side.js";
 import { line, rect } from "./drawing.js";
@@ -275,8 +277,41 @@ export const football: SportAdapter<FootballState> = {
     markings: fieldMarkings(),
   },
 
+  spots,
+
   statCatalog,
 };
+
+/**
+ * The live spots (ADR 0014): the line of scrimmage, the line to gain and
+ * the ball. The away team's end zone is on the left (x 0–10) and the home
+ * team's on the right; each attacks the other's.
+ */
+function spots(s: FootballState): SurfaceSpots {
+  if (s.ballOn === null || s.possession === null) {
+    return { description: "", points: [] };
+  }
+  const ball =
+    s.ballOn.side === "away" ? 10 + s.ballOn.yardLine : 110 - s.ballOn.yardLine;
+  const toward = s.possession === "away" ? 1 : -1;
+  const goal = toward === 1 ? 110 : 10;
+  const points: SurfaceSpot[] = [
+    { key: "scrimmage", label: "Line of scrimmage", x: ball },
+  ];
+  if (s.down !== null) {
+    points.push({
+      key: "line-to-gain",
+      label: "Line to gain",
+      x: s.distance === null ? goal : ball + toward * s.distance,
+      emphasis: true,
+    });
+  }
+  points.push({ key: "ball", label: "Ball", x: ball, y: 80 / 3 });
+  const where = spot(s.ballOn, s.possession)[1];
+  const description =
+    s.down === null ? where : `${downText(s, s.down)[1]}. ${where}`;
+  return { description, points };
+}
 
 /**
  * A 120 × 53⅓ field in yards: end zones at each end, a line every 5 yards

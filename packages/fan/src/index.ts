@@ -21,6 +21,7 @@ export {
 } from "./game-widget.js";
 export * from "./hockey/index.js";
 export { LiveShotChart, type LiveShotChartProps } from "./live-shot-chart.js";
+export { LiveSurface, type LiveSurfaceProps } from "./live-surface.js";
 export {
   MatchupScore,
   type MatchupScoreProps,

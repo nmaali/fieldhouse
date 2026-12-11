@@ -306,9 +306,7 @@ describe("playground fan pack count", () => {
   });
   it("shows the MLB fixtures' runners as bases with words, in both modes, and nothing for NBA", () => {
     const count = (text: string) => html.split(text).length - 1;
-    // Two compact icons and two whole fields (the stadium view) per mode.
-    expect(count('class="fh-Diamond"')).toBe(6);
-    expect(count('data-view="field" class="fh-Diamond"')).toBe(2);
+    expect(count('class="fh-Diamond"')).toBe(4);
     // Each Diamond's own sentence follows its (hidden) drawing.
     const sentences = [
       ...html.matchAll(/class="fh-Diamond"[\s\S]*?<\/svg><span[^>]*>([^<]*)</g),
@@ -318,8 +316,6 @@ describe("playground fan pack count", () => {
       "Runner on 2nd",
       "Runners on 1st and 3rd",
       "Runner on 2nd",
-      "Runners on 1st and 3rd",
-      "Runners on 1st and 3rd",
     ]);
   });
 });
@@ -415,22 +411,24 @@ describe("playground fan pack shot chart", () => {
   it("shows the live and final NBA shot charts in both modes, each with its shot list", () => {
     expect(count('data-demo-shot-chart="nba-live"')).toBe(2);
     expect(count('data-demo-shot-chart="nba-final"')).toBe(2);
-    // Four here, and NBA and soccer in the stadium view section.
-    expect(count('class="fh-LiveShotChart"')).toBe(8);
-    expect(count("<summary>Shot list</summary>")).toBe(8);
+    expect(count('class="fh-LiveShotChart"')).toBe(4);
+    expect(count("<summary>Shot list</summary>")).toBe(4);
   });
 });
 
-describe("playground fan pack stadium view", () => {
+describe("playground fan pack live surface", () => {
   const html = renderToString(<App />);
   const count = (text: string) => html.split(text).length - 1;
 
-  it("draws baseball, basketball, football and soccer in the stadium view, in both modes", () => {
+  it("follows baseball, basketball, football and soccer live in the stadium view, in both modes", () => {
     expect(count('data-demo="stadium-view"')).toBe(1);
+    expect(count('class="fh-LiveSurface"')).toBe(8);
     for (const kind of ["diamond", "court", "gridiron", "pitch"]) {
       expect(count(`data-surface="${kind}"`)).toBeGreaterThanOrEqual(2);
     }
-    expect(count('class="fh-SurfaceViewMarker"')).toBeGreaterThan(0);
+    // One shot at a time: the first of each feed, before "Next shot".
+    expect(count('data-latest="')).toBe(4);
+    expect(count('data-shape="line"')).toBe(4);
   });
 });
 

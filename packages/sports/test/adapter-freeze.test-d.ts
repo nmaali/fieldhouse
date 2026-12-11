@@ -13,6 +13,8 @@ import type {
   SportAdapter,
   SurfaceGeometry,
   SurfaceMarking,
+  SurfaceSpot,
+  SurfaceSpots,
 } from "../src/index.ts";
 
 describe("SportAdapter (frozen, ADR 0009)", () => {
@@ -32,6 +34,8 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
       // Optional, added in #54 and #55 (ADR 0009 change log).
       | "counts"
       | "occupancy"
+      // Optional, added in #109 (ADR 0009 change log).
+      | "spots"
     >();
   });
 
@@ -61,6 +65,12 @@ describe("SportAdapter (frozen, ADR 0009)", () => {
     >();
     expectTypeOf<keyof SurfaceMarking>().toEqualTypeOf<
       "points" | "closed" | "fill"
+    >();
+    expectTypeOf<keyof SurfaceSpots>().toEqualTypeOf<
+      "description" | "points"
+    >();
+    expectTypeOf<keyof SurfaceSpot>().toEqualTypeOf<
+      "key" | "label" | "x" | "y" | "emphasis"
     >();
     expectTypeOf<keyof ClockReading>().toEqualTypeOf<
       "seconds" | "running" | "shotClock"

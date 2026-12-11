@@ -17,6 +17,8 @@ export type {
   StatFormat,
   SurfaceGeometry,
   SurfaceMarking,
+  SurfaceSpot,
+  SurfaceSpots,
 } from "./adapter.js";
 export { type FootballState, football } from "./football.js";
 export { formatStat } from "./format-stat.js";
